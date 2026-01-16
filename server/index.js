@@ -7,7 +7,26 @@ const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
 const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+const { createClient } = require('@libsql/client');
+const { PrismaLibSQL } = require('@prisma/adapter-libsql');
+
+// Database setup - Turso for production, SQLite for development
+let prisma;
+
+if (process.env.NODE_ENV === 'production' && process.env.TURSO_AUTH_TOKEN) {
+  // Production: Use Turso
+  const libsql = createClient({
+    url: process.env.DATABASE_URL,
+    authToken: process.env.TURSO_AUTH_TOKEN,
+  });
+  const adapter = new PrismaLibSQL(libsql);
+  prisma = new PrismaClient({ adapter });
+  console.log('🚀 Using Turso database');
+} else {
+  // Development: Use local SQLite
+  prisma = new PrismaClient();
+  console.log('💻 Using local SQLite database');
+}
 const errorHandler = require('./middleware/errorHandler');
 const fs = require('fs');
 const path = require('path');
