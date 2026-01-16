@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/fatihkarahan/Desktop/claude/Kobi CRM V6/Kobi_CRM_v6/logs/.d92ed01a3ec46309dcf08451e67ce14ac86a5172-audit.json",
+    "files": [
+        {
+            "date": 1768515995414,
+            "name": "/Users/fatihkarahan/Desktop/claude/Kobi CRM V6/Kobi_CRM_v6/logs/application-2026-01-16.log",
+            "hash": "defce9ebfdd68eb2912c8c5b7de817a834e16e7188f45f66ad8e64a8416fdedc"
+        }
+    ],
+    "hashType": "sha256"
+}

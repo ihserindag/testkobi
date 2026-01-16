@@ -1,0 +1,50 @@
+import { create } from 'zustand';
+import axios from 'axios';
+
+const useAuthStore = create((set) => ({
+  user: JSON.parse(localStorage.getItem('user')) || null,
+  token: localStorage.getItem('token') || null,
+  isAuthenticated: !!localStorage.getItem('token'),
+  isLoading: false,
+  error: null,
+
+  login: async (email, password) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await axios.post('/api/auth/login', {
+        email,
+        password
+      });
+
+      // Normalize role to lowercase
+      if (user && user.role) {
+        user.role = user.role.toLowerCase();
+      }
+
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', token);
+
+      set({
+        user,
+        token,
+        isAuthenticated: true,
+        isLoading: false
+      });
+      return true;
+    } catch (error) {
+      set({
+        error: error.response?.data?.message || error.response?.data?.error || 'Giriş başarısız',
+        isLoading: false
+      });
+      return false;
+    }
+  },
+
+  logout: () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    set({ user: null, token: null, isAuthenticated: false });
+  }
+}));
+
+export default useAuthStore;

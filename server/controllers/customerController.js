@@ -1,0 +1,283 @@
+const { PrismaClient } = require('@prisma/client');
+const bcrypt = require('bcryptjs');
+const prisma = new PrismaClient();
+const logger = require('../utils/logger');
+const { success, error: errorResponse } = require('../utils/response');
+
+// Helper to sync Customer with User account
+const syncCustomerUser = async (customer, password) => {
+    if (!customer.email || !password) return;
+
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // Check if user exists
+        const existingUser = await prisma.user.findUnique({ where: { email: customer.email } });
+
+        if (existingUser) {
+            // Update existing user if it's a customer or upgrade to linked account
+            // Be careful not to hijack admin accounts. Only update if existingUser.role is CUSTOMER or undefined?
+            // For safety, let's only update if no role conflict, or just update password/link.
+            await prisma.user.update({
+                where: { email: customer.email },
+                data: {
+                    password: hashedPassword,
+                    customerId: customer.id,
+                    role: existingUser.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER' // Don't downgrade admin
+                }
+            });
+        } else {
+            // Create new user
+            await prisma.user.create({
+                data: {
+                    email: customer.email,
+                    password: hashedPassword,
+                    name: customer.contactName || customer.companyName,
+                    role: 'CUSTOMER',
+                    customerId: customer.id
+                }
+            });
+        }
+    } catch (error) {
+        logger.error('Error syncing customer user:', { error: error.message, customerEmail: customer.email });
+    }
+};
+
+exports.getCustomers = async (req, res, next) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const where = { isDeleted: false };
+        if (req.query.deleted === 'true') {
+            where.isDeleted = true;
+        }
+
+        if (req.user && req.user.role === 'customer' && req.user.customerId) {
+            where.id = req.user.customerId;
+            if (where.isDeleted) return res.json(success({ customers: [], pagination: { total: 0, page, limit, totalPages: 0 } }));
+        }
+
+        const [customers, total] = await Promise.all([
+            prisma.customer.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                include: {
+                    _count: {
+                        select: { projects: true }
+                    }
+                },
+                skip,
+                take: limit
+            }),
+            prisma.customer.count({ where })
+        ]);
+
+        logger.info('Müşteriler listelendi. Sayfa: %d, Toplam: %d', page, total);
+
+        res.json(success({
+            customers,
+            pagination: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit)
+            }
+        }));
+    } catch (error) {
+        logger.error('Müşteri listeleme hatası: %s', error.message);
+        next(error);
+    }
+};
+
+exports.createCustomer = async (req, res) => {
+    try {
+        if (req.user.role === 'CUSTOMER') {
+            return res.status(403).json({ error: 'Yetkisiz işlem' });
+        }
+        const {
+            companyName, contactName, email, phone, address, leadStatus,
+            taxId, taxOffice, authorizedPersonId, authorizedPersonPassword,
+            naceCode, foundationDate, employeeCount, annualRevenue, chamber,
+            pastSupports, notes
+        } = req.body;
+
+
+
+        // Data is already sanitized and transformed by Zod middleware
+        // Remove UI-only fields that don't exist in database schema
+        const { hasPanelAccess, ...rawData } = req.body;
+
+        // Additional sanitization: Convert empty strings to null for optional fields
+        // Prisma doesn't accept empty strings for DateTime, Int, etc.
+        const customerData = {
+            ...rawData,
+            foundationDate: rawData.foundationDate || null,
+            employeeCount: rawData.employeeCount || null,
+            annualRevenue: rawData.annualRevenue || null,
+            email: rawData.email || null,
+            phone: rawData.phone || null,
+            address: rawData.address || null,
+            contactName: rawData.contactName || null,
+            taxId: rawData.taxId || null,
+            taxOffice: rawData.taxOffice || null,
+            naceCode: rawData.naceCode || null,
+            authorizedPersonId: rawData.authorizedPersonId || null,
+            authorizedPersonPassword: rawData.authorizedPersonPassword || null,
+            chamber: rawData.chamber || null,
+            pastSupports: rawData.pastSupports || null,
+            notes: rawData.notes || null
+        };
+
+        // Ensure authorizedPersonPassword is properly set for sync if coming from body
+        // (Zod transforms allow it through if valid)
+
+        const newCustomer = await prisma.customer.create({
+            data: customerData
+        });
+
+        // Sync User Account if password provided
+        if (authorizedPersonPassword && email) {
+            await syncCustomerUser(newCustomer, authorizedPersonPassword);
+        }
+
+        res.status(201).json(success(newCustomer, 'Müşteri başarıyla oluşturuldu'));
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.updateCustomer = async (req, res) => {
+    try {
+        if (req.user.role === 'CUSTOMER') {
+            return res.status(403).json({ error: 'Yetkisiz işlem' });
+        }
+        const { id } = req.params;
+        const { hasPanelAccess, ...data } = req.body; // Remove UI-only fields
+
+        // Convert types if necessary and sanitize
+        // Convert types if necessary and sanitize
+
+
+
+
+        const updatedCustomer = await prisma.customer.update({
+            where: { id: parseInt(id) },
+            data: data
+        });
+
+        // Sync User if needed
+        if (data.authorizedPersonPassword && updatedCustomer.email) {
+            await syncCustomerUser(updatedCustomer, data.authorizedPersonPassword);
+        }
+
+        res.json(success(updatedCustomer, 'Müşteri başarıyla güncellendi'));
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.getCustomerDetails = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const customer = await prisma.customer.findUnique({
+            where: { id: parseInt(id) },
+            include: {
+                projects: {
+                    include: {
+                        tasks: true,
+                        steps: true
+                    },
+                    orderBy: {
+                        updatedAt: 'desc'
+                    }
+                },
+                invoices: {
+                    orderBy: {
+                        dueDate: 'desc'
+                    }
+                },
+                contracts: {
+                    orderBy: {
+                        createdAt: 'desc'
+                    }
+                }
+            }
+        });
+
+        if (!customer) {
+            return res.status(404).json({ error: 'Müşteri bulunamadı' });
+        }
+
+        if (req.user.role === 'CUSTOMER' && customer.id !== req.user.customerId) {
+            return res.status(403).json(errorResponse('Bu müşteri detaylarını görüntüleme yetkiniz yok', 403));
+        }
+
+        res.json(success(customer));
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.deleteCustomer = async (req, res) => {
+    if (req.user.role === 'CUSTOMER') {
+        return res.status(403).json({ error: 'Yetkisiz işlem' });
+    }
+    const { id } = req.params;
+    try {
+        const customerId = parseInt(id);
+
+        // Check if Hard Delete (Permanent)
+        if (req.query.force === 'true') {
+            await prisma.$transaction([
+                // 1. Clean up Project children
+                prisma.task.deleteMany({ where: { project: { customerId } } }),
+                prisma.timelineItem.deleteMany({ where: { project: { customerId } } }),
+                prisma.projectStep.deleteMany({ where: { project: { customerId } } }),
+                prisma.projectDocument.deleteMany({ where: { project: { customerId } } }),
+
+                // 2. Delete Projects
+                prisma.project.deleteMany({ where: { customerId: customerId } }),
+
+                // 3. Delete Invoices
+                prisma.invoice.deleteMany({ where: { customerId: customerId } }),
+
+                // 4. Delete Contracts
+                prisma.contract.deleteMany({ where: { customerId: customerId } }),
+
+                // 5. Delete Customer
+                prisma.customer.delete({ where: { id: customerId } })
+            ]);
+            res.json({ message: 'Müşteri kalıcı olarak silindi' });
+        } else {
+            // Soft Delete
+            await prisma.customer.update({
+                where: { id: customerId },
+                data: { isDeleted: true, deletedAt: new Date() }
+            });
+            res.json({ message: 'Müşteri çöp kutusuna taşındı' });
+        }
+    } catch (error) {
+        logger.error('Delete User Error:', { error: error.message, id });
+        console.error('Delete customer error:', error);
+        res.status(500).json({ error: 'Müşteri silinemedi' });
+    }
+};
+
+exports.restoreCustomer = async (req, res) => {
+    if (req.user.role === 'CUSTOMER') {
+        return res.status(403).json({ error: 'Yetkisiz işlem' });
+    }
+    const { id } = req.params;
+    try {
+        await prisma.customer.update({
+            where: { id: parseInt(id) },
+            data: { isDeleted: false, deletedAt: null }
+        });
+    } catch (error) {
+        logger.error('Restore Customer Error:', { error: error.message, id });
+        console.error('Restore customer error:', error);
+        res.status(500).json({ error: 'Müşteri geri yüklenemedi' });
+    }
+};

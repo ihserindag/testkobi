@@ -1,0 +1,146 @@
+const { PrismaClient } = require('@prisma/client');
+const bcrypt = require('bcryptjs');
+const prisma = new PrismaClient();
+const { success, error: errorResponse } = require('../utils/response');
+
+exports.getUsers = async (req, res) => {
+    try {
+        // Prevent customers from listing users
+        if (req.user.role === 'CUSTOMER') {
+            return res.status(403).json({ error: 'Yetkisiz erişim' });
+        }
+
+        const users = await prisma.user.findMany({
+            where: {
+                role: {
+                    not: 'CUSTOMER' // Only fetch staff/admin
+                }
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true
+            }
+        });
+
+        res.json(success(users));
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.createUser = async (req, res) => {
+    try {
+        if (req.user.role !== 'ADMIN') {
+            return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
+        }
+
+        const { name, email, password, role, customerId } = req.body;
+
+        // Basic validation
+        if (!email || !password || !name) {
+            return res.status(400).json({ error: 'Tüm alanları doldurunuz' });
+        }
+
+        // Check if user exists
+        const existingUser = await prisma.user.findUnique({ where: { email } });
+        if (existingUser) {
+            return res.status(400).json({ error: 'Bu e-posta adresi zaten kullanımda' });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const user = await prisma.user.create({
+            data: {
+                name,
+                email,
+                password: hashedPassword,
+                role: role || 'STAFF',
+                customerId: customerId ? parseInt(customerId) : null
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                customerId: true,
+                createdAt: true
+            }
+        });
+
+        res.status(201).json(success(user, 'Kullanıcı başarıyla oluşturuldu'));
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.updateUser = async (req, res) => {
+    try {
+        if (req.user.role !== 'ADMIN') {
+            return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
+        }
+
+        const { id } = req.params;
+        const { name, email, password, role, customerId } = req.body;
+        const userId = parseInt(id);
+
+        // Check if user exists
+        const existingUser = await prisma.user.findUnique({ where: { id: userId } });
+        if (!existingUser) {
+            return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
+        }
+
+        const data = {};
+        if (name) data.name = name;
+        if (email) data.email = email;
+        if (role) data.role = role;
+        if (customerId !== undefined) data.customerId = customerId ? parseInt(customerId) : null;
+        if (password) {
+            data.password = await bcrypt.hash(password, 10);
+        }
+
+        const user = await prisma.user.update({
+            where: { id: userId },
+            data,
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                customerId: true
+            }
+        });
+
+        res.json(user);
+    } catch (error) {
+        console.error('Update User Error:', error);
+        if (error.code === 'P2002') {
+            return res.status(400).json({ error: 'Bu e-posta adresi zaten kullanımda' });
+        }
+        res.status(500).json({ error: 'Kullanıcı güncellenirken bir hata oluştu' });
+    }
+};
+
+exports.deleteUser = async (req, res) => {
+    try {
+        if (req.user.role !== 'ADMIN') {
+            return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
+        }
+
+        const { id } = req.params;
+        const userId = parseInt(id);
+
+        if (userId === req.user.id) {
+            return res.status(400).json({ error: 'Kendi hesabınızı silemezsiniz' });
+        }
+
+        await prisma.user.delete({
+            where: { id: userId }
+        });
+
+        res.json(success(null, 'Kullanıcı başarıyla silindi'));
+    } catch (error) {
+        next(error);
+    }
+};

@@ -1,0 +1,300 @@
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+const { success, error: errorResponse } = require('../utils/response');
+const aiService = require('../services/aiService');
+
+/**
+ * Müşteri Portalı Dashboard Verilerini toplar.
+ * 
+ * @description Müşterinin sadece kendi projelerini, faturalarını ve 
+ * son güncellemelerini görmesini sağlar. Çoklu prisma sorgularını 
+ * paralel çalıştırarak gecikmeyi minimuma indirir.
+ */
+exports.getCustomerDashboard = async (req, res) => {
+    try {
+        const customerId = req.user.customerId;
+        if (!customerId) {
+            return res.status(403).json(errorResponse('Müşteri hesabı ile eşleşen bir profil bulunamadı.'));
+        }
+        const today = new Date();
+        const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
+        const threeDaysFromNow = new Date(today);
+        threeDaysFromNow.setDate(today.getDate() + 3);
+
+        const [projects, invoices, recentUpdates] = await Promise.all([
+            // Müşterinin aktif projeleri
+            prisma.project.findMany({
+                where: {
+                    customerId: customerId,
+                    status: { in: ['ACTIVE', 'IN_PROGRESS'] }
+                },
+                include: {
+                    tasks: {
+                        where: { isCompleted: false },
+                        take: 5,
+                        orderBy: { dueDate: 'asc' }
+                    },
+                    steps: {
+                        orderBy: { order: 'asc' }
+                    }
+                },
+                orderBy: { createdAt: 'desc' }
+            }),
+
+            // Müşterinin faturaları (geçmiş ve yaklaşan)
+            prisma.invoice.findMany({
+                where: {
+                    customer: { id: customerId },
+                    isPaid: false,
+                    dueDate: { lte: threeDaysFromNow }
+                },
+                orderBy: { dueDate: 'asc' },
+                take: 5
+            }),
+
+            // Son 7 günlük güncellemeler
+            prisma.project.findMany({
+                where: {
+                    customerId: customerId
+                },
+                orderBy: { updatedAt: 'desc' },
+                take: 5,
+                select: {
+                    id: true,
+                    name: true,
+                    status: true,
+                    updatedAt: true,
+                    progress: true
+                }
+            })
+        ]);
+
+        const totalUnpaidBalance = await prisma.invoice.aggregate({
+            where: {
+                customer: { id: customerId },
+                isPaid: false
+            },
+            _sum: { amount: true }
+        });
+
+        const totalPaid = await prisma.invoice.aggregate({
+            where: {
+                customer: { id: customerId },
+                isPaid: true
+            },
+            _sum: { amount: true }
+        });
+
+        res.json(success({
+            customer: {
+                name: req.user.name,
+                companyName: req.user.companyName || 'Müşteri'
+            },
+            summary: {
+                activeProjects: projects.length,
+                unpaidBalance: totalUnpaidBalance._sum.amount || 0,
+                totalPaid: totalPaid._sum.amount || 0,
+                upcomingInvoices: invoices.length,
+                recentUpdates: recentUpdates.length
+            },
+            projects: projects,
+            invoices: invoices,
+            recentUpdates: recentUpdates
+        }));
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+/**
+ * Yönetici (Admin) için Günlük Brifing verilerini hazırlar.
+ * 
+ * @description Tüm sistem genelindeki gecikmiş ödemeleri, bugünün 
+ * görevlerini ve satış potansiyelini özetler. 
+ * @logic `overdueInvoices` sorgusu vadesi bugünden küçük olan 
+ * ödenmemiş faturaları filtreler.
+ */
+exports.getDailyBriefing = async (req, res) => {
+    try {
+        const today = new Date();
+        const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
+        const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+
+        const isAdmin = req.user.role === 'admin';
+
+        // Parallel sorgular for faster response
+        const [overdueInvoices, pendingTasks, proposalCustomers, thisMonthInvoices] = await Promise.all([
+            // 1. Gecikmiş Alacaklar (Vadesi geçmiş ve ödenmemiş faturalar)
+            prisma.invoice.findMany({
+                where: {
+                    isPaid: false,
+                    dueDate: {
+                        lt: startOfDay
+                    }
+                },
+                include: {
+                    customer: {
+                        select: { companyName: true, contactName: true }
+                    }
+                },
+                orderBy: {
+                    dueDate: 'asc'
+                },
+                take: 3
+            }),
+
+            // 2. Bugünün Bekleyen Görevleri
+            prisma.task.findMany({
+                where: {
+                    isCompleted: false,
+                    dueDate: {
+                        lte: endOfDay
+                    },
+                    ...(isAdmin ? {} : { assigneeId: req.user.id })
+                },
+                include: {
+                    project: {
+                        select: { name: true }
+                    }
+                },
+                orderBy: {
+                    dueDate: 'asc'
+                },
+                take: 5
+            }),
+
+            // 3. Teklif Aşamasındaki Müşteriler
+            prisma.customer.count({
+                where: {
+                    leadStatus: 'PROPOSAL',
+                    isDeleted: false
+                }
+            }),
+
+            // 4. Aylık Hedef Durumu
+            prisma.invoice.aggregate({
+                where: {
+                    createdAt: {
+                        gte: new Date(today.getFullYear(), today.getMonth(), 1)
+                    }
+                },
+                _sum: {
+                    amount: true
+                }
+            })
+        ]);
+
+        const overdueTotal = overdueInvoices.reduce((sum, inv) => sum + Number(inv.amount), 0);
+        const monthlyRevenue = thisMonthInvoices._sum.amount || 0;
+
+        res.json(success({
+            user: req.user?.name || 'Admin',
+            date: new Date(),
+            summary: {
+                overdueCount: overdueInvoices.length,
+                overdueTotal: overdueTotal,
+                pendingTasksCount: pendingTasks.length,
+                proposalCount: proposalCustomers,
+                monthlyRevenue: monthlyRevenue
+            },
+            details: {
+                overdueInvoices: overdueInvoices,
+                pendingTasks: pendingTasks
+            }
+        }));
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.getCalendarEvents = async (req, res, next) => {
+    try {
+        const [projects, invoices, tasks] = await Promise.all([
+            prisma.project.findMany({
+                where: { status: { not: 'CANCELLED' } },
+                select: { id: true, name: true, createdAt: true, status: true }
+            }),
+            prisma.invoice.findMany({
+                where: { isPaid: false },
+                select: { id: true, amount: true, dueDate: true, description: true }
+            }),
+            prisma.task.findMany({
+                where: { isCompleted: false },
+                include: { project: { select: { name: true } } }
+            })
+        ]);
+
+        const events = [
+            ...projects.map(p => ({
+                id: `p-${p.id}`,
+                title: `PROJE: ${p.name}`,
+                start: p.createdAt,
+                type: 'PROJECT',
+                color: '#3b82f6'
+            })),
+            ...invoices.map(i => ({
+                id: `i-${i.id}`,
+                title: `Fatura: ${i.amount} ₺`,
+                start: i.dueDate,
+                type: 'INVOICE',
+                color: '#ef4444'
+            })),
+            ...tasks.map(t => ({
+                id: `t-${t.id}`,
+                title: `GÖREV: ${t.title}`,
+                start: t.dueDate,
+                type: 'TASK',
+                color: '#10b981',
+                projectName: t.project?.name
+            }))
+        ];
+
+        res.json(success(events));
+    } catch (error) {
+        next(error);
+    }
+};
+
+/**
+ * Haftalık AI Risk Raporu Datasını Hazırlar.
+ * 
+ * @description Önümüzdeki 7 gün içindeki tüm kritik fatura ve görevleri 
+ * toplar ve analiz edilmesi için `aiService.generateRiskReport` fonksiyonuna iletir.
+ * Bu, sistemin proaktif (önleyici) zekasını besleyen ana damardır.
+ */
+exports.getWeeklyRiskReport = async (req, res, next) => {
+    try {
+        const today = new Date();
+        const nextWeek = new Date();
+        nextWeek.setDate(today.getDate() + 7);
+
+        const [upcomingInvoices, upcomingTasks] = await Promise.all([
+            prisma.invoice.findMany({
+                where: {
+                    isPaid: false,
+                    dueDate: { lte: nextWeek }
+                },
+                include: { customer: { select: { companyName: true } } }
+            }),
+            prisma.task.findMany({
+                where: {
+                    isCompleted: false,
+                    dueDate: { lte: nextWeek }
+                }
+            })
+        ]);
+
+        const riskContext = {
+            upcomingInvoices,
+            upcomingTasks,
+            reportDate: today.toLocaleDateString('tr-TR')
+        };
+
+        const report = await aiService.generateRiskReport(riskContext);
+        res.json(success(report));
+    } catch (error) {
+        next(error);
+    }
+};

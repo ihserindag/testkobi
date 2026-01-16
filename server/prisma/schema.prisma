@@ -1,0 +1,292 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id                       Int        @id @default(autoincrement())
+  companyName              String
+  taxId                    String?
+  taxOffice                String?
+  naceCode                 String?
+  foundationDate           DateTime?
+  employeeCount            Int?
+  chamber                  String?
+  address                  String?
+  email                    String?
+  phone                    String?
+  contactName              String?
+  authorizedPersonId       String?
+  authorizedPersonPassword String?
+  annualRevenue            Float?
+  pastSupports             String?
+  notes                    String?
+  leadStatus               String     @default("POTENTIAL")
+  createdAt                DateTime   @default(now())
+  updatedAt                DateTime   @updatedAt
+  isDeleted                Boolean    @default(false)
+  deletedAt                DateTime?
+  contracts                Contract[]
+  invoices                 Invoice[]
+  projects                 Project[]
+  tickets                  Ticket[]
+  users                    User[]
+  activities               CustomerActivity[]
+
+  @@index([email])
+  @@index([createdAt])
+  @@index([companyName])
+}
+
+model Project {
+  id             Int               @id @default(autoincrement())
+  name           String
+  description    String?
+  status         String            @default("PLANNED")
+  startDate      DateTime?
+  endDate        DateTime?
+  budget         Float?
+  customerId     Int
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  contractAmount Float?            @default(0)
+  logs           ActivityLog[]
+  comments       Comment[]
+  contracts      Contract[]
+  invoices       Invoice[]
+  customer       Customer          @relation(fields: [customerId], references: [id])
+  documents      ProjectDocument[]
+  steps          ProjectStep[]
+  tasks          Task[]
+  tickets        Ticket[]
+  timeline       TimelineItem[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Task {
+  id          Int       @id @default(autoincrement())
+  title       String
+  isCompleted Boolean   @default(false)
+  status      String    @default("TODO")
+  dueDate     DateTime?
+  projectId   Int
+  assigneeId  Int?
+  comments    Comment[]
+  assignee    User?     @relation(fields: [assigneeId], references: [id])
+  project     Project   @relation(fields: [projectId], references: [id])
+}
+
+model ProjectStep {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  startDate   DateTime?
+  endDate     DateTime?
+  status      String    @default("PENDING")
+  order       Int       @default(0)
+  projectId   Int
+  project     Project   @relation(fields: [projectId], references: [id])
+}
+
+model ProjectDocument {
+  id        Int      @id @default(autoincrement())
+  name      String
+  url       String
+  type      String
+  createdAt DateTime @default(now())
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id])
+}
+
+model TimelineItem {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  date        DateTime @default(now())
+  type        String
+  projectId   Int
+  project     Project  @relation(fields: [projectId], references: [id])
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  password      String
+  name          String?
+  role          String         @default("STAFF")
+  customerId    Int?
+  createdAt     DateTime       @default(now())
+  logs          ActivityLog[]
+  comments      Comment[]
+  messages      Message[]
+  notifications Notification[]
+  assignedTasks Task[]
+  customer      Customer?      @relation(fields: [customerId], references: [id])
+  activities    CustomerActivity[]
+}
+
+model Invoice {
+  id                Int       @id @default(autoincrement())
+  amount            Float
+  dueDate           DateTime
+  isPaid            Boolean   @default(false)
+  status            String    @default("PENDING")
+  description       String?
+  installmentNo     Int       @default(1)
+  totalInstallments Int       @default(1)
+  customerId        Int
+  projectId         Int?
+  contractId        String?
+  createdAt         DateTime  @default(now())
+  pdfUrl            String?
+  contract          Contract? @relation(fields: [contractId], references: [id])
+  project           Project?  @relation(fields: [projectId], references: [id])
+  customer          Customer  @relation(fields: [customerId], references: [id])
+
+  @@index([dueDate])
+  @@index([status])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  userId    Int
+  projectId Int?
+  taskId    Int?
+  task      Task?    @relation(fields: [taskId], references: [id])
+  project   Project? @relation(fields: [projectId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  details   String?
+  entity    String?
+  createdAt DateTime @default(now())
+  userId    Int
+  projectId Int?
+  project   Project? @relation(fields: [projectId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model ContractTemplate {
+  id        String             @id @default(cuid())
+  name      String
+  content   String
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  contracts Contract[]
+  documents ContractDocument[]
+}
+
+model Contract {
+  id         String             @id @default(cuid())
+  name       String
+  content    String
+  status     String             @default("DRAFT")
+  revision   Int                @default(1)
+  customerId Int
+  templateId String?
+  projectId  Int?
+  signedAt   DateTime?
+  validUntil DateTime?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  project    Project?           @relation(fields: [projectId], references: [id])
+  template   ContractTemplate?  @relation(fields: [templateId], references: [id])
+  customer   Customer           @relation(fields: [customerId], references: [id])
+  documents  ContractDocument[]
+  invoices   Invoice[]
+}
+
+model ContractDocument {
+  id         String            @id @default(cuid())
+  name       String
+  url        String
+  type       String
+  createdAt  DateTime          @default(now())
+  contractId String
+  templateId String?
+  template   ContractTemplate? @relation(fields: [templateId], references: [id])
+  contract   Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+}
+
+model ProjectTemplate {
+  id          Int            @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  steps       TemplateStep[]
+}
+
+model TemplateStep {
+  id         Int             @id @default(autoincrement())
+  title      String
+  order      Int             @default(0)
+  templateId Int
+  template   ProjectTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+}
+
+model Ticket {
+  id         Int       @id @default(autoincrement())
+  subject    String
+  status     String    @default("OPEN")
+  priority   String    @default("MEDIUM")
+  customerId Int
+  projectId  Int?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  messages   Message[]
+  project    Project?  @relation(fields: [projectId], references: [id])
+  customer   Customer  @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@index([projectId])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String
+  senderId  Int
+  ticketId  Int
+  createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@index([ticketId])
+}
+
+model CustomerActivity {
+  id         Int      @id @default(autoincrement())
+  type       String   // CALL, NOTE, EMAIL, MEETING, TICKET_UPDATE, PROJECT_UPDATE
+  content    String
+  customerId Int
+  userId     Int
+  createdAt  DateTime @default(now())
+  customer   Customer @relation(fields: [customerId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@index([customerId])
+  @@index([createdAt])
+}
