@@ -1,5 +1,5 @@
-import { create } from 'zustand';
 import axios from 'axios';
+import api from '../api/axios';
 
 const useAuthStore = create((set) => ({
   user: JSON.parse(localStorage.getItem('user')) || null,
@@ -11,10 +11,12 @@ const useAuthStore = create((set) => ({
   login: async (email, password) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await axios.post('/api/auth/login', {
+      const response = await api.post('/api/auth/login', {
         email,
         password
       });
+
+      const { user, token } = response.data.data;
 
       // Normalize role to lowercase
       if (user && user.role) {
