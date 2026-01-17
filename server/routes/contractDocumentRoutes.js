@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const fs = require('fs');
+const path = require('path');
 const prisma = require('../lib/prisma');
 const authMiddleware = require('../middleware/authMiddleware');
 
