@@ -134,8 +134,8 @@ exports.createProject = async (req, res) => {
             }
         }
 
-        // If budget is provided and different from contractAmount, create a separate quote/proposal invoice
-        if (budget && parseFloat(budget) > 0 && parseFloat(budget) !== project.contractAmount) {
+        // Always create a draft invoice (proposal) if there is a budget, effectively acting as a 'Quote'
+        if (budget && parseFloat(budget) > 0) {
             try {
                 await prisma.invoice.create({
                     data: {
@@ -153,7 +153,7 @@ exports.createProject = async (req, res) => {
                 await prisma.activityLog.create({
                     data: {
                         action: 'QUOTE_AUTO_CREATED',
-                        details: `Proje bütçesi için ${budget} TL tutarında teklif oluşturuldu.`,
+                        details: `Proje bütçesi (${budget} TL) için otomatik fiyat teklifi oluşturuldu.`,
                         entity: 'PROJECT',
                         userId: req.user.id,
                         projectId: project.id
@@ -163,6 +163,8 @@ exports.createProject = async (req, res) => {
                 console.error('Failed to create budget quote for project:', quoteError);
             }
         }
+
+
         res.status(201).json(project);
     } catch (error) {
         console.error(error);
