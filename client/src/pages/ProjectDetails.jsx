@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from '../api/axios';
+import { toast } from 'sonner';
 import {
   Info,
   Calendar,
@@ -94,6 +95,22 @@ const ProjectDetails = () => {
     } catch (error) {
       console.error(error);
       alert(error.message || 'Durum güncellenemedi');
+    }
+  };
+
+  const handleCreateQuote = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(
+        `/api/projects/${id}/create-quote`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success('Finansal teklif (Taslak Fatura) oluşturuldu.');
+      fetchProjectDetails();
+    } catch (error) {
+      console.error(error);
+      toast.error(error.response?.data?.error || 'Teklif oluşturulamadı');
     }
   };
 
@@ -461,8 +478,8 @@ const ProjectDetails = () => {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${activeTab === tab.id
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
                 }`}
             >
               {tab.icon}
@@ -576,11 +593,21 @@ const ProjectDetails = () => {
                       <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
                         <Briefcase size={18} />
                       </div>
-                      <div>
+                      <div className="flex-1">
                         <p className="text-slate-400 text-xs">Proje Bütçesi</p>
-                        <p className="font-bold text-slate-800 text-lg">
-                          {project.budget.toLocaleString('tr-TR')} ₺
-                        </p>
+                        <div className="flex items-center justify-between">
+                          <p className="font-bold text-slate-800 text-lg">
+                            {project.budget.toLocaleString('tr-TR')} ₺
+                          </p>
+                          <button
+                            onClick={handleCreateQuote}
+                            className="text-xs bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg hover:bg-blue-100 font-bold transition-colors border border-blue-100 flex items-center gap-1 group"
+                            title="Bu bütçe için Finans modülünde fiyat teklifi oluştur"
+                          >
+                            <FileText size={14} className="group-hover:scale-110 transition-transform" />
+                            Finansa Aktar
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -638,10 +665,10 @@ const ProjectDetails = () => {
                             )
                           }
                           className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${step.status === 'COMPLETED'
-                              ? 'bg-emerald-500 border-emerald-500 text-white'
-                              : step.status === 'IN_PROGRESS'
-                                ? 'bg-white border-blue-500 text-blue-500'
-                                : 'bg-white border-slate-300 text-slate-300 hover:border-blue-400'
+                            ? 'bg-emerald-500 border-emerald-500 text-white'
+                            : step.status === 'IN_PROGRESS'
+                              ? 'bg-white border-blue-500 text-blue-500'
+                              : 'bg-white border-slate-300 text-slate-300 hover:border-blue-400'
                             }`}
                         >
                           {step.status === 'COMPLETED' ? (
@@ -766,8 +793,8 @@ const ProjectDetails = () => {
                             )
                           }
                           className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${task.status === 'DONE'
-                              ? 'bg-emerald-500 border-emerald-500 text-white'
-                              : 'border-slate-300 text-transparent hover:border-blue-500'
+                            ? 'bg-emerald-500 border-emerald-500 text-white'
+                            : 'border-slate-300 text-transparent hover:border-blue-500'
                             }`}
                         >
                           <CheckCircle
@@ -1135,8 +1162,8 @@ const ProjectDetails = () => {
                   type="button"
                   onClick={() => setUploadType('FILE')}
                   className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${uploadType === 'FILE'
-                      ? 'bg-blue-50 border-blue-200 text-blue-700'
-                      : 'bg-white border-slate-200 text-slate-500'
+                    ? 'bg-blue-50 border-blue-200 text-blue-700'
+                    : 'bg-white border-slate-200 text-slate-500'
                     }`}
                 >
                   Dosya Yükle
@@ -1145,8 +1172,8 @@ const ProjectDetails = () => {
                   type="button"
                   onClick={() => setUploadType('LINK')}
                   className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${uploadType === 'LINK'
-                      ? 'bg-blue-50 border-blue-200 text-blue-700'
-                      : 'bg-white border-slate-200 text-slate-500'
+                    ? 'bg-blue-50 border-blue-200 text-blue-700'
+                    : 'bg-white border-slate-200 text-slate-500'
                     }`}
                 >
                   Link Ekle

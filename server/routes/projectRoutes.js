@@ -38,5 +38,6 @@ router.post('/:projectId/steps', authMiddleware, projectController.createStep);
 router.patch('/steps/:stepId', authMiddleware, projectController.updateStep);
 router.delete('/steps/:stepId', authMiddleware, projectController.deleteStep);
 router.post('/:id/comments', authMiddleware, projectController.addComment);
+router.post('/:id/create-quote', authMiddleware, projectController.createProjectQuote);
 
 module.exports = router;

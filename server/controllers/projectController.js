@@ -553,3 +553,50 @@ exports.deleteProject = async (req, res) => {
         next(error);
     }
 };
+
+exports.createProjectQuote = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        const project = await prisma.project.findUnique({
+            where: { id: parseInt(id) },
+            include: { customer: true }
+        });
+
+        if (!project) {
+            return res.status(404).json({ error: 'Proje bulunamadı' });
+        }
+
+        if (!project.budget || project.budget <= 0) {
+            return res.status(400).json({ error: 'Proje bütçesi girilmemiş (0 TL)' });
+        }
+
+        // Create Invoice/Quote
+        const quote = await prisma.invoice.create({
+            data: {
+                amount: parseFloat(project.budget),
+                dueDate: project.endDate ? new Date(project.endDate) : new Date(),
+                status: 'DRAFT',
+                customerId: project.customerId,
+                description: `Proje Bütçe Teklifi - ${project.name}`,
+                installmentNo: 1,
+                totalInstallments: 1,
+                projectId: project.id
+            }
+        });
+
+        await prisma.activityLog.create({
+            data: {
+                action: 'QUOTE_MANUAL_CREATED',
+                details: `Proje bütçesi için manuel fiyat teklifi oluşturuldu: ${project.budget} TL`,
+                entity: 'PROJECT',
+                userId: req.user.id,
+                projectId: project.id
+            }
+        });
+
+        res.json(success(quote, 'Fiyat teklifi (Taslak Fatura) başarıyla oluşturuldu. Finans panelinden görüntüleyebilirsiniz.'));
+    } catch (error) {
+        next(error);
+    }
+};
