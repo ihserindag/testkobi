@@ -53,7 +53,7 @@ const Login = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-              placeholder="admin@kobicrm.com"
+              placeholder="E-posta adresiniz"
             />
           </div>
           <div>
@@ -75,9 +75,7 @@ const Login = () => {
           </button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-slate-100 text-center text-sm text-slate-400">
-          Kullanıcı: admin@kobicrm.com / admin123
-        </div>
+
       </div>
     </div>
   );
