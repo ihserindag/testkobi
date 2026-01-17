@@ -38,6 +38,7 @@ const Projects = () => {
     description: '',
     status: 'PLANNED',
     budget: '',
+    contractAmount: '',
     startDate: '',
     endDate: '',
     customer: { connect: { id: '' } },
@@ -519,20 +520,41 @@ const Projects = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
-                    Bütçe (TL)
+                    Yazım Ücreti (Peşin)
                   </label>
-                  <input
-                    type="number"
-                    required
-                    className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-blue-600 transition-all font-mono font-bold"
-                    placeholder="0.00"
-                    value={formData.budget}
-                    onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                  />
+                  <div className="relative">
+                    <input
+                      type="number"
+                      className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-blue-600 transition-all font-mono font-bold"
+                      placeholder="0.00"
+                      value={formData.contractAmount}
+                      onChange={(e) => setFormData({ ...formData, contractAmount: e.target.value })}
+                    />
+                    <span className="absolute right-4 top-4 text-slate-400 font-bold">₺</span>
+                  </div>
                 </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                    Yürütme Hizmet Bedeli
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      required
+                      className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-blue-600 transition-all font-mono font-bold"
+                      placeholder="0.00"
+                      value={formData.budget}
+                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                    />
+                    <span className="absolute right-4 top-4 text-slate-400 font-bold">₺</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                 <div>
                   <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
                     Başlangıç Tarihi
