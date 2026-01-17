@@ -151,11 +151,11 @@ if (process.env.NODE_ENV === 'production') {
         }
     }));
 
-    // Handle React routing - catch all non-API routes
-    app.get('*', (req, res) => {
+    // Handle React routing - catch all non-API routes (must be after all other routes)
+    app.use((req, res, next) => {
         // Don't serve index.html for API routes or static assets
         if (req.path.startsWith('/api') || req.path.includes('.')) {
-            return res.status(404).send('Not found');
+            return next();
         }
         res.sendFile(path.join(clientDistPath, 'index.html'));
     });
