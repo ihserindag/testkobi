@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const path = require('path');
+const fs = require('fs');
 const prisma = require('../lib/prisma');
 const authMiddleware = require('../middleware/authMiddleware');
 
-const createNotification = require('../controllers/notificationController');
+const { createNotification } = require('../controllers/notificationController');
 
 const uploadDir = path.join(__dirname, 'uploads', 'contracts');
 if (typeof fs !== 'undefined') {
