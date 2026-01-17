@@ -165,9 +165,19 @@ app.get('/api/health', async (req, res) => {
 if (process.env.NODE_ENV === 'production') {
     const clientDistPath = path.join(__dirname, '../client/dist');
     
-    app.use((req, res) => {
-        // All non-API and non-static-file requests go to index.html
-        res.sendFile(path.join(clientDistPath, 'index.html'));
+    app.use((req, res, next) => {
+        // Skip if request has file extension (static files)
+        if (req.path.includes('.')) {
+            return next();
+        }
+        
+        // Serve index.html for HTML5 routing
+        res.sendFile(path.join(clientDistPath, 'index.html'), (err) => {
+            if (err) {
+                console.error('[Production] Error serving index.html:', err);
+                next(err);
+            }
+        });
     });
 } else {
     app.get('/', (req, res) => {
