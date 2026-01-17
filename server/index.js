@@ -6,30 +6,9 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
-const { PrismaClient } = require('@prisma/client');
-const { createClient } = require('@libsql/client');
-const { PrismaLibSQL } = require('@prisma/adapter-libsql');
+const prisma = require('./lib/prisma');
 
-// Database setup - Turso for production, SQLite for development
-let prisma;
-
-if (process.env.NODE_ENV === 'production' && process.env.TURSO_AUTH_TOKEN) {
-  // Production: Use Turso
-  // IMPORTANT: Set dummy DATABASE_URL for schema validation
-  process.env.DATABASE_URL = 'file:./dummy.db';
-  
-  const libsql = createClient({
-    url: process.env.TURSO_DATABASE_URL || 'libsql://ipekyolu-smartways-crm-karahanfatih.aws-eu-west-1.turso.io',
-    authToken: process.env.TURSO_AUTH_TOKEN,
-  });
-  const adapter = new PrismaLibSQL(libsql);
-  prisma = new PrismaClient({ adapter });
-  console.log('🚀 Using Turso database');
-} else {
-  // Development: Use local SQLite
-  prisma = new PrismaClient();
-  console.log('💻 Using local SQLite database');
-}
+// Prisma instance is now managed in ./lib/prisma.js
 const errorHandler = require('./middleware/errorHandler');
 const fs = require('fs');
 const path = require('path');
@@ -82,6 +61,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Security Middleware
+app.set('trust proxy', 1); // Trust Render's proxy for express-rate-limit
 app.use(helmet());
 
 // Rate Limiting
@@ -99,12 +79,12 @@ app.use(cors({
     origin: (origin, callback) => {
         // Production: Allow same-origin requests (when origin is undefined)
         if (!origin) return callback(null, true);
-        
+
         // Production: Allow the production URL
         if (process.env.NODE_ENV === 'production') {
             return callback(null, true);
         }
-        
+
         // Development: Check against allowed origins
         const allowedOrigins = corsOrigin.split(',');
         if (allowedOrigins.includes(origin)) {
@@ -129,7 +109,7 @@ if (process.env.NODE_ENV === 'production') {
     const clientDistPath = path.join(__dirname, '../client/dist');
     console.log('[Production] Static files directory:', clientDistPath);
     console.log('[Production] __dirname:', __dirname);
-    
+
     // Check if dist directory exists
     if (fs.existsSync(clientDistPath)) {
         console.log('[Production] ✅ dist directory exists');
@@ -138,7 +118,7 @@ if (process.env.NODE_ENV === 'production') {
     } else {
         console.error('[Production] ❌ dist directory NOT FOUND!');
     }
-    
+
     // Serve static files with proper MIME types
     app.use(express.static(clientDistPath, {
         index: false, // Don't serve index.html here
@@ -183,13 +163,13 @@ app.get('/api/health', async (req, res) => {
 // Serve frontend in production - catch all other routes
 if (process.env.NODE_ENV === 'production') {
     const clientDistPath = path.join(__dirname, '../client/dist');
-    
+
     app.use((req, res, next) => {
         // Skip if request has file extension (static files)
         if (req.path.includes('.')) {
             return next();
         }
-        
+
         // Serve index.html for HTML5 routing
         res.sendFile(path.join(clientDistPath, 'index.html'), (err) => {
             if (err) {

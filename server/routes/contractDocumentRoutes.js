@@ -2,12 +2,10 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('../lib/prisma');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const createNotification = require('../controllers/notificationController');
-
-const prisma = new PrismaClient();
 
 const uploadDir = path.join(__dirname, 'uploads', 'contracts');
 if (typeof fs !== 'undefined') {
@@ -26,29 +24,29 @@ const storage = multer.diskStorage({
     }
 });
 
-const upload = multer({ 
+const upload = multer({
     storage,
-    limits: { fileSize: 10 * 1024 * 1024 } 
+    limits: { fileSize: 10 * 1024 * 1024 }
 });
 
 router.post('/:contractId/documents', authMiddleware, upload.single('file'), async (req, res) => {
     try {
         const { contractId } = req.params;
         const { name, type } = req.body;
-        
+
         if (!req.file) {
             return res.status(400).json({ error: 'Dosya yüklenmedi' });
         }
-        
+
         const contract = await prisma.contract.findUnique({
             where: { id: contractId },
             include: { customer: true }
         });
-        
+
         if (!contract) {
             return res.status(404).json({ error: 'Sözleşme bulunamadı' });
         }
-        
+
         const document = await prisma.contractDocument.create({
             data: {
                 name: name || req.file.originalname,
@@ -57,7 +55,7 @@ router.post('/:contractId/documents', authMiddleware, upload.single('file'), asy
                 contractId
             }
         });
-        
+
         res.status(201).json(document);
     } catch (error) {
         console.error('Upload error:', error);
@@ -82,24 +80,24 @@ router.get('/:contractId/documents', authMiddleware, async (req, res) => {
 router.delete('/documents/:documentId', authMiddleware, async (req, res) => {
     try {
         const { documentId } = req.params;
-        
+
         const document = await prisma.contractDocument.findUnique({
             where: { id: documentId }
         });
-        
+
         if (!document) {
             return res.status(404).json({ error: 'Doküman bulunamadı' });
         }
-        
+
         const filePath = path.join(__dirname, document.url);
         if (typeof fs !== 'undefined' && fs.existsSync(filePath)) {
             fs.unlinkSync(filePath);
         }
-        
+
         await prisma.contractDocument.delete({
             where: { id: documentId }
         });
-        
+
         res.json({ message: 'Doküman silindi' });
     } catch (error) {
         console.error('Delete error:', error);
@@ -111,16 +109,16 @@ router.post('/:contractId/revision', authMiddleware, async (req, res) => {
     try {
         const { contractId } = req.params;
         const { name, content, reason } = req.body;
-        
+
         const oldContract = await prisma.contract.findUnique({
             where: { id: contractId },
             include: { customer: true, project: true }
         });
-        
+
         if (!oldContract) {
             return res.status(404).json({ error: 'Sözleşme bulunamadı' });
         }
-        
+
         const currentRevision = oldContract.revision || 1;
         const newContract = await prisma.contract.create({
             data: {
@@ -134,7 +132,7 @@ router.post('/:contractId/revision', authMiddleware, async (req, res) => {
                 validUntil: oldContract.validUntil
             }
         });
-        
+
         const users = await prisma.user.findMany({
             where: { role: { in: ['ADMIN', 'STAFF'] } }
         });
@@ -146,7 +144,7 @@ router.post('/:contractId/revision', authMiddleware, async (req, res) => {
                 'INFO'
             );
         }
-        
+
         res.status(201).json(newContract);
     } catch (error) {
         console.error('Revision error:', error);
@@ -157,7 +155,7 @@ router.post('/:contractId/revision', authMiddleware, async (req, res) => {
 router.get('/:contractId/history', authMiddleware, async (req, res) => {
     try {
         const { contractId } = req.params;
-        
+
         const contracts = await prisma.contract.findMany({
             where: {
                 OR: [
@@ -170,7 +168,7 @@ router.get('/:contractId/history', authMiddleware, async (req, res) => {
             },
             orderBy: { createdAt: 'asc' }
         });
-        
+
         res.json(contracts);
     } catch (error) {
         console.error('History error:', error);

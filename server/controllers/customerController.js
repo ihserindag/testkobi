@@ -1,6 +1,5 @@
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('../lib/prisma');
 const bcrypt = require('bcryptjs');
-const prisma = new PrismaClient();
 const logger = require('../utils/logger');
 const { success, error: errorResponse } = require('../utils/response');
 

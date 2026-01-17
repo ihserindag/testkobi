@@ -1,5 +1,4 @@
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+const prisma = require('../lib/prisma');
 const { successResponse, errorResponse } = require('../utils/response');
 
 exports.getTemplates = async (req, res, next) => {
