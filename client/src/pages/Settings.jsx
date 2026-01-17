@@ -7,7 +7,7 @@ import UserManagement from '../components/UserManagement';
 const Settings = () => {
   const { user } = useAuthStore();
   const [activeTab, setActiveTab] = useState('profile');
-  const isAdmin = user?.role === 'ADMIN';
+  const isAdmin = user?.role?.toLowerCase() === 'admin';
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',

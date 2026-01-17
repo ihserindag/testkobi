@@ -19,7 +19,7 @@ const Login = () => {
     const success = await login(email, password);
     if (success) {
       const currentUser = JSON.parse(localStorage.getItem('user'));
-      if (currentUser?.role === 'CUSTOMER') {
+      if (currentUser?.role?.toLowerCase() === 'customer') {
         navigate('/portal');
       } else {
         navigate('/');
