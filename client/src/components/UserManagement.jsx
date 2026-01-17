@@ -38,10 +38,12 @@ const UserManagement = () => {
     try {
       const response = await api.get('/api/customers');
       const data = response.data.data || response.data;
-      if (data && data.customers) {
+      if (data && Array.isArray(data.customers)) {
         setCustomers(data.customers);
+      } else if (Array.isArray(data)) {
+        setCustomers(data);
       } else {
-        setCustomers(Array.isArray(data) ? data : []);
+        setCustomers([]);
       }
     } catch (error) {
       console.error('Error fetching customers:', error);
@@ -51,7 +53,8 @@ const UserManagement = () => {
   const fetchUsers = async () => {
     try {
       const response = await api.get('/api/users');
-      setUsers(response.data.data || response.data);
+      const data = response.data.data || response.data;
+      setUsers(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error fetching users:', error);
       // Don't show toast on 403 (handled by component return)
@@ -355,7 +358,7 @@ const UserManagement = () => {
                     onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
                   >
                     <option value="">Müşteri Seçin...</option>
-                    {customers.map((c) => (
+                    {Array.isArray(customers) && customers.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.companyName}
                       </option>
