@@ -115,10 +115,29 @@ const logger = require('./utils/logger');
 
 app.use(morgan('combined', { stream: { write: (message) => logger.info(message.trim()) } }));
 app.use(express.json());
-// path is already required at the top
 
-// Routes
-// Routes
+// Serve static files FIRST in production
+if (process.env.NODE_ENV === 'production') {
+    const clientDistPath = path.join(__dirname, '../client/dist');
+    console.log('[Production] Serving static files from:', clientDistPath);
+    
+    // Serve static files with proper MIME types
+    app.use(express.static(clientDistPath, {
+        index: false, // Don't serve index.html here
+        setHeaders: (res, filePath) => {
+            if (filePath.endsWith('.css')) {
+                res.setHeader('Content-Type', 'text/css');
+            } else if (filePath.endsWith('.js')) {
+                res.setHeader('Content-Type', 'application/javascript');
+            }
+        }
+    }));
+}
+
+// Serve uploads
+app.use('/uploads', express.static('uploads'));
+
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/ai', aiRoutes); // AI Endpoints
@@ -132,39 +151,7 @@ app.use('/api/funnel', funnelRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/templates', templateRoutes);
 
-// Serve static files
-app.use('/uploads', express.static('uploads'));
-
-// Serve frontend in production
-if (process.env.NODE_ENV === 'production') {
-    // Use environment variable for client path, fallback to relative path
-    const clientDistPath = process.env.CLIENT_DIST_PATH || path.join(__dirname, '../client/dist');
-
-    // Serve static files with proper MIME types
-    app.use(express.static(clientDistPath, {
-        setHeaders: (res, filePath) => {
-            if (filePath.endsWith('.css')) {
-                res.setHeader('Content-Type', 'text/css');
-            } else if (filePath.endsWith('.js')) {
-                res.setHeader('Content-Type', 'application/javascript');
-            }
-        }
-    }));
-
-    // Handle React routing - catch all non-API routes (must be after all other routes)
-    app.use((req, res, next) => {
-        // Don't serve index.html for API routes or static assets
-        if (req.path.startsWith('/api') || req.path.includes('.')) {
-            return next();
-        }
-        res.sendFile(path.join(clientDistPath, 'index.html'));
-    });
-} else {
-    app.get('/', (req, res) => {
-        res.json({ message: 'Kobi CRM v5 API Running (Development Mode) 🚀' });
-    });
-}
-
+// API Health check
 app.get('/api/health', async (req, res) => {
     try {
         await prisma.$queryRaw`SELECT 1`;
@@ -173,6 +160,20 @@ app.get('/api/health', async (req, res) => {
         res.status(500).json({ status: 'Error', database: 'Disconnected', error: error.message });
     }
 });
+
+// Serve frontend in production - catch all other routes
+if (process.env.NODE_ENV === 'production') {
+    const clientDistPath = path.join(__dirname, '../client/dist');
+    
+    app.use((req, res) => {
+        // All non-API and non-static-file requests go to index.html
+        res.sendFile(path.join(clientDistPath, 'index.html'));
+    });
+} else {
+    app.get('/', (req, res) => {
+        res.json({ message: 'Kobi CRM v5 API Running (Development Mode) 🚀' });
+    });
+}
 
 // Error Handling Middleware (Must be last)
 app.use(errorHandler);
