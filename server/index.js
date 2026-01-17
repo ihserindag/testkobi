@@ -140,12 +140,23 @@ if (process.env.NODE_ENV === 'production') {
     // Use environment variable for client path, fallback to relative path
     const clientDistPath = process.env.CLIENT_DIST_PATH || path.join(__dirname, '../client/dist');
 
-    // Serve any static files
-    app.use(express.static(clientDistPath));
+    // Serve static files with proper MIME types
+    app.use(express.static(clientDistPath, {
+        setHeaders: (res, filePath) => {
+            if (filePath.endsWith('.css')) {
+                res.setHeader('Content-Type', 'text/css');
+            } else if (filePath.endsWith('.js')) {
+                res.setHeader('Content-Type', 'application/javascript');
+            }
+        }
+    }));
 
-    // Handle React routing, return all requests to React app
-    app.get('/{*path}', (req, res) => {
-        if (req.path.startsWith('/api')) return res.status(404).json({ error: 'API route not found' });
+    // Handle React routing - catch all non-API routes
+    app.get('*', (req, res) => {
+        // Don't serve index.html for API routes or static assets
+        if (req.path.startsWith('/api') || req.path.includes('.')) {
+            return res.status(404).send('Not found');
+        }
         res.sendFile(path.join(clientDistPath, 'index.html'));
     });
 } else {
