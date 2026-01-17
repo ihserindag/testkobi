@@ -5,7 +5,7 @@ const { success, error: errorResponse } = require('../utils/response');
 exports.getUsers = async (req, res) => {
     try {
         // Prevent customers from listing users
-        if (req.user.role === 'CUSTOMER') {
+        if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz erişim' });
         }
 
@@ -31,7 +31,7 @@ exports.getUsers = async (req, res) => {
 
 exports.createUser = async (req, res) => {
     try {
-        if (req.user.role !== 'ADMIN') {
+        if (req.user.role !== 'admin') {
             return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
         }
 
@@ -76,7 +76,7 @@ exports.createUser = async (req, res) => {
 
 exports.updateUser = async (req, res) => {
     try {
-        if (req.user.role !== 'ADMIN') {
+        if (req.user.role !== 'admin') {
             return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
         }
 
@@ -123,7 +123,7 @@ exports.updateUser = async (req, res) => {
 
 exports.deleteUser = async (req, res) => {
     try {
-        if (req.user.role !== 'ADMIN') {
+        if (req.user.role !== 'admin') {
             return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
         }
 

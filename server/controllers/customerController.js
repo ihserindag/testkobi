@@ -22,7 +22,7 @@ const syncCustomerUser = async (customer, password) => {
                 data: {
                     password: hashedPassword,
                     customerId: customer.id,
-                    role: existingUser.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER' // Don't downgrade admin
+                    role: existingUser.role?.toLowerCase() === 'admin' ? 'ADMIN' : 'CUSTOMER' // Keep original casing for DB if needed, but check case-insensitively
                 }
             });
         } else {
@@ -92,7 +92,7 @@ exports.getCustomers = async (req, res, next) => {
 
 exports.createCustomer = async (req, res) => {
     try {
-        if (req.user.role === 'CUSTOMER') {
+        if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
         const {
@@ -149,7 +149,7 @@ exports.createCustomer = async (req, res) => {
 
 exports.updateCustomer = async (req, res) => {
     try {
-        if (req.user.role === 'CUSTOMER') {
+        if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
         const { id } = req.params;
@@ -209,7 +209,7 @@ exports.getCustomerDetails = async (req, res) => {
             return res.status(404).json({ error: 'Müşteri bulunamadı' });
         }
 
-        if (req.user.role === 'CUSTOMER' && customer.id !== req.user.customerId) {
+        if (req.user.role === 'customer' && customer.id !== req.user.customerId) {
             return res.status(403).json(errorResponse('Bu müşteri detaylarını görüntüleme yetkiniz yok', 403));
         }
 
@@ -220,7 +220,7 @@ exports.getCustomerDetails = async (req, res) => {
 };
 
 exports.deleteCustomer = async (req, res) => {
-    if (req.user.role === 'CUSTOMER') {
+    if (req.user.role === 'customer') {
         return res.status(403).json({ error: 'Yetkisiz işlem' });
     }
     const { id } = req.params;
@@ -265,7 +265,7 @@ exports.deleteCustomer = async (req, res) => {
 };
 
 exports.restoreCustomer = async (req, res) => {
-    if (req.user.role === 'CUSTOMER') {
+    if (req.user.role === 'customer') {
         return res.status(403).json({ error: 'Yetkisiz işlem' });
     }
     const { id } = req.params;

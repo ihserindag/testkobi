@@ -50,7 +50,7 @@ exports.getProjects = async (req, res, next) => {
 
 exports.createProject = async (req, res) => {
     try {
-        if (req.user.role === 'CUSTOMER') {
+        if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
         const { name, customerId, templateId, description, startDate, endDate, status, contractAmount, budget } = req.body;
@@ -401,7 +401,7 @@ exports.deleteDocument = async (req, res) => {
 
 exports.updateProject = async (req, res) => {
     try {
-        if (req.user.role === 'CUSTOMER') {
+        if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
         const { id } = req.params;
@@ -495,7 +495,7 @@ exports.deleteProject = async (req, res) => {
         const { id } = req.params;
         const projectId = parseInt(id);
 
-        if (req.user.role === 'CUSTOMER') {
+        if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
 

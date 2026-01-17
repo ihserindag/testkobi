@@ -4,7 +4,7 @@ const { success, error: errorResponse } = require('../utils/response');
 // Get all customers grouped by leadStatus
 exports.getKanbanData = async (req, res) => {
     try {
-        if (req.user.role === 'CUSTOMER') {
+        if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz erişim' });
         }
 
