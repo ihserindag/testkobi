@@ -15,8 +15,11 @@ let prisma;
 
 if (process.env.NODE_ENV === 'production' && process.env.TURSO_AUTH_TOKEN) {
   // Production: Use Turso
+  // IMPORTANT: Set dummy DATABASE_URL for schema validation
+  process.env.DATABASE_URL = 'file:./dummy.db';
+  
   const libsql = createClient({
-    url: process.env.DATABASE_URL,
+    url: process.env.TURSO_DATABASE_URL || 'libsql://ipekyolu-smartways-crm-karahanfatih.aws-eu-west-1.turso.io',
     authToken: process.env.TURSO_AUTH_TOKEN,
   });
   const adapter = new PrismaLibSQL(libsql);
