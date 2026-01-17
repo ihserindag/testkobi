@@ -10,7 +10,8 @@ import {
   CalendarDays,
   Grid,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Trash2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import TemplateManager from '../components/TemplateManager';
@@ -30,6 +31,7 @@ const Projects = () => {
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [view, setView] = useState('grid');
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [deleteModal, setDeleteModal] = useState({ show: false, projectId: null, projectName: '' });
 
   const [formData, setFormData] = useState({
     name: '',
@@ -39,7 +41,7 @@ const Projects = () => {
     startDate: '',
     endDate: '',
     customer: { connect: { id: '' } },
-    templateId: '' // Template seçimi için yeni alan
+    templateId: ''
   });
   const [customers, setCustomers] = useState([]);
 
@@ -92,12 +94,11 @@ const Projects = () => {
   const handleCreateProject = async (e) => {
     e.preventDefault();
     try {
-      // Backend expects flat customerId, not nested connect object
       const dataToSend = {
         ...formData,
         customerId: formData.customer.connect.id
       };
-      delete dataToSend.customer; // Remove redundant nested object
+      delete dataToSend.customer;
 
       await api.post('/api/projects', dataToSend);
       setShowModal(false);
@@ -225,76 +226,94 @@ const Projects = () => {
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}
-                  onClick={() => navigate(`/projects/${project.id}`)}
-                  className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
+                  className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative"
                 >
-                  <div className="flex justify-between items-start mb-4">
-                    <div
-                      className={`p-3 rounded-2xl ${project.status === 'COMPLETED'
+                  {/* Action Buttons */}
+                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteModal({ show: true, projectId: project.id, projectName: project.name });
+                      }}
+                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      title="Sil"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+
+                  <div
+                    onClick={() => navigate(`/projects/${project.id}`)}
+                    className="cursor-pointer"
+                  >
+                    <div className="flex justify-between items-start mb-4">
+                      <div
+                        className={`p-3 rounded-2xl ${project.status === 'COMPLETED'
                           ? 'bg-emerald-100 text-emerald-600'
                           : project.status === 'ACTIVE'
                             ? 'bg-blue-100 text-blue-600'
                             : 'bg-amber-100 text-amber-600'
-                        }`}
-                    >
-                      {project.status === 'COMPLETED' ? (
-                        <CheckCircle2 size={24} />
-                      ) : project.status === 'ACTIVE' ? (
-                        <Clock size={24} />
-                      ) : (
-                        <CircleDashed size={24} />
-                      )}
-                    </div>
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${project.status === 'COMPLETED'
+                          }`}
+                      >
+                        {project.status === 'COMPLETED' ? (
+                          <CheckCircle2 size={24} />
+                        ) : project.status === 'ACTIVE' ? (
+                          <Clock size={24} />
+                        ) : (
+                          <CircleDashed size={24} />
+                        )}
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${project.status === 'COMPLETED'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                           : project.status === 'ACTIVE'
                             ? 'bg-blue-50 text-blue-700 border border-blue-100'
                             : 'bg-amber-50 text-amber-700 border border-amber-100'
-                        }`}
-                    >
-                      {project.status === 'COMPLETED'
-                        ? 'TAMAMLANDI'
-                        : project.status === 'ACTIVE'
-                          ? 'DEVAM EDİYOR'
-                          : 'PLANLANIYOR'}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">
-                    {project.name}
-                  </h3>
-                  <p className="text-slate-500 text-sm mb-6 line-clamp-2 h-10">
-                    {project.description || 'Açıklama girilmemiş.'}
-                  </p>
-
-                  <div className="space-y-3 pt-4 border-t border-slate-50">
-                    <div className="flex items-center text-sm text-slate-600">
-                      <Briefcase size={16} className="mr-2 text-slate-400" />
-                      <span className="font-medium line-clamp-1">
-                        {project.customer?.name || 'Müşteri Belirtilmemiş'}
+                          }`}
+                      >
+                        {project.status === 'COMPLETED'
+                          ? 'TAMAMLANDI'
+                          : project.status === 'ACTIVE'
+                            ? 'DEVAM EDİYOR'
+                            : 'PLANLANIYOR'}
                       </span>
                     </div>
-                    <div className="flex items-center text-sm text-slate-600">
-                      <Calendar size={16} className="mr-2 text-slate-400" />
-                      <span className="font-medium">
-                        {new Date(project.startDate).toLocaleDateString('tr-TR')}
-                      </span>
-                    </div>
-                  </div>
 
-                  <div className="mt-6">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                        İlerleme
-                      </span>
-                      <span className="text-xs font-bold text-blue-600">{project.progress}%</span>
+                    <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">
+                      {project.name}
+                    </h3>
+                    <p className="text-slate-500 text-sm mb-6 line-clamp-2 h-10">
+                      {project.description || 'Açıklama girilmemiş.'}
+                    </p>
+
+                    <div className="space-y-3 pt-4 border-t border-slate-50">
+                      <div className="flex items-center text-sm text-slate-600">
+                        <Briefcase size={16} className="mr-2 text-slate-400" />
+                        <span className="font-medium line-clamp-1">
+                          {project.customer?.companyName || project.customer?.name || 'Müşteri Belirtilmemiş'}
+                        </span>
+                      </div>
+                      <div className="flex items-center text-sm text-slate-600">
+                        <Calendar size={16} className="mr-2 text-slate-400" />
+                        <span className="font-medium">
+                          {new Date(project.startDate).toLocaleDateString('tr-TR')}
+                        </span>
+                      </div>
                     </div>
-                    <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                      <div
-                        className="bg-blue-600 h-2 rounded-full transition-all duration-1000 ease-out"
-                        style={{ width: `${project.progress}%` }}
-                      ></div>
+
+                    <div className="mt-6">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                          İlerleme
+                        </span>
+                        <span className="text-xs font-bold text-blue-600">{project.progress}%</span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div
+                          className="bg-blue-600 h-2 rounded-full transition-all duration-1000 ease-out"
+                          style={{ width: `${project.progress}%` }}
+                        ></div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -329,8 +348,8 @@ const Projects = () => {
                       key={p}
                       onClick={() => handlePageChange(p)}
                       className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${pagination.page === p
-                          ? 'bg-blue-600 text-white shadow-md shadow-blue-200 scale-110'
-                          : 'text-slate-600 hover:bg-slate-50'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-200 scale-110'
+                        : 'text-slate-600 hover:bg-slate-50'
                         }`}
                     >
                       {p}
@@ -418,8 +437,6 @@ const Projects = () => {
                   value={formData.templateId}
                   onChange={(e) => {
                     const templateId = e.target.value;
-                    // Eğer bir şablon seçildiyse templateId'yi güncelle
-                    // Eğer boş seçildiyse (seçiniz), templateId'yi temizle
                     setFormData({
                       ...formData,
                       templateId: templateId || ''
@@ -468,7 +485,7 @@ const Projects = () => {
                     <option value="">Seçiniz</option>
                     {customers.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.name}
+                        {c.companyName || c.name}
                       </option>
                     ))}
                   </select>
@@ -524,7 +541,7 @@ const Projects = () => {
                     required
                     className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-blue-600 transition-all font-medium text-slate-600"
                     value={formData.endDate}
-                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                    onChange((e) => setFormData({...formData, endDate: e.target.value })}
                   />
                 </div>
               </div>
@@ -550,6 +567,44 @@ const Projects = () => {
       )}
 
       {showTemplateManager && <TemplateManager onClose={() => setShowTemplateManager(false)} />}
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal.show && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-[2rem] w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in duration-300">
+            <div className="p-8">
+              <h3 className="text-xl font-bold text-slate-800 mb-2">Projeyi Sil?</h3>
+              <p className="text-slate-600 mb-6">
+                <span className="font-bold text-slate-800">{deleteModal.projectName}</span> projesini ve tüm ilişkili verilerini silmek istediğinize emin misiniz? Bu işlem geri alınamaz!
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setDeleteModal({ show: false, projectId: null, projectName: '' })}
+                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold transition-all"
+                >
+                  İptal
+                </button>
+                <button
+                  onClick={async () => {
+                    try {
+                      await api.delete(`/api/projects/${deleteModal.projectId}`);
+                      toast.success('Proje başarıyla silindi');
+                      setDeleteModal({ show: false, projectId: null, projectName: '' });
+                      fetchProjects();
+                    } catch (error) {
+                      console.error(error);
+                      toast.error('Proje silinemedi');
+                    }
+                  }}
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-red-200 transition-all active:scale-[0.98]"
+                >
+                  Sil
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

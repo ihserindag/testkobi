@@ -364,15 +364,14 @@ const ProjectDetails = () => {
               <div className="relative group">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer
-                                    ${
-                                      project.status === 'ACTIVE'
-                                        ? 'bg-blue-100 text-blue-700'
-                                        : project.status === 'COMPLETED'
-                                          ? 'bg-emerald-100 text-emerald-700'
-                                          : project.status === 'CANCELLED'
-                                            ? 'bg-red-100 text-red-700'
-                                            : 'bg-slate-100 text-slate-600'
-                                    }`}
+                                    ${project.status === 'ACTIVE'
+                      ? 'bg-blue-100 text-blue-700'
+                      : project.status === 'COMPLETED'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : project.status === 'CANCELLED'
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-slate-100 text-slate-600'
+                    }`}
                   onClick={() => setIsEditingStatus(!isEditingStatus)}
                 >
                   {project.status === 'ACTIVE'
@@ -461,11 +460,10 @@ const ProjectDetails = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${
-                activeTab === tab.id
+              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${activeTab === tab.id
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
+                }`}
             >
               {tab.icon}
               {tab.label}
@@ -573,6 +571,19 @@ const ProjectDetails = () => {
                       </p>
                     </div>
                   </div>
+                  {project.budget && (
+                    <div className="flex items-center gap-3 text-sm pt-3 border-t border-slate-100">
+                      <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                        <Briefcase size={18} />
+                      </div>
+                      <div>
+                        <p className="text-slate-400 text-xs">Proje Bütçesi</p>
+                        <p className="font-bold text-slate-800 text-lg">
+                          {project.budget.toLocaleString('tr-TR')} ₺
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -626,13 +637,12 @@ const ProjectDetails = () => {
                               step.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED'
                             )
                           }
-                          className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${
-                            step.status === 'COMPLETED'
+                          className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${step.status === 'COMPLETED'
                               ? 'bg-emerald-500 border-emerald-500 text-white'
                               : step.status === 'IN_PROGRESS'
                                 ? 'bg-white border-blue-500 text-blue-500'
                                 : 'bg-white border-slate-300 text-slate-300 hover:border-blue-400'
-                          }`}
+                            }`}
                         >
                           {step.status === 'COMPLETED' ? (
                             <CheckCircle size={18} />
@@ -755,11 +765,10 @@ const ProjectDetails = () => {
                               task.status === 'DONE' ? 'TODO' : 'DONE'
                             )
                           }
-                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-                            task.status === 'DONE'
+                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${task.status === 'DONE'
                               ? 'bg-emerald-500 border-emerald-500 text-white'
                               : 'border-slate-300 text-transparent hover:border-blue-500'
-                          }`}
+                            }`}
                         >
                           <CheckCircle
                             size={14}
@@ -1125,22 +1134,20 @@ const ProjectDetails = () => {
                 <button
                   type="button"
                   onClick={() => setUploadType('FILE')}
-                  className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${
-                    uploadType === 'FILE'
+                  className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${uploadType === 'FILE'
                       ? 'bg-blue-50 border-blue-200 text-blue-700'
                       : 'bg-white border-slate-200 text-slate-500'
-                  }`}
+                    }`}
                 >
                   Dosya Yükle
                 </button>
                 <button
                   type="button"
                   onClick={() => setUploadType('LINK')}
-                  className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${
-                    uploadType === 'LINK'
+                  className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${uploadType === 'LINK'
                       ? 'bg-blue-50 border-blue-200 text-blue-700'
                       : 'bg-white border-slate-200 text-slate-500'
-                  }`}
+                    }`}
                 >
                   Link Ekle
                 </button>

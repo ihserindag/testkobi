@@ -133,6 +133,36 @@ exports.createProject = async (req, res) => {
                 console.error('Failed to create auto invoice for project:', invError);
             }
         }
+
+        // If budget is provided and different from contractAmount, create a separate quote/proposal invoice
+        if (budget && parseFloat(budget) > 0 && parseFloat(budget) !== project.contractAmount) {
+            try {
+                await prisma.invoice.create({
+                    data: {
+                        amount: parseFloat(budget),
+                        dueDate: project.endDate ? new Date(project.endDate) : new Date(),
+                        status: 'DRAFT', // This is a proposal/quote
+                        customerId: parseInt(customerId),
+                        description: `Proje Bütçe Teklifi - ${name}`,
+                        installmentNo: 1,
+                        totalInstallments: 1,
+                        projectId: project.id
+                    }
+                });
+
+                await prisma.activityLog.create({
+                    data: {
+                        action: 'QUOTE_AUTO_CREATED',
+                        details: `Proje bütçesi için ${budget} TL tutarında teklif oluşturuldu.`,
+                        entity: 'PROJECT',
+                        userId: req.user.id,
+                        projectId: project.id
+                    }
+                });
+            } catch (quoteError) {
+                console.error('Failed to create budget quote for project:', quoteError);
+            }
+        }
         res.status(201).json(project);
     } catch (error) {
         console.error(error);
