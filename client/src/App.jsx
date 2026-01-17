@@ -64,9 +64,8 @@ const Sidebar = () => {
     <div className="w-64 bg-slate-900 min-h-screen text-white flex flex-col">
       <div className="p-6">
         <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">
-          İpekyolu SmartWays CRM & PM System
+          İpekyolu SmartWays CRM
         </h1>
-        <p className="text-xs text-slate-400 mt-1">Agent Mode Edition</p>
       </div>
 
       <div className="px-6 mb-6">

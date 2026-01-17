@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../api/axios';
+import api from '../api/axios';
 import {
   Briefcase,
   Calendar,
@@ -50,7 +50,7 @@ const Projects = () => {
 
   const fetchProjects = async (page = 1) => {
     try {
-      const res = await axios.get(`/api/projects?page=${page}&limit=${pagination.limit}`);
+      const res = await api.get(`/api/projects?page=${page}&limit=${pagination.limit}`);
 
       const data = res.data.data;
       if (data && data.projects) {
@@ -74,8 +74,15 @@ const Projects = () => {
 
   const fetchCustomers = async () => {
     try {
-      const res = await axios.get('/api/customers');
-      setCustomers(res.data.data.customers || []);
+      const res = await api.get('/api/customers');
+      const data = res.data.data || res.data;
+      if (data && Array.isArray(data.customers)) {
+        setCustomers(data.customers);
+      } else if (Array.isArray(data)) {
+        setCustomers(data);
+      } else {
+        setCustomers([]);
+      }
     } catch (error) {
       console.error(error);
       toast.error('Müşteriler alınamadı');
@@ -85,7 +92,14 @@ const Projects = () => {
   const handleCreateProject = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('/api/projects', formData);
+      // Backend expects flat customerId, not nested connect object
+      const dataToSend = {
+        ...formData,
+        customerId: formData.customer.connect.id
+      };
+      delete dataToSend.customer; // Remove redundant nested object
+
+      await api.post('/api/projects', dataToSend);
       setShowModal(false);
       setFormData({
         name: '',
@@ -216,13 +230,12 @@ const Projects = () => {
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div
-                      className={`p-3 rounded-2xl ${
-                        project.status === 'COMPLETED'
+                      className={`p-3 rounded-2xl ${project.status === 'COMPLETED'
                           ? 'bg-emerald-100 text-emerald-600'
                           : project.status === 'ACTIVE'
                             ? 'bg-blue-100 text-blue-600'
                             : 'bg-amber-100 text-amber-600'
-                      }`}
+                        }`}
                     >
                       {project.status === 'COMPLETED' ? (
                         <CheckCircle2 size={24} />
@@ -233,13 +246,12 @@ const Projects = () => {
                       )}
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${
-                        project.status === 'COMPLETED'
+                      className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${project.status === 'COMPLETED'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                           : project.status === 'ACTIVE'
                             ? 'bg-blue-50 text-blue-700 border border-blue-100'
                             : 'bg-amber-50 text-amber-700 border border-amber-100'
-                      }`}
+                        }`}
                     >
                       {project.status === 'COMPLETED'
                         ? 'TAMAMLANDI'
@@ -316,11 +328,10 @@ const Projects = () => {
                     <button
                       key={p}
                       onClick={() => handlePageChange(p)}
-                      className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${
-                        pagination.page === p
+                      className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${pagination.page === p
                           ? 'bg-blue-600 text-white shadow-md shadow-blue-200 scale-110'
                           : 'text-slate-600 hover:bg-slate-50'
-                      }`}
+                        }`}
                     >
                       {p}
                     </button>
