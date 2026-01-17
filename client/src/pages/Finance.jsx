@@ -19,6 +19,7 @@ const Finance = () => {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState({ show: false, id: null });
   const [customers, setCustomers] = useState([]);
   const [projects, setProjects] = useState([]);
   const [formData, setFormData] = useState({
@@ -93,15 +94,22 @@ const Finance = () => {
     }
   };
 
-  const handleDeleteInvoice = async (id) => {
-    if (!window.confirm('Faturayı silmek istediğinize emin misiniz?')) return;
+  const handleDeleteInvoice = (id) => {
+    setDeleteModal({ show: true, id });
+  };
+
+  const confirmDelete = async () => {
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`/api/finance/invoices/${id}`, {
+      await axios.delete(`/api/finance/invoices/${deleteModal.id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      setDeleteModal({ show: false, id: null });
       fetchData();
-    } catch (error) {}
+    } catch (error) {
+      console.error(error);
+      alert('Silinemedi');
+    }
   };
 
   const handleToggleStatus = async (invoice) => {
@@ -254,11 +262,10 @@ const Finance = () => {
                   <td className="px-6 py-4 flex items-center gap-3">
                     <button
                       onClick={() => handleToggleStatus(inv)}
-                      className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors ${
-                        inv.isPaid
+                      className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors ${inv.isPaid
                           ? 'bg-white border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-200'
                           : 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100'
-                      }`}
+                        }`}
                     >
                       {inv.isPaid ? 'İptal Et' : 'Ödendi Yap'}
                     </button>
@@ -283,6 +290,23 @@ const Finance = () => {
           />
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal.show && (
+        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6 text-center animate-in fade-in zoom-in duration-200">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
+              <AlertCircle size={32} />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 mb-2">Faturayı Sil?</h3>
+            <p className="text-slate-500 mb-6">Bu işlem geri alınamaz. Devam etmek istiyor musunuz?</p>
+            <div className="flex gap-3">
+              <button onClick={() => setDeleteModal({ show: false, id: null })} className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold transition-colors hover:bg-slate-200">İptal</button>
+              <button onClick={confirmDelete} className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors">Sil</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create Invoice Modal */}
       {showModal && (
