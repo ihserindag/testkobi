@@ -119,12 +119,23 @@ app.use(express.json());
 // Serve static files FIRST in production
 if (process.env.NODE_ENV === 'production') {
     const clientDistPath = path.join(__dirname, '../client/dist');
-    console.log('[Production] Serving static files from:', clientDistPath);
+    console.log('[Production] Static files directory:', clientDistPath);
+    console.log('[Production] __dirname:', __dirname);
+    
+    // Check if dist directory exists
+    if (fs.existsSync(clientDistPath)) {
+        console.log('[Production] ✅ dist directory exists');
+        const files = fs.readdirSync(clientDistPath);
+        console.log('[Production] Files in dist:', files);
+    } else {
+        console.error('[Production] ❌ dist directory NOT FOUND!');
+    }
     
     // Serve static files with proper MIME types
     app.use(express.static(clientDistPath, {
         index: false, // Don't serve index.html here
         setHeaders: (res, filePath) => {
+            console.log('[Static] Serving file:', filePath);
             if (filePath.endsWith('.css')) {
                 res.setHeader('Content-Type', 'text/css');
             } else if (filePath.endsWith('.js')) {
