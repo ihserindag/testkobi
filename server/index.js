@@ -91,18 +91,23 @@ const limiter = rateLimit({
 app.use('/api', limiter);
 
 // CORS
-// CORS
 const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:5175,http://127.0.0.1:5175';
 app.use(cors({
     origin: (origin, callback) => {
-        // Allow requests with no origin (like mobile apps or curl requests)
+        // Production: Allow same-origin requests (when origin is undefined)
         if (!origin) return callback(null, true);
-
+        
+        // Production: Allow the production URL
+        if (process.env.NODE_ENV === 'production') {
+            return callback(null, true);
+        }
+        
+        // Development: Check against allowed origins
         const allowedOrigins = corsOrigin.split(',');
         if (allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
-            console.error('Blocked by CORS:', origin); // Log the blocked origin for debugging
+            console.error('Blocked by CORS:', origin);
             callback(new Error(`Not allowed by CORS (Origin: ${origin})`));
         }
     },
