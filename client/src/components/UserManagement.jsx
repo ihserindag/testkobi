@@ -37,7 +37,12 @@ const UserManagement = () => {
   const fetchCustomers = async () => {
     try {
       const response = await api.get('/api/customers');
-      setCustomers(response.data.data || response.data);
+      const data = response.data.data || response.data;
+      if (data && data.customers) {
+        setCustomers(data.customers);
+      } else {
+        setCustomers(Array.isArray(data) ? data : []);
+      }
     } catch (error) {
       console.error('Error fetching customers:', error);
     }
