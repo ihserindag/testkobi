@@ -229,13 +229,18 @@ const Projects = () => {
                   className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative"
                 >
                   {/* Action Buttons */}
-                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-50">
                     <button
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
+                        e.nativeEvent.stopImmediatePropagation();
                         setDeleteModal({ show: true, projectId: project.id, projectName: project.name });
                       }}
-                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                      }}
+                      className="delete-action-btn p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors relative z-50 bg-white shadow-sm border border-slate-100"
                       title="Sil"
                     >
                       <Trash2 size={16} />
@@ -243,7 +248,15 @@ const Projects = () => {
                   </div>
 
                   <div
-                    onClick={() => navigate(`/projects/${project.id}`)}
+                    onClick={(e) => {
+                      // Defensive check: if clicked element is a button or inside a button, do not navigate
+                      if (e.target.closest('button') || e.target.closest('.delete-action-btn')) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                      }
+                      navigate(`/projects/${project.id}`);
+                    }}
                     className="cursor-pointer"
                   >
                     <div className="flex justify-between items-start mb-4">
@@ -541,7 +554,7 @@ const Projects = () => {
                     required
                     className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-blue-600 transition-all font-medium text-slate-600"
                     value={formData.endDate}
-                    onChange((e) => setFormData({...formData, endDate: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                   />
                 </div>
               </div>
