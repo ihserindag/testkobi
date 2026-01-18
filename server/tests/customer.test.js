@@ -8,10 +8,24 @@ describe('Customer Management API', () => {
     let customerId;
 
     beforeAll(async () => {
-        // CLEANUP
-        await prisma.user.deleteMany();
-        await prisma.customer.deleteMany();
-        await prisma.project.deleteMany(); // Cascade safety
+        // ROBUST CLEANUP (To avoid unique constraint errors)
+        try {
+            await prisma.invoice.deleteMany();
+            await prisma.projectStep.deleteMany();
+            await prisma.activityLog.deleteMany();
+            await prisma.projectDocument.deleteMany();
+            await prisma.comment.deleteMany();
+            await prisma.message.deleteMany();
+            await prisma.ticket.deleteMany();
+            await prisma.task.deleteMany();
+            await prisma.project.deleteMany();
+            await prisma.contractDocument.deleteMany();
+            await prisma.contract.deleteMany();
+            await prisma.customer.deleteMany();
+            await prisma.user.deleteMany();
+        } catch (e) {
+            console.log('Cleanup error (ignore):', e.message);
+        }
 
         // SETUP ADMIN
         const hashedPassword = await bcrypt.hash('admin123', 10);
@@ -29,14 +43,15 @@ describe('Customer Management API', () => {
             .post('/api/auth/login')
             .send({ email: 'admin@test.com', password: 'admin123' });
 
-        // Handle "success" wrapper response structure
-        // Assuming: { status: 'success', data: { user, token }, ... }
+        if (!res.body.data || !res.body.data.token) {
+            console.error('Customer Test Login Failed:', res.body);
+            throw new Error('Login failed in Customer Test');
+        }
         adminToken = res.body.data.token;
-    }, 10000); // Increased timeout for slow db ops
+    }, 15000);
 
     afterAll(async () => {
-        await prisma.user.deleteMany();
-        await prisma.customer.deleteMany();
+        // Optional: Leave data for inspection or cleanup
         await prisma.$disconnect();
     });
 
@@ -56,7 +71,6 @@ describe('Customer Management API', () => {
     });
 
     it('should update customer robustly (Bug Verification)', async () => {
-        // This test sends empty strings for fields that caused crashes
         const res = await request(app)
             .put(`/api/customers/${customerId}`)
             .set('Authorization', `Bearer ${adminToken}`)
@@ -68,6 +82,5 @@ describe('Customer Management API', () => {
 
         expect(res.statusCode).toBe(200);
         expect(res.body.data.companyName).toBe('Test Corp Updated');
-        // Validation: Verify backend didn't crash and processed data
     });
 });

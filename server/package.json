@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "DATABASE_URL=\"file:./test.db\" npx prisma db push && DATABASE_URL=\"file:./test.db\" jest",
+    "test": "DATABASE_URL=\"file:./test.db\" npx prisma db push && DATABASE_URL=\"file:./test.db\" jest --runInBand",
     "start": "node index.js",
     "dev": "nodemon index.js",
     "db:seed": "node prisma/seed.js",
