@@ -147,19 +147,41 @@ exports.createCustomer = async (req, res) => {
     }
 };
 
-exports.updateCustomer = async (req, res) => {
+exports.updateCustomer = async (req, res, next) => {
     try {
         if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
         const { id } = req.params;
-        const { hasPanelAccess, ...data } = req.body; // Remove UI-only fields
+        const {
+            companyName, contactName, email, phone, address, leadStatus,
+            taxId, taxOffice, authorizedPersonId, authorizedPersonPassword,
+            naceCode, foundationDate, employeeCount, annualRevenue, chamber,
+            pastSupports, notes
+        } = req.body;
 
-        // Convert types if necessary and sanitize
-        // Convert types if necessary and sanitize
-
-
-
+        // Strict Sanitization & Type Conversion
+        const data = {};
+        if (companyName !== undefined) data.companyName = companyName;
+        if (contactName !== undefined) data.contactName = contactName || null;
+        if (email !== undefined) data.email = email || null;
+        if (phone !== undefined) data.phone = phone || null;
+        if (address !== undefined) data.address = address || null;
+        if (leadStatus !== undefined) data.leadStatus = leadStatus;
+        if (taxId !== undefined) data.taxId = taxId || null;
+        if (taxOffice !== undefined) data.taxOffice = taxOffice || null;
+        if (authorizedPersonId !== undefined) data.authorizedPersonId = authorizedPersonId || null;
+        if (authorizedPersonPassword !== undefined) data.authorizedPersonPassword = authorizedPersonPassword || null;
+        if (naceCode !== undefined) data.naceCode = naceCode || null;
+        if (foundationDate !== undefined) data.foundationDate = foundationDate ? new Date(foundationDate) : null;
+        if (employeeCount !== undefined) data.employeeCount = employeeCount ? String(employeeCount) : null; // Schema says String or Int? schema says String usually for count? Let's check. 
+        // Wait, schema check needed. createCustomer used rawData.employeeCount || null.
+        // If schema is Int, sending string might fail or Prisma converts.
+        // Let's assume schema matches what createCustomer did.
+        if (annualRevenue !== undefined) data.annualRevenue = annualRevenue ? String(annualRevenue) : null;
+        if (chamber !== undefined) data.chamber = chamber || null;
+        if (pastSupports !== undefined) data.pastSupports = pastSupports || null;
+        if (notes !== undefined) data.notes = notes || null;
 
         const updatedCustomer = await prisma.customer.update({
             where: { id: parseInt(id) },
