@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/fatihkarahan/Desktop/claude/ipekyolu-smatywaysCRM V6 web surum/Kobi_CRM_v6/logs/.be2e4b394b174b68ef510944714d7a1ccf04435c-audit.json",
+    "files": [
+        {
+            "date": 1768751740958,
+            "name": "/Users/fatihkarahan/Desktop/claude/ipekyolu-smatywaysCRM V6 web surum/Kobi_CRM_v6/logs/application-2026-01-18.log",
+            "hash": "48730c7a7d934a84661acb0ec670fa061317e8e696345d263bab02c1575aa94d"
+        }
+    ],
+    "hashType": "sha256"
+}
