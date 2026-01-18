@@ -11,7 +11,16 @@ const aiService = require('../services/aiService');
  */
 exports.getCustomerDashboard = async (req, res) => {
     try {
-        const customerId = req.user.customerId;
+        let customerId = req.user.customerId;
+
+        // Fallback: If no customerId in token (manual user creation), try to find by email
+        if (!customerId) {
+            const linkedCustomer = await prisma.customer.findFirst({
+                where: { email: req.user.email }
+            });
+            if (linkedCustomer) customerId = linkedCustomer.id;
+        }
+
         if (!customerId) {
             return res.status(403).json(errorResponse('Müşteri hesabı ile eşleşen bir profil bulunamadı.'));
         }
@@ -84,6 +93,14 @@ exports.getCustomerDashboard = async (req, res) => {
             _sum: { amount: true }
         });
 
+        const totalBenefits = await prisma.project.aggregate({
+            where: {
+                customerId: customerId,
+                status: { not: 'CANCELLED' }
+            },
+            _sum: { estimatedBenefit: true }
+        });
+
         res.json(success({
             customer: {
                 name: req.user.name,
@@ -93,6 +110,7 @@ exports.getCustomerDashboard = async (req, res) => {
                 activeProjects: projects.length,
                 unpaidBalance: totalUnpaidBalance._sum.amount || 0,
                 totalPaid: totalPaid._sum.amount || 0,
+                totalBenefits: totalBenefits._sum.estimatedBenefit || 0,
                 upcomingInvoices: invoices.length,
                 recentUpdates: recentUpdates.length
             },
@@ -185,7 +203,13 @@ exports.getDailyBriefing = async (req, res) => {
         ]);
 
         const overdueTotal = overdueInvoices.reduce((sum, inv) => sum + Number(inv.amount), 0);
-        const monthlyRevenue = thisMonthInvoices._sum.amount || 0;
+        let monthlyRevenue = thisMonthInvoices._sum.amount || 0;
+
+        // If customer, hide internal metrics
+        const isCustomer = req.user.role === 'customer';
+        if (isCustomer) {
+            monthlyRevenue = 0; // Hide revenue
+        }
 
         res.json(success({
             user: req.user?.name || 'Admin',
@@ -194,13 +218,14 @@ exports.getDailyBriefing = async (req, res) => {
                 overdueCount: overdueInvoices.length,
                 overdueTotal: overdueTotal,
                 pendingTasksCount: pendingTasks.length,
-                proposalCount: proposalCustomers,
+                proposalCount: isCustomer ? 0 : proposalCustomers,
                 monthlyRevenue: monthlyRevenue
             },
             details: {
                 overdueInvoices: overdueInvoices,
                 pendingTasks: pendingTasks
-            }
+            },
+            isCustomer // Send flag to frontend
         }));
 
     } catch (error) {

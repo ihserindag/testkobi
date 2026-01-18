@@ -82,7 +82,7 @@ const DailyBriefingModal = ({ onClose, userName }) => {
             </div>
 
             <h2 className="text-3xl font-bold mb-2">
-              Günaydın, {(data?.user || userName || 'Admin').split(' ')[0]}!
+              Günaydın, {(data?.user || userName || 'Kullanıcı').split(' ')[0]}!
             </h2>
             <p className="text-blue-100 text-lg">İşte bugünün özeti ve dikkat etmen gerekenler.</p>
           </div>
@@ -173,20 +173,22 @@ const DailyBriefingModal = ({ onClose, userName }) => {
                 <p className="text-sm text-amber-700">Bugün ilgilenmen gerekiyor.</p>
               </div>
 
-              <div className="flex-1 bg-emerald-50 border border-emerald-100 rounded-2xl p-5 hover:shadow-lg transition-shadow">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
-                    <TrendingUp size={20} />
+              {!data?.isCustomer && (
+                <div className="flex-1 bg-emerald-50 border border-emerald-100 rounded-2xl p-5 hover:shadow-lg transition-shadow">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+                      <TrendingUp size={20} />
+                    </div>
+                    <span className="font-bold text-emerald-900">Bu Ay Satış</span>
                   </div>
-                  <span className="font-bold text-emerald-900">Bu Ay Satış</span>
+                  <div className="mb-2">
+                    <p className="text-2xl font-black text-slate-800">
+                      {formatCurrency(data?.summary.monthlyRevenue || 0)}
+                    </p>
+                  </div>
+                  <p className="text-sm text-emerald-700">Harika gidiyorsun! 🚀</p>
                 </div>
-                <div className="mb-2">
-                  <p className="text-2xl font-black text-slate-800">
-                    {formatCurrency(data?.summary.monthlyRevenue || 0)}
-                  </p>
-                </div>
-                <p className="text-sm text-emerald-700">Harika gidiyorsun! 🚀</p>
-              </div>
+              )}
             </div>
 
             {/* 2. Detailed Action Items */}

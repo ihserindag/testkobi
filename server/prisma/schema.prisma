@@ -55,6 +55,7 @@ model Project {
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
   contractAmount Float?            @default(0)
+  estimatedBenefit Float?          @default(0)
   logs           ActivityLog[]
   comments       Comment[]
   contracts      Contract[]

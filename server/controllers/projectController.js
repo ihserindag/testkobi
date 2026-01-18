@@ -53,7 +53,7 @@ exports.createProject = async (req, res) => {
         if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
-        const { name, customerId, templateId, description, startDate, endDate, status, contractAmount, budget } = req.body;
+        const { name, customerId, templateId, description, startDate, endDate, status, contractAmount, budget, estimatedBenefit } = req.body;
 
         let stepsData = [];
 
@@ -82,6 +82,7 @@ exports.createProject = async (req, res) => {
             status: status || 'PLANNED',
             contractAmount: contractAmount ? parseFloat(contractAmount) : 0,
             budget: budget ? parseFloat(budget) : null,
+            estimatedBenefit: estimatedBenefit ? parseFloat(estimatedBenefit) : 0,
             steps: {
                 create: stepsData
             }
@@ -182,6 +183,45 @@ exports.getProjectDetails = async (req, res, next) => {
     } catch (error) {
         logger.error('Proje detay getirme hatası: %s', error.message);
         next(error);
+    }
+};
+
+exports.updateProject = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { name, description, startDate, endDate, status, budget, contractAmount, estimatedBenefit } = req.body;
+
+        const data = {};
+        if (name) data.name = name;
+        if (description !== undefined) data.description = description;
+        if (startDate) data.startDate = new Date(startDate);
+        if (endDate) data.endDate = new Date(endDate);
+        if (status) data.status = status;
+        if (budget !== undefined) data.budget = parseFloat(budget);
+        if (contractAmount !== undefined) data.contractAmount = parseFloat(contractAmount);
+        if (estimatedBenefit !== undefined) data.estimatedBenefit = parseFloat(estimatedBenefit);
+
+        const project = await prisma.project.update({
+            where: { id: parseInt(id) },
+            data
+        });
+
+        if (status) {
+            await prisma.activityLog.create({
+                data: {
+                    action: 'PROJECT_STATUS_CHANGE',
+                    details: `Proje "${project.name}" durumu ${status} olarak güncellendi`,
+                    entity: 'PROJECT',
+                    userId: req.user.id,
+                    projectId: project.id
+                }
+            });
+        }
+
+        res.json(project);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Proje güncellenemedi' });
     }
 };
 

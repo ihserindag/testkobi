@@ -197,6 +197,15 @@ const Layout = ({ children }) => {
   );
 };
 
+// Home Component for Role-Based Routing
+const Home = () => {
+  const { user } = useAuthStore();
+  if (user?.role === 'customer') {
+    return <CustomerDashboard />;
+  }
+  return <Dashboard />;
+};
+
 function App() {
   return (
     <Router>
@@ -209,7 +218,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <Dashboard />
+                <Home />
               </Layout>
             </ProtectedRoute>
           }

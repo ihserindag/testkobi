@@ -7,15 +7,28 @@ import {
   CheckCircle2,
   Clock,
   CheckSquare,
-  XCircle
+  XCircle,
+  AlertTriangle,
+  TrendingUp,
+  Target,
+  Gift,
+  DollarSign
 } from 'lucide-react';
 import useAuthStore from '../store/useAuthStore';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
+import StatCard from '../components/StatCard'; // Assuming StatCard is a new component to be imported
 
 const Finance = () => {
   const { user } = useAuthStore();
-  const [stats, setStats] = useState({ totalIncome: 0, pendingAmount: 0, pendingCount: 0 });
+  const [stats, setStats] = useState({
+    totalRevenue: 0,
+    pendingCollection: 0,
+    pendingCount: 0,
+    monthlyTarget: 1000000, // Default value
+    monthlyTargetProgress: 0, // Default value
+    totalBenefits: 0 // Default value
+  });
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -193,7 +206,7 @@ const Finance = () => {
           <p className="text-slate-500 text-sm font-medium">Toplam Gelir</p>
           <div className="flex items-end justify-between mt-2">
             <h3 className="text-2xl font-bold text-slate-900">
-              {formatCurrency(stats.totalIncome)}
+              {formatCurrency(stats.totalRevenue || 0)}
             </h3>
             <span className="text-blue-600 text-sm font-medium bg-blue-50 px-2 py-1 rounded">
               Tahsil Edilen
@@ -204,22 +217,40 @@ const Finance = () => {
           <p className="text-slate-500 text-sm font-medium">Bekleyen Tahsilat</p>
           <div className="flex items-end justify-between mt-2">
             <h3 className="text-2xl font-bold text-slate-900">
-              {formatCurrency(stats.pendingAmount)}
+              {formatCurrency(stats.pendingCollection || 0)}
             </h3>
             <span className="text-amber-600 text-sm font-medium bg-amber-50 px-2 py-1 rounded">
-              {stats.pendingCount} Adet
+              {stats.pendingCount || 0} Adet
             </span>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500">
-          <p className="text-slate-500 text-sm font-medium">Bu Ay Hedef</p>
-          <div className="flex items-end justify-between mt-2">
-            <h3 className="text-2xl font-bold text-slate-900">₺1,000,000</h3>
-            <span className="text-purple-600 text-sm font-medium bg-purple-50 px-2 py-1 rounded">
-              %45
-            </span>
+
+        {user?.role === 'customer' ? (
+          <div className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+            <p className="text-slate-500 text-sm font-medium">Sağlanan Hibe/Teşvik</p>
+            <div className="flex items-end justify-between mt-2">
+              <h3 className="text-2xl font-bold text-slate-900">
+                {formatCurrency(stats.totalBenefits || 0)}
+              </h3>
+              <span className="text-green-600 text-sm font-medium bg-green-50 px-2 py-1 rounded">
+                Toplam
+              </span>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500">
+            <p className="text-slate-500 text-sm font-medium">Bu Ay Hedef</p>
+            <div className="flex items-end justify-between mt-2">
+              <h3 className="text-2xl font-bold text-slate-900">₺1,000,000</h3>
+              <span className="text-purple-600 text-sm font-medium bg-purple-50 px-2 py-1 rounded">
+                %45
+              </span>
+            </div>
+            <div className="w-full bg-slate-100 rounded-full h-1.5 mt-3">
+              <div className="bg-purple-500 h-1.5 rounded-full" style={{ width: '45%' }}></div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Invoices Table */}
@@ -263,8 +294,8 @@ const Finance = () => {
                     <button
                       onClick={() => handleToggleStatus(inv)}
                       className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors ${inv.isPaid
-                          ? 'bg-white border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-200'
-                          : 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100'
+                        ? 'bg-white border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-200'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100'
                         }`}
                     >
                       {inv.isPaid ? 'İptal Et' : 'Ödendi Yap'}
@@ -292,141 +323,145 @@ const Finance = () => {
       </div>
 
       {/* Delete Confirmation Modal */}
-      {deleteModal.show && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6 text-center animate-in fade-in zoom-in duration-200">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
-              <AlertCircle size={32} />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">Faturayı Sil?</h3>
-            <p className="text-slate-500 mb-6">Bu işlem geri alınamaz. Devam etmek istiyor musunuz?</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteModal({ show: false, id: null })} className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold transition-colors hover:bg-slate-200">İptal</button>
-              <button onClick={confirmDelete} className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors">Sil</button>
+      {
+        deleteModal.show && (
+          <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl p-6 text-center animate-in fade-in zoom-in duration-200">
+              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
+                <AlertCircle size={32} />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">Faturayı Sil?</h3>
+              <p className="text-slate-500 mb-6">Bu işlem geri alınamaz. Devam etmek istiyor musunuz?</p>
+              <div className="flex gap-3">
+                <button onClick={() => setDeleteModal({ show: false, id: null })} className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold transition-colors hover:bg-slate-200">İptal</button>
+                <button onClick={confirmDelete} className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors">Sil</button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* Create Invoice Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-slate-100">
-              <h2 className="text-xl font-bold text-slate-800">Yeni Fatura Kes</h2>
-            </div>
-            <form onSubmit={handleCreateInvoice} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Müşteri</label>
-                <select
-                  required
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={formData.customerId}
-                  onChange={(e) =>
-                    setFormData({ ...formData, customerId: e.target.value, projectId: '' })
-                  }
-                >
-                  <option value="">Seçiniz</option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.companyName}
-                    </option>
-                  ))}
-                </select>
+      {
+        showModal && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl animate-in fade-in zoom-in duration-200">
+              <div className="p-6 border-b border-slate-100">
+                <h2 className="text-xl font-bold text-slate-800">Yeni Fatura Kes</h2>
               </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Proje (Opsiyonel)
-                </label>
-                <select
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={formData.projectId}
-                  onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
-                  disabled={!formData.customerId}
-                >
-                  <option value="">Proje Yok</option>
-                  {filteredProjects.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              <form onSubmit={handleCreateInvoice} className="p-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Tutar (TL)
-                  </label>
-                  <input
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Müşteri</label>
+                  <select
                     required
-                    type="number"
                     className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                    value={formData.amount}
-                    onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Vade Tarihi
-                  </label>
-                  <input
-                    required
-                    type="date"
-                    className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                    value={formData.dueDate}
-                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <label className="block text-sm font-bold text-slate-700 mb-2">
-                  Ödeme Planı / Taksit
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="1"
-                    className="w-20 px-3 py-1 border border-slate-300 rounded text-center"
-                    value={formData.installmentNo}
-                    onChange={(e) => setFormData({ ...formData, installmentNo: e.target.value })}
-                  />
-                  <span className="text-slate-500">/</span>
-                  <input
-                    type="number"
-                    min="1"
-                    className="w-20 px-3 py-1 border border-slate-300 rounded text-center"
-                    value={formData.totalInstallments}
+                    value={formData.customerId}
                     onChange={(e) =>
-                      setFormData({ ...formData, totalInstallments: e.target.value })
+                      setFormData({ ...formData, customerId: e.target.value, projectId: '' })
                     }
-                  />
-                  <span className="text-xs text-slate-500 ml-2">(Kaçıncı taksit / Toplam)</span>
+                  >
+                    <option value="">Seçiniz</option>
+                    {customers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.companyName}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
 
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
-                >
-                  Oluştur
-                </button>
-              </div>
-            </form>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Proje (Opsiyonel)
+                  </label>
+                  <select
+                    className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                    value={formData.projectId}
+                    onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
+                    disabled={!formData.customerId}
+                  >
+                    <option value="">Proje Yok</option>
+                    {filteredProjects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Tutar (TL)
+                    </label>
+                    <input
+                      required
+                      type="number"
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                      value={formData.amount}
+                      onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Vade Tarihi
+                    </label>
+                    <input
+                      required
+                      type="date"
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                      value={formData.dueDate}
+                      onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                    Ödeme Planı / Taksit
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      className="w-20 px-3 py-1 border border-slate-300 rounded text-center"
+                      value={formData.installmentNo}
+                      onChange={(e) => setFormData({ ...formData, installmentNo: e.target.value })}
+                    />
+                    <span className="text-slate-500">/</span>
+                    <input
+                      type="number"
+                      min="1"
+                      className="w-20 px-3 py-1 border border-slate-300 rounded text-center"
+                      value={formData.totalInstallments}
+                      onChange={(e) =>
+                        setFormData({ ...formData, totalInstallments: e.target.value })
+                      }
+                    />
+                    <span className="text-xs text-slate-500 ml-2">(Kaçıncı taksit / Toplam)</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setShowModal(false)}
+                    className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
+                  >
+                    İptal
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
+                  >
+                    Oluştur
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </div >
   );
 };
 

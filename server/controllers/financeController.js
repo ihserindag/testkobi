@@ -178,11 +178,33 @@ exports.getStats = async (req, res) => {
             });
         }
 
+        // Assuming monthlyRevenue is the sales for the current month from monthlyStats
+        const currentMonthSales = monthlyStats.length > 0 ? monthlyStats[monthlyStats.length - 1].sales : 0;
+
+        const currentMonthTarget = 1000000; // Hardcoded target
+        const monthlyTargetProgress = Math.min(Math.round((currentMonthSales / currentMonthTarget) * 100), 100);
+
+        let totalBenefits = 0;
+        if (req.user.role === 'customer') {
+            const customerId = req.user.customerId;
+            if (customerId) {
+                const benefits = await prisma.project.aggregate({
+                    where: { customerId: customerId, status: { not: 'CANCELLED' } },
+                    _sum: { estimatedBenefit: true }
+                });
+                totalBenefits = benefits._sum.estimatedBenefit || 0;
+            }
+        }
+
         res.json(success({
-            totalIncome: totalIncome._sum.amount || 0,
-            pendingAmount: pending._sum.amount || 0,
-            pendingCount: pending._count,
-            monthlyStats
+            totalRevenue: totalIncome._sum.amount || 0, // Renamed totalIncome to totalRevenue
+            pendingCollection: pending._sum.amount || 0, // Renamed pendingAmount to pendingCollection
+            pendingCount: pending._count, // Kept as _count, assuming it's count of records
+            monthlyRevenue: currentMonthSales, // Added monthlyRevenue based on current month's sales
+            monthlyTarget: currentMonthTarget,
+            monthlyTargetProgress,
+            totalBenefits,
+            monthlyStats // Kept monthlyStats as it was calculated
         }));
     } catch (error) {
         next(error);
