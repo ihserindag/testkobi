@@ -17,7 +17,7 @@ import {
 import useAuthStore from '../store/useAuthStore';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
-import StatCard from '../components/StatCard'; // Assuming StatCard is a new component to be imported
+
 
 const Finance = () => {
   const { user } = useAuthStore();
