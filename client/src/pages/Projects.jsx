@@ -20,8 +20,10 @@ import FeatureInfo from '../components/FeatureInfo';
 import EmptyState from '../components/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
+import useAuthStore from '../store/useAuthStore';
 
 const Projects = () => {
+  const { user } = useAuthStore();
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -212,12 +214,14 @@ const Projects = () => {
           >
             <LayoutTemplate size={18} /> Şablonlar
           </button>
-          <button
-            onClick={() => setShowModal(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-blue-100 transition-all"
-          >
-            <Briefcase size={18} /> Yeni Proje
-          </button>
+          {user?.role !== 'customer' && (
+            <button
+              onClick={() => setShowModal(true)}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-blue-100 transition-all"
+            >
+              <Briefcase size={18} /> Yeni Proje
+            </button>
+          )}
         </div>
       </div>
 
