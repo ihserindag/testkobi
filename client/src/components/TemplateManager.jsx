@@ -19,7 +19,8 @@ const TemplateManager = ({ onClose }) => {
     try {
       const token = localStorage.getItem('token');
       const res = await api.get('/api/templates');
-      setTemplates(res.data.data || []);
+      const responseData = res.data.data || res.data;
+      setTemplates(Array.isArray(responseData) ? responseData : []);
     } catch (error) {
       console.error(error);
     }
