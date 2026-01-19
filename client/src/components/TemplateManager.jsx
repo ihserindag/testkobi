@@ -19,7 +19,7 @@ const TemplateManager = ({ onClose }) => {
     try {
       const token = localStorage.getItem('token');
       const res = await api.get('/api/templates');
-      setTemplates(res.data);
+      setTemplates(res.data.data || []);
     } catch (error) {
       console.error(error);
     }
@@ -133,7 +133,7 @@ const TemplateManager = ({ onClose }) => {
                           {template.description || 'Açıklama yok'}
                         </p>
                         <div className="mt-3 flex gap-2 flex-wrap">
-                          {template.steps.slice(0, 3).map((s, i) => (
+                          {(template.steps || []).slice(0, 3).map((s, i) => (
                             <span
                               key={i}
                               className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md flex items-center gap-1"
@@ -144,7 +144,7 @@ const TemplateManager = ({ onClose }) => {
                               {s.title}
                             </span>
                           ))}
-                          {template.steps.length > 3 && (
+                          {(template.steps || []).length > 3 && (
                             <span className="text-xs text-slate-400 px-2 py-1">
                               + {template.steps.length - 3} adım daha
                             </span>
