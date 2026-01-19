@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, Sun, AlertCircle, CheckCircle2, TrendingUp, Calendar, ArrowRight } from 'lucide-react';
-import axios from 'axios';
+import api from '../api/axios';
 
 const DailyBriefingModal = ({ onClose, userName }) => {
   const [data, setData] = useState(null);
@@ -16,9 +16,7 @@ const DailyBriefingModal = ({ onClose, userName }) => {
       setTimeout(() => reject(new Error('Timeout')), 10000);
     });
 
-    const apiPromise = axios.get('/api/dashboard/briefing', {
-      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-    });
+    const apiPromise = api.get('/api/dashboard/briefing');
 
     try {
       const res = await Promise.race([apiPromise, timeoutPromise]);

@@ -109,12 +109,11 @@ exports.createCustomer = async (req, res) => {
         const { hasPanelAccess, ...rawData } = req.body;
 
         // Additional sanitization: Convert empty strings to null for optional fields
-        // Prisma doesn't accept empty strings for DateTime, Int, etc.
         const customerData = {
             ...rawData,
-            foundationDate: rawData.foundationDate || null,
-            employeeCount: rawData.employeeCount || null,
-            annualRevenue: rawData.annualRevenue || null,
+            foundationDate: rawData.foundationDate ? new Date(rawData.foundationDate) : null,
+            employeeCount: rawData.employeeCount ? parseInt(rawData.employeeCount) : null,
+            annualRevenue: rawData.annualRevenue ? parseFloat(rawData.annualRevenue) : null,
             email: rawData.email || null,
             phone: rawData.phone || null,
             address: rawData.address || null,
@@ -174,11 +173,8 @@ exports.updateCustomer = async (req, res, next) => {
         if (authorizedPersonPassword !== undefined) data.authorizedPersonPassword = authorizedPersonPassword || null;
         if (naceCode !== undefined) data.naceCode = naceCode || null;
         if (foundationDate !== undefined) data.foundationDate = foundationDate ? new Date(foundationDate) : null;
-        if (employeeCount !== undefined) data.employeeCount = employeeCount ? String(employeeCount) : null; // Schema says String or Int? schema says String usually for count? Let's check. 
-        // Wait, schema check needed. createCustomer used rawData.employeeCount || null.
-        // If schema is Int, sending string might fail or Prisma converts.
-        // Let's assume schema matches what createCustomer did.
-        if (annualRevenue !== undefined) data.annualRevenue = annualRevenue ? String(annualRevenue) : null;
+        if (employeeCount !== undefined) data.employeeCount = employeeCount ? parseInt(employeeCount) : null;
+        if (annualRevenue !== undefined) data.annualRevenue = annualRevenue ? parseFloat(annualRevenue) : null;
         if (chamber !== undefined) data.chamber = chamber || null;
         if (pastSupports !== undefined) data.pastSupports = pastSupports || null;
         if (notes !== undefined) data.notes = notes || null;

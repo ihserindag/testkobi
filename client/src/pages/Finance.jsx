@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../api/axios';
+import api from '../api/axios';
 import {
   FileText,
   Plus,
@@ -53,8 +53,8 @@ const Finance = () => {
     const token = localStorage.getItem('token');
     try {
       const [custRes, projRes] = await Promise.all([
-        axios.get('/api/customers', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('/api/projects', { headers: { Authorization: `Bearer ${token}` } })
+        api.get('/api/customers'),
+        api.get('/api/projects')
       ]);
       const cData = custRes.data.data || custRes.data;
       const pData = projRes.data.data || projRes.data;
@@ -69,8 +69,8 @@ const Finance = () => {
     try {
       const token = localStorage.getItem('token');
       const [invoicesRes, statsRes] = await Promise.all([
-        axios.get('/api/finance/invoices', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('/api/finance/stats', { headers: { Authorization: `Bearer ${token}` } })
+        api.get('/api/finance/invoices'),
+        api.get('/api/finance/stats')
       ]);
 
       setInvoices(invoicesRes.data.data || invoicesRes.data);
@@ -87,9 +87,7 @@ const Finance = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post('/api/finance/invoices', formData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.post('/api/finance/invoices', formData);
       setShowModal(false);
       setFormData({
         customerId: '',
@@ -114,9 +112,7 @@ const Finance = () => {
   const confirmDelete = async () => {
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`/api/finance/invoices/${deleteModal.id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.delete(`/api/finance/invoices/${deleteModal.id}`);
       setDeleteModal({ show: false, id: null });
       fetchData();
     } catch (error) {
@@ -128,10 +124,9 @@ const Finance = () => {
   const handleToggleStatus = async (invoice) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(
+      await api.patch(
         `/api/finance/invoices/${invoice.id}`,
-        { isPaid: !invoice.isPaid },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { isPaid: !invoice.isPaid }
       );
       fetchData();
     } catch (error) {

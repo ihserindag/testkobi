@@ -30,10 +30,12 @@ model Customer {
   createdAt                DateTime   @default(now())
   updatedAt                DateTime   @updatedAt
   isDeleted                Boolean    @default(false)
+  isArchived               Boolean    @default(false)
   deletedAt                DateTime?
   contracts                Contract[]
   invoices                 Invoice[]
   projects                 Project[]
+  proposals                Proposal[]
   tickets                  Ticket[]
   users                    User[]
   activities               CustomerActivity[]
@@ -47,7 +49,8 @@ model Project {
   id             Int               @id @default(autoincrement())
   name           String
   description    String?
-  status         String            @default("PLANNED")
+  status         String            @default("PLANNED") // PLANNED, ACTIVE, PASSIVE, COMPLETED, CANCELLED
+  type           String?           @default("GENERAL") // HIBE, CONSULTANCY, ONETIME, CONTINUOUS
   startDate      DateTime?
   endDate        DateTime?
   budget         Float?
@@ -56,11 +59,13 @@ model Project {
   updatedAt      DateTime          @updatedAt
   contractAmount Float?            @default(0)
   estimatedBenefit Float?          @default(0)
+  proposalId     Int?              @unique
   logs           ActivityLog[]
   comments       Comment[]
   contracts      Contract[]
   invoices       Invoice[]
   customer       Customer          @relation(fields: [customerId], references: [id])
+  proposal       Proposal?         @relation(fields: [proposalId], references: [id])
   documents      ProjectDocument[]
   steps          ProjectStep[]
   tasks          Task[]
@@ -70,6 +75,19 @@ model Project {
   @@index([customerId])
   @@index([status])
   @@index([createdAt])
+}
+
+model Proposal {
+  id          Int      @id @default(autoincrement())
+  vNo         Int      @default(1)
+  status      String   @default("DRAFT") // DRAFT, SENT, APPROVED, REJECTED
+  content     String?  // Detailed JSON/Text content
+  amount      Float?   @default(0)
+  customerId  Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  customer    Customer @relation(fields: [customerId], references: [id])
+  project     Project?
 }
 
 model Task {

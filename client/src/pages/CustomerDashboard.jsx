@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import {
   LayoutDashboard,
   Briefcase,
@@ -27,10 +27,7 @@ const CustomerDashboard = () => {
 
   const fetchDashboard = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get('/api/dashboard/customer', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/api/dashboard/customer');
       setData(res.data.data || res.data);
       setLoading(false);
     } catch (err) {
@@ -69,7 +66,7 @@ const CustomerDashboard = () => {
     );
   }
 
-  const { summary, projects, invoices, recentUpdates, customer } = data;
+  const { summary, projects, invoices, recentUpdates, customer, proposals } = data;
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(amount);
@@ -132,11 +129,11 @@ const CustomerDashboard = () => {
           description="Bugüne kadar"
         />
         <StatCard
-          label="Son Güncelleme"
-          value={summary?.recentUpdates || 0}
-          icon={<Bell size={24} className="text-amber-600" />}
-          color="amber"
-          description="Son 7 günde"
+          label="Onay Bekleyen"
+          value={summary?.pendingProposals || 0}
+          icon={<FileText size={24} className="text-indigo-600" />}
+          color="indigo"
+          description="Yeni teklifleriniz var"
         />
       </div>
 
@@ -144,6 +141,33 @@ const CustomerDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Projects Column */}
         <div className="lg:col-span-2 space-y-6">
+          {proposals?.length > 0 && (
+            <>
+              <SectionHeader
+                title="Onay Bekleyen Teklifler"
+                description="Hemen onaylayarak projeye dönüştürebilirsiniz"
+                icon={<FileText size={20} />}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {proposals.map(proposal => (
+                  <div key={proposal.id} className="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 hover:shadow-md transition-all">
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="font-bold text-indigo-900 text-lg">Teklif #{proposal.id}</div>
+                      <div className="text-indigo-600 font-black">{formatCurrency(proposal.amount)}</div>
+                    </div>
+                    <p className="text-indigo-700/70 text-sm mb-4 line-clamp-2">Yeni proje hazırlığı için teklifiniz hazır.</p>
+                    <button
+                      onClick={() => window.location.href = '/proposals'}
+                      className="w-full bg-indigo-600 text-white py-2 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition-all"
+                    >
+                      İncele ve Onayla <ChevronRight size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
           <SectionHeader
             title="Aktif Projeler"
             description="Mevcut projelerinizin durumu"
@@ -253,13 +277,12 @@ const ProjectCard = ({ project }) => {
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`px-3 py-1 rounded-full text-xs font-bold ${
-              project.status === 'ACTIVE'
-                ? 'bg-blue-100 text-blue-700'
-                : project.status === 'IN_PROGRESS'
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-slate-100 text-slate-700'
-            }`}
+            className={`px-3 py-1 rounded-full text-xs font-bold ${project.status === 'ACTIVE'
+              ? 'bg-blue-100 text-blue-700'
+              : project.status === 'IN_PROGRESS'
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-slate-100 text-slate-700'
+              }`}
           >
             {project.status === 'ACTIVE'
               ? 'Aktif'
@@ -315,13 +338,12 @@ const InvoiceItem = ({ invoice }) => {
             )}
           </p>
           <span
-            className={`inline-block px-2 py-0.5 rounded text-xs font-bold mt-1 ${
-              isOverdue
-                ? 'bg-red-100 text-red-700'
-                : isNearDue
-                  ? 'bg-amber-100 text-amber-700'
-                  : 'bg-slate-100 text-slate-700'
-            }`}
+            className={`inline-block px-2 py-0.5 rounded text-xs font-bold mt-1 ${isOverdue
+              ? 'bg-red-100 text-red-700'
+              : isNearDue
+                ? 'bg-amber-100 text-amber-700'
+                : 'bg-slate-100 text-slate-700'
+              }`}
           >
             {isOverdue ? 'Gecikmiş' : isNearDue ? 'Yaklaşan' : 'Beklemede'}
           </span>
@@ -341,15 +363,14 @@ const UpdateItem = ({ update }) => {
           <p className="font-medium text-slate-800 text-sm">{update.name}</p>
           <div className="flex items-center gap-2 mt-1">
             <span
-              className={`text-xs px-2 py-0.5 rounded ${
-                update.status === 'ACTIVE'
-                  ? 'bg-blue-100 text-blue-700'
-                  : update.status === 'IN_PROGRESS'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : update.status === 'COMPLETED'
-                      ? 'bg-gray-100 text-gray-700'
-                      : 'bg-slate-100 text-slate-700'
-              }`}
+              className={`text-xs px-2 py-0.5 rounded ${update.status === 'ACTIVE'
+                ? 'bg-blue-100 text-blue-700'
+                : update.status === 'IN_PROGRESS'
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : update.status === 'COMPLETED'
+                    ? 'bg-gray-100 text-gray-700'
+                    : 'bg-slate-100 text-slate-700'
+                }`}
             >
               {update.status === 'ACTIVE'
                 ? 'Aktif'

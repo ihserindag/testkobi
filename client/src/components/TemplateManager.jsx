@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import { Plus, Trash2, X, ListChecks, ArrowRight } from 'lucide-react';
 
 const TemplateManager = ({ onClose }) => {
@@ -18,9 +18,7 @@ const TemplateManager = ({ onClose }) => {
   const fetchTemplates = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('/api/templates', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/api/templates');
       setTemplates(res.data);
     } catch (error) {
       console.error(error);
@@ -31,9 +29,7 @@ const TemplateManager = ({ onClose }) => {
     if (!window.confirm('Şablonu silmek istediğinize emin misiniz?')) return;
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`/api/templates/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.delete(`/api/templates/${id}`);
       fetchTemplates();
     } catch (error) {
       console.error(error);
@@ -52,14 +48,11 @@ const TemplateManager = ({ onClose }) => {
         return;
       }
 
-      await axios.post(
+      await api.post(
         '/api/templates',
         {
           ...newTemplate,
           steps: validSteps
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` }
         }
       );
 

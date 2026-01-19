@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from '../api/axios';
+import api from '../api/axios';
 import {
   FileText,
   Plus,
@@ -43,9 +43,7 @@ const Contracts = () => {
   const fetchContracts = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('/api/contracts', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/api/contracts');
       setContracts(res.data.data || res.data);
       setLoading(false);
     } catch (error) {
@@ -58,9 +56,9 @@ const Contracts = () => {
     try {
       const token = localStorage.getItem('token');
       const [custRes, projRes, tempRes] = await Promise.all([
-        axios.get('/api/customers', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('/api/projects', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('/api/contracts/templates', { headers: { Authorization: `Bearer ${token}` } })
+        api.get('/api/customers'),
+        api.get('/api/projects'),
+        api.get('/api/contracts/templates')
       ]);
       setCustomers(custRes.data.data || custRes.data);
       setProjects(projRes.data.data || projRes.data);
@@ -74,9 +72,7 @@ const Contracts = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post('/api/contracts', formData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.post('/api/contracts', formData);
       setShowCreateModal(false);
       setFormData({
         customerId: '',
@@ -95,10 +91,9 @@ const Contracts = () => {
   const handleStatusChange = async (contractId, newStatus) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(
+      await api.patch(
         `/api/contracts/${contractId}/status`,
-        { status: newStatus },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { status: newStatus }
       );
       fetchContracts();
     } catch (error) {
@@ -111,9 +106,7 @@ const Contracts = () => {
     if (!templateId) return;
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get(`/api/contracts/templates/${templateId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(`/api/contracts/templates/${templateId}`);
       const templateData = res.data.data || res.data;
       setFormData((prev) => ({
         ...prev,

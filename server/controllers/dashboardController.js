@@ -29,7 +29,7 @@ exports.getCustomerDashboard = async (req, res) => {
         const threeDaysFromNow = new Date(today);
         threeDaysFromNow.setDate(today.getDate() + 3);
 
-        const [projects, invoices, recentUpdates] = await Promise.all([
+        const [projects, invoices, recentUpdates, proposals] = await Promise.all([
             // Müşterinin aktif projeleri
             prisma.project.findMany({
                 where: {
@@ -74,6 +74,16 @@ exports.getCustomerDashboard = async (req, res) => {
                     updatedAt: true,
                     progress: true
                 }
+            }),
+
+            // Bekleyen Teklifler (DNA: Onay bekleyenler)
+            prisma.proposal.findMany({
+                where: {
+                    customerId: customerId,
+                    status: { in: ['DRAFT', 'SENT'] }
+                },
+                orderBy: { updatedAt: 'desc' },
+                take: 3
             })
         ]);
 
@@ -112,10 +122,12 @@ exports.getCustomerDashboard = async (req, res) => {
                 totalPaid: totalPaid._sum.amount || 0,
                 totalBenefits: totalBenefits._sum.estimatedBenefit || 0,
                 upcomingInvoices: invoices.length,
+                pendingProposals: proposals.length,
                 recentUpdates: recentUpdates.length
             },
             projects: projects,
             invoices: invoices,
+            proposals: proposals,
             recentUpdates: recentUpdates
         }));
 

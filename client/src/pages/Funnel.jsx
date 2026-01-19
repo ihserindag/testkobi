@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import KanbanBoard from '../components/KanbanBoard';
 import VisualFunnel from '../components/VisualFunnel';
 import { LayoutGrid, BarChart3, Plus, X, User, Phone, Mail, Building2, Filter } from 'lucide-react';
-import axios from 'axios';
+import api from '../api/axios';
 import PageHeader from '../components/PageHeader';
 import ProposalModal from '../components/ProposalModal';
 
@@ -23,9 +23,7 @@ const Funnel = () => {
   const fetchData = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('/api/funnel', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/api/funnel');
       setData(res.data.data || res.data);
     } catch (error) {
       console.error(error);
@@ -36,9 +34,7 @@ const Funnel = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post('/api/customers', formData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.post('/api/customers', formData);
       setShowModal(false);
       setFormData({
         companyName: '',
@@ -74,13 +70,13 @@ const Funnel = () => {
             <div className="bg-slate-100 p-1 rounded-lg flex items-center">
               <button
                 onClick={() => setView('board')}
-                className={`p-2 rounded-md transition-colors ${view === 'board' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`p - 2 rounded - md transition - colors ${view === 'board' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-700'} `}
               >
                 <LayoutGrid size={20} />
               </button>
               <button
                 onClick={() => setView('chart')}
-                className={`p-2 rounded-md transition-colors ${view === 'chart' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`p - 2 rounded - md transition - colors ${view === 'chart' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-700'} `}
               >
                 <BarChart3 size={20} />
               </button>

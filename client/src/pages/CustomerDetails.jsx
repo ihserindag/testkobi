@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api/axios';
 import {
   Building2,
   User,
@@ -61,10 +61,7 @@ const CustomerDetails = () => {
 
   const fetchCustomerDetails = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get(`/api/customers/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(`/api/customers/${id}`);
       setCustomer(res.data.data || res.data);
       setLoading(false);
     } catch (error) {
@@ -76,10 +73,7 @@ const CustomerDetails = () => {
   const fetchActivities = async () => {
     try {
       setActivityLoading(true);
-      const token = localStorage.getItem('token');
-      const res = await axios.get(`/api/customers/${id}/activities`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(`/api/customers/${id}/activities`);
       setActivities(res.data.data || res.data);
       setActivityLoading(false);
     } catch (error) {
@@ -92,10 +86,7 @@ const CustomerDetails = () => {
     e.preventDefault();
     if (!newActivity.content.trim()) return;
     try {
-      const token = localStorage.getItem('token');
-      await axios.post(`/api/customers/${id}/activities`, newActivity, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.post(`/api/customers/${id}/activities`, newActivity);
       setNewActivity({ type: 'NOTE', content: '' });
       fetchActivities();
     } catch (error) {
@@ -137,10 +128,7 @@ const CustomerDetails = () => {
 
   const handleOpenContractModal = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get('/api/contracts/templates', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/api/contracts/templates');
       setTemplates(res.data.data || res.data);
       setShowContractModal(true);
     } catch (error) {
@@ -151,15 +139,11 @@ const CustomerDetails = () => {
   const handleCreateContract = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
-      await axios.post(
+      await api.post(
         '/api/contracts',
         {
           ...newContract,
           customerId: customer.id
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` }
         }
       );
       setShowContractModal(false);
@@ -171,10 +155,7 @@ const CustomerDetails = () => {
 
   const handleOpenProjectModal = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get('/api/templates', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/api/templates');
       setProjectTemplates(res.data.data || res.data);
       setShowProjectModal(true);
     } catch (error) {
@@ -185,14 +166,10 @@ const CustomerDetails = () => {
   const handleCreateProject = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
       // Include customerId from params
-      await axios.post(
+      await api.post(
         '/api/projects',
-        { ...newProject, customerId: customer.id },
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
+        { ...newProject, customerId: customer.id }
       );
       setShowProjectModal(false);
       fetchCustomerDetails(); // Refresh to show new project

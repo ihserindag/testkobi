@@ -1,3 +1,16 @@
 {"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:15:55:41 +0000] \"POST /api/auth/login HTTP/1.1\" 200 415 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 18:55:41"}
 {"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:15:55:41 +0000] \"POST /api/customers HTTP/1.1\" 201 538 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 18:55:41"}
 {"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:15:55:41 +0000] \"PUT /api/customers/1 HTTP/1.1\" 200 546 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 18:55:41"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:12:23 +0000] \"POST /api/auth/login HTTP/1.1\" 401 76 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:12:23"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:15 +0000] \"POST /api/auth/login HTTP/1.1\" 200 415 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:15"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:15 +0000] \"POST /api/customers HTTP/1.1\" 201 538 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:15"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:15 +0000] \"POST /api/projects HTTP/1.1\" 201 280 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:15"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:15 +0000] \"POST /api/projects HTTP/1.1\" 500 96 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:15"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:15 +0000] \"POST /api/projects HTTP/1.1\" 201 255 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:15"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:15 +0000] \"POST /api/projects/2/create-quote HTTP/1.1\" 200 428 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:15"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:16 +0000] \"POST /api/auth/login HTTP/1.1\" 200 415 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:16"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:16 +0000] \"POST /api/customers HTTP/1.1\" 201 538 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:16"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:13:16 +0000] \"PUT /api/customers/3 HTTP/1.1\" 200 546 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:13:16"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:19:23 +0000] \"POST /api/auth/login HTTP/1.1\" 200 432 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:19:23"}
+{"level":"info","message":"Projeler listelendi. Kullanıcı: 23, Sayfa: 1, Toplam: 12","service":"kobi-crm-api","timestamp":"2026-01-18 20:19:23"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [18/Jan/2026:17:19:23 +0000] \"GET /api/projects?page=1&limit=10 HTTP/1.1\" 200 3856 \"-\" \"-\"","service":"kobi-crm-api","timestamp":"2026-01-18 20:19:23"}

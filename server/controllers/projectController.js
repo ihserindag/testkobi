@@ -53,22 +53,26 @@ exports.createProject = async (req, res) => {
         if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
         }
-        const { name, customerId, templateId, description, startDate, endDate, status, contractAmount, budget, estimatedBenefit } = req.body;
+        const { name, customerId, templateId, description, startDate, endDate, status, contractAmount, budget, estimatedBenefit, type } = req.body;
 
         let stepsData = [];
 
         // If template selected, fetch steps
         if (templateId) {
-            const template = await prisma.projectTemplate.findUnique({
-                where: { id: parseInt(templateId) },
-                include: { steps: true }
-            });
-            if (template) {
-                stepsData = template.steps.map(s => ({
-                    title: s.title,
-                    order: s.order,
-                    status: 'PENDING'
-                }));
+            // Check if templateId is numeric or named
+            const tId = parseInt(templateId);
+            if (!isNaN(tId)) {
+                const template = await prisma.projectTemplate.findUnique({
+                    where: { id: tId },
+                    include: { steps: true }
+                });
+                if (template) {
+                    stepsData = template.steps.map(s => ({
+                        title: s.title,
+                        order: s.order,
+                        status: 'PENDING'
+                    }));
+                }
             }
         }
 
@@ -76,12 +80,13 @@ exports.createProject = async (req, res) => {
         const projectData = {
             name,
             customerId: parseInt(customerId),
+            type: type || 'GENERAL',
             description: description || null,
             startDate: startDate ? new Date(startDate) : null,
             endDate: endDate ? new Date(endDate) : null,
             status: status || 'PLANNED',
             contractAmount: contractAmount ? parseFloat(contractAmount) : 0,
-            budget: budget ? parseFloat(budget) : null,
+            budget: budget ? parseFloat(budget) : 0,
             estimatedBenefit: estimatedBenefit ? parseFloat(estimatedBenefit) : 0,
             steps: {
                 create: stepsData
@@ -138,7 +143,7 @@ exports.createProject = async (req, res) => {
 
 
 
-        res.status(201).json(project);
+        res.status(201).json(success(project, 'Proje başarıyla oluşturuldu'));
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Proje oluşturulamadı' });
@@ -608,6 +613,46 @@ exports.createProjectQuote = async (req, res, next) => {
         });
 
         res.json(success(quote, 'Fiyat teklifi (Taslak Fatura) başarıyla oluşturuldu. Finans panelinden görüntüleyebilirsiniz.'));
+    } catch (error) {
+        next(error);
+    }
+};
+/**
+ * Proje Etkinleştirme (Admin Onayı)
+ * DNA: Proje sadece Admin “Başlat” dediğinde aktif olur.
+ */
+exports.activateProject = async (req, res, next) => {
+    try {
+        if (req.user.role === 'customer') {
+            return res.status(403).json(errorResponse('Projeyi başlatma yetkiniz yok.'));
+        }
+
+        const { id } = req.params;
+        const project = await prisma.project.findUnique({
+            where: { id: parseInt(id) }
+        });
+
+        if (!project) return res.status(404).json(errorResponse('Proje bulunamadı.'));
+
+        const updatedProject = await prisma.project.update({
+            where: { id: parseInt(id) },
+            data: {
+                status: 'ACTIVE',
+                startDate: new Date() // Aktive edildiği an başlar
+            }
+        });
+
+        // Activity Log
+        await prisma.activityLog.create({
+            data: {
+                action: 'PROJECT_ACTIVATED',
+                details: 'Proje admin tarafından başlatıldı.',
+                userId: req.user.id,
+                projectId: project.id
+            }
+        });
+
+        res.json(success(updatedProject, 'Proje başarıyla başlatıldı.'));
     } catch (error) {
         next(error);
     }

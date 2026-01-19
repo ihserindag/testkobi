@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../api/axios';
+import api from '../api/axios';
 import {
   MessageSquare,
   Send,
@@ -39,7 +39,7 @@ const CustomerMessages = () => {
 
   const fetchCustomers = async () => {
     try {
-      const res = await axios.get('/api/customers');
+      const res = await api.get('/api/customers');
       // Backend returns { success: true, data: { customers: [...], total: ... } }
       setCustomers(res.data.data.customers || res.data.data || []);
     } catch (error) {
@@ -49,7 +49,7 @@ const CustomerMessages = () => {
 
   const fetchTickets = async () => {
     try {
-      const res = await axios.get('/api/messages');
+      const res = await api.get('/api/messages');
       setTickets(res.data.data || []);
       setLoading(false);
     } catch (error) {
@@ -60,7 +60,7 @@ const CustomerMessages = () => {
 
   const fetchTicketDetails = async (id) => {
     try {
-      const res = await axios.get(`/api/messages/${id}`);
+      const res = await api.get(`/api/messages/${id}`);
       setSelectedTicket(res.data.data);
     } catch (error) {
       console.error(error);
@@ -78,7 +78,7 @@ const CustomerMessages = () => {
         return;
       }
 
-      await axios.post('/api/messages', payload);
+      await api.post('/api/messages', payload);
       setShowNewModal(false);
       setFormData({ subject: '', priority: 'MEDIUM', initialMessage: '', customerId: '' });
       fetchTickets();
@@ -91,7 +91,7 @@ const CustomerMessages = () => {
     e.preventDefault();
     if (!newMessage.trim() || !selectedTicket) return;
     try {
-      await axios.post(`/api/messages/${selectedTicket.id}/messages`, { content: newMessage });
+      await api.post(`/api/messages/${selectedTicket.id}/messages`, { content: newMessage });
       setNewMessage('');
       fetchTicketDetails(selectedTicket.id);
     } catch (error) {
@@ -101,7 +101,7 @@ const CustomerMessages = () => {
 
   const handleUpdateStatus = async (id, status) => {
     try {
-      await axios.patch(`/api/messages/${id}/status`, { status });
+      await api.patch(`/api/messages/${id}/status`, { status });
       fetchTicketDetails(id);
       fetchTickets();
     } catch (error) {
@@ -111,7 +111,7 @@ const CustomerMessages = () => {
 
   const handleUpdatePriority = async (id, priority) => {
     try {
-      await axios.patch(`/api/messages/${id}/priority`, { priority });
+      await api.patch(`/api/messages/${id}/priority`, { priority });
       fetchTicketDetails(id);
       fetchTickets();
     } catch (error) {

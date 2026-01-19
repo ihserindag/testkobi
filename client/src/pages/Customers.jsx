@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../api/axios';
+import api from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import {
   Users,
@@ -68,11 +68,8 @@ const Customers = () => {
 
   const fetchCustomers = async (page = 1) => {
     try {
-      const token = localStorage.getItem('token');
       const url = `/api/customers?page=${page}&limit=${pagination.limit}${showTrash ? '&deleted=true' : ''}`;
-      const res = await axios.get(url, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(url);
 
       const data = res.data.data;
       if (data && data.customers) {
@@ -110,20 +107,21 @@ const Customers = () => {
   const confirmDelete = async () => {
     setLoading(true); // Show loading during delete
     try {
-      const token = localStorage.getItem('token');
-      if (deleteModal.type === 'SOFT') {
-        const res = await axios.delete(`/api/customers/${deleteModal.id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        toast.success(res.data.message || 'Müşteri çöp kutusuna taşındı');
-      } else {
-        const res = await axios.delete(`/api/customers/${deleteModal.id}?force=true`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        toast.success(res.data.message || 'Müşteri kalıcı olarak silindi');
+      if (deleteModal.type === 'PERMANENT') {
+        const res = await api.delete(`/api/customers/${deleteModal.id}?force=true`);
+        if (res.data.success) {
+          toast.success('Müşteri kalıcı olarak silindi');
+          setShowTrash(false);
+          fetchCustomers();
+        }
+      } else { // SOFT delete
+        const res = await api.delete(`/api/customers/${deleteModal.id}`);
+        if (res.data.success) {
+          toast.success('Müşteri arşive taşındı');
+          fetchCustomers();
+        }
       }
       setDeleteModal({ show: false, type: null, id: null, title: '' });
-      fetchCustomers();
     } catch (error) {
       console.error(error);
       toast.error(error.message || 'Silme işlemi başarısız');
@@ -134,13 +132,9 @@ const Customers = () => {
   const handleRestore = async (id, e) => {
     e.stopPropagation();
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.post(
+      const res = await api.post(
         `/api/customers/${id}/restore`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
+        {}
       );
       toast.success(res.data.message || 'Müşteri geri yüklendi');
       fetchCustomers();
@@ -197,21 +191,22 @@ const Customers = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const token = localStorage.getItem('token');
     try {
       if (editMode) {
-        const res = await axios.put(`/api/customers/${currentId}`, formData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        toast.success(res.data.message || 'Müşteri güncellendi');
+        const res = await api.put(`/api/customers/${currentId}`, formData);
+        if (res.data.success) {
+          toast.success('Müşteri güncellendi');
+          setShowModal(false);
+          fetchCustomers();
+        }
       } else {
-        const res = await axios.post('/api/customers', formData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        toast.success(res.data.message || 'Yeni müşteri oluşturuldu');
+        const res = await api.post('/api/customers', formData);
+        if (res.data.success) {
+          toast.success('Müşteri eklendi');
+          setShowModal(false);
+          fetchCustomers();
+        }
       }
-      setShowModal(false);
-      fetchCustomers();
     } catch (error) {
       console.error(error);
       toast.error(error.message || 'Bir hata oluştu');
@@ -339,11 +334,10 @@ const Customers = () => {
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex items-center gap-2 ${
-                filterStatus === status
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex items-center gap-2 ${filterStatus === status
                   ? 'bg-slate-800 text-white shadow-md'
                   : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
-              }`}
+                }`}
             >
               {status === 'ALL' ? 'Tümü' : getStatusInfo(status).label}
               <span
@@ -477,11 +471,10 @@ const Customers = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors ${
-                    activeTab === tab.id
+                  className={`py-4 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors ${activeTab === tab.id
                       ? 'border-blue-600 text-blue-600'
                       : 'border-transparent text-slate-500 hover:text-slate-700'
-                  }`}
+                    }`}
                 >
                   {tab.icon}
                   {tab.label}

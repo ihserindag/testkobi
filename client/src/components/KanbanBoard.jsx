@@ -16,7 +16,7 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import axios from 'axios';
+import api from '../api/axios';
 import { GripVertical, Trash2 } from 'lucide-react';
 
 const SortableItem = ({ id, customer, onDelete }) => {
@@ -104,9 +104,9 @@ const DroppableColumn = ({ id, title, items, onDeleteItem, onConvertToProject })
           {title}
           <div className="flex items-center gap-2">
             <span className={`bg-${color}-200 text-${color}-800 text-xs px-2 py-1 rounded-full`}>
-              {items.length}
+              {items?.length || 0}
             </span>
-            {id === 'CLOSED' && items.length > 0 && (
+            {id === 'CLOSED' && items?.length > 0 && (
               <button
                 onClick={() => onConvertToProject?.(items[0])}
                 className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs px-2 py-1 rounded-full font-medium transition-colors"
@@ -121,11 +121,11 @@ const DroppableColumn = ({ id, title, items, onDeleteItem, onConvertToProject })
 
       <SortableContext
         id={id}
-        items={items.map((i) => i.id)}
+        items={(items || []).map((i) => i.id)}
         strategy={verticalListSortingStrategy}
       >
         <div className="flex-1 p-4 overflow-y-auto min-h-[100px]">
-          {items.map((customer) => (
+          {(items || []).map((customer) => (
             <SortableItem
               key={customer.id}
               id={customer.id}
@@ -162,9 +162,7 @@ const KanbanBoard = () => {
   const fetchKanbanData = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('/api/funnel', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/api/funnel');
       setColumns(res.data.data || res.data);
       setIsLoading(false);
     } catch (error) {
@@ -189,10 +187,7 @@ const KanbanBoard = () => {
         });
 
         try {
-          const token = localStorage.getItem('token');
-          await axios.delete(`/api/customers/${customerId}`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
+          await api.delete(`/api/customers/${customerId}`);
         } catch (error) {
           console.error('Delete failed', error);
           alert('Silme işlemi başarısız oldu.');
@@ -248,10 +243,9 @@ const KanbanBoard = () => {
       // API Call
       try {
         const token = localStorage.getItem('token');
-        await axios.put(
+        await api.put(
           `/api/funnel/${activeId}/stage`,
-          { status: destContainer },
-          { headers: { Authorization: `Bearer ${token}` } }
+          { status: destContainer }
         );
       } catch (error) {
         console.error('Failed to update status', error);
@@ -264,8 +258,8 @@ const KanbanBoard = () => {
 
   const activeItem = activeId
     ? Object.values(columns)
-        .flatMap((col) => col.items)
-        .find((i) => i.id === activeId)
+      .flatMap((col) => col.items)
+      .find((i) => i.id === activeId)
     : null;
 
   return (
@@ -289,7 +283,7 @@ const KanbanBoard = () => {
 
       <DragOverlay>
         {activeItem ? (
-          <SortableItem id={activeItem.id} customer={activeItem} onDelete={() => {}} />
+          <SortableItem id={activeItem.id} customer={activeItem} onDelete={() => { }} />
         ) : null}
       </DragOverlay>
     </DndContext>

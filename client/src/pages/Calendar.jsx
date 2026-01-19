@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../api/axios';
+import api from '../api/axios';
 import {
     ChevronLeft,
     ChevronRight,
@@ -27,7 +27,7 @@ const Calendar = () => {
 
     const fetchEvents = async () => {
         try {
-            const res = await axios.get('/api/dashboard/calendar-events');
+            const res = await api.get('/api/dashboard/calendar-events');
             if (res.data.success) {
                 setEvents(res.data.data);
             }

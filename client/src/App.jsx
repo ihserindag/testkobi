@@ -26,6 +26,7 @@ import useAuthStore from './store/useAuthStore';
 import Login from './pages/Login';
 import Funnel from './pages/Funnel';
 import Finance from './pages/Finance';
+import Proposals from './pages/Proposals';
 import Projects from './pages/Projects';
 import ProjectDetails from './pages/ProjectDetails';
 import CustomerDetails from './pages/CustomerDetails';
@@ -57,6 +58,10 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+
+// Helper for safe role check
+const isCustomer = (user) => user?.role?.toLowerCase() === 'customer';
+
 // Sidebar Component
 const Sidebar = () => {
   const { logout, user } = useAuthStore();
@@ -76,46 +81,47 @@ const Sidebar = () => {
       </div>
 
       <nav className="flex-1 px-4 space-y-2">
-        {user?.role === 'customer' ? (
+        {isCustomer(user) ? (
           <NavLink to="/portal" icon={<LayoutDashboard size={20} />} text="Panel" />
         ) : (
           <NavLink to="/" icon={<LayoutDashboard size={20} />} text="Panel" />
         )}
 
-        {user?.role !== 'customer' && (
+        {!isCustomer(user) && (
           <NavLink to="/funnel" icon={<Filter size={20} />} text="Satış Hunisi" />
         )}
 
         <NavLink to="/projects" icon={<Briefcase size={20} />} text="Projeler" />
+        <NavLink to="/proposals" icon={<FileText size={20} />} text="Teklifler" />
 
-        {user?.role !== 'customer' && (
+        {!isCustomer(user) && (
           <NavLink to="/customers" icon={<Users size={20} />} text="Müşteriler" />
         )}
 
-        {user?.role !== 'customer' && (
+        {!isCustomer(user) && (
           <NavLink to="/calendar" icon={<CalendarIcon size={20} />} text="Takvim" />
         )}
 
         <NavLink to="/finances" icon={<FileText size={20} />} text="Finans" />
 
-        {user?.role === 'customer' && (
+        {isCustomer(user) && (
           <NavLink to="/messages" icon={<MessageSquare size={20} />} text="Mesajlar" />
         )}
 
-        {user?.role === 'customer' && (
+        {isCustomer(user) && (
           <NavLink to="/documents" icon={<FileArchive size={20} />} text="Dokümanlar" />
         )}
 
-        {user?.role !== 'customer' && (
+        {!isCustomer(user) && (
           <NavLink to="/messages" icon={<MessageSquare size={20} />} text="Destek Talepleri" />
         )}
 
-        {user?.role !== 'customer' && (
+        {!isCustomer(user) && (
           <NavLink to="/contracts" icon={<FileSignature size={20} />} text="Sözleşmeler" />
         )}
       </nav>
       <div className="p-4 border-t border-slate-800 space-y-2">
-        {user?.role !== 'customer' && (
+        {!isCustomer(user) && (
           <Link
             to="/settings"
             className="flex items-center gap-3 text-slate-400 hover:text-white transition-colors w-full p-2"
@@ -135,6 +141,7 @@ const Sidebar = () => {
     </div>
   );
 };
+
 
 const NavLink = ({ to, icon, text }) => {
   const location = useLocation();
@@ -200,13 +207,14 @@ const Layout = ({ children }) => {
 // Home Component for Role-Based Routing
 const Home = () => {
   const { user } = useAuthStore();
-  if (user?.role === 'customer') {
+  if (isCustomer(user)) {
     return <CustomerDashboard />;
   }
   return <Dashboard />;
 };
 
 function App() {
+  const { user } = useAuthStore();
   return (
     <Router>
       <Routes>
@@ -260,7 +268,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <Funnel />
+                {isCustomer(user) ? <Navigate to="/portal" replace /> : <Funnel />}
               </Layout>
             </ProtectedRoute>
           }
@@ -280,7 +288,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <Contracts />
+                {isCustomer(user) ? <Navigate to="/portal" replace /> : <Contracts />}
               </Layout>
             </ProtectedRoute>
           }
@@ -290,7 +298,17 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <ContractDetails />
+                {isCustomer(user) ? <Navigate to="/portal" replace /> : <ContractDetails />}
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/proposals"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <Proposals />
               </Layout>
             </ProtectedRoute>
           }
@@ -324,7 +342,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <Customers />
+                {isCustomer(user) ? <Navigate to="/portal" replace /> : <Customers />}
               </Layout>
             </ProtectedRoute>
           }
@@ -334,7 +352,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <CustomerDetails />
+                {isCustomer(user) ? <Navigate to="/portal" replace /> : <CustomerDetails />}
               </Layout>
             </ProtectedRoute>
           }
@@ -344,7 +362,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <Calendar />
+                {isCustomer(user) ? <Navigate to="/portal" replace /> : <Calendar />}
               </Layout>
             </ProtectedRoute>
           }
@@ -354,7 +372,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <SettingsPage />
+                {isCustomer(user) ? <Navigate to="/portal" replace /> : <SettingsPage />}
               </Layout>
             </ProtectedRoute>
           }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../api/axios';
+import api from '../api/axios';
 import {
   ResponsiveContainer,
   BarChart,
@@ -91,13 +91,13 @@ const Dashboard = () => {
       try {
         const [projectsRes, customersRes, financeRes, funnelRes, briefingRes, invoicesRes, riskRes] =
           await Promise.all([
-            axios.get('/api/projects'),
-            axios.get('/api/customers'),
-            axios.get('/api/finance/stats'),
-            axios.get('/api/funnel').catch(() => ({ data: { data: null } })),
-            axios.get('/api/dashboard/briefing').catch(() => ({ data: { data: null } })),
-            axios.get('/api/finance/invoices').catch(() => ({ data: { data: [] } })),
-            axios.get('/api/dashboard/risk-report').catch(() => ({ data: { data: null } }))
+            api.get('/api/projects'),
+            api.get('/api/customers'),
+            api.get('/api/finance/stats'),
+            api.get('/api/funnel').catch(() => ({ data: { data: null } })),
+            api.get('/api/dashboard/briefing').catch(() => ({ data: { data: null } })),
+            api.get('/api/finance/invoices').catch(() => ({ data: { data: [] } })),
+            api.get('/api/dashboard/risk-report').catch(() => ({ data: { data: null } }))
           ]);
 
         const projectsDataRaw = projectsRes.data.data || projectsRes.data;
@@ -208,7 +208,7 @@ const Dashboard = () => {
         date: new Date().toLocaleDateString('tr-TR')
       };
 
-      const res = await axios.post('/api/ai/analyze-funnel', contextData);
+      const res = await api.post('/api/ai/analyze-funnel', contextData);
       if (res.data.success) {
         setAiAnalysisData(res.data.data);
       }
@@ -222,7 +222,7 @@ const Dashboard = () => {
   const refreshBriefing = async () => {
     setBriefingLoading(true);
     try {
-      const res = await axios.get('/api/dashboard/briefing');
+      const res = await api.get('/api/dashboard/briefing');
       setBriefingData(res.data.data);
     } catch (error) {
       console.error(error);
@@ -268,7 +268,7 @@ const Dashboard = () => {
     const subTextColor = hasUrgentItems ? "text-red-100" : "text-indigo-100";
 
     return (
-      <div className={`${bgGradient} rounded-[2.5rem] p-10 relative overflow-hidden mb-10 border border-white/10 animate-in fade-in slide-in-from-top-6 duration-1000 group`}>
+      <div className={`${bgGradient} rounded - [2.5rem] p - 10 relative overflow - hidden mb - 10 border border - white / 10 animate -in fade -in slide -in -from - top - 6 duration - 1000 group`}>
         {/* Advanced Decorative Mesh Elements */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/4 animate-pulse duration-[10s]"></div>
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-black/10 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/4"></div>
@@ -281,13 +281,13 @@ const Dashboard = () => {
           <div className="flex justify-between items-start mb-10">
             <div className="flex items-center gap-5">
               <div className="p-4 bg-white/10 rounded-[1.5rem] backdrop-blur-xl border border-white/20 shadow-inner group-hover:scale-110 transition-transform duration-500">
-                <LayoutDashboard className={`${textColor} h-8 w-8`} />
+                <LayoutDashboard className={`${textColor} h - 8 w - 8`} />
               </div>
               <div>
-                <h3 className={`${textColor} font-black text-2xl tracking-tight`}>Günlük Brifing</h3>
+                <h3 className={`${textColor} font - black text - 2xl tracking - tight`}>Günlük Brifing</h3>
                 <div className="flex items-center gap-2 mt-1">
-                  <div className={`w-2 h-2 rounded-full animate-ping ${hasUrgentItems ? 'bg-red-300' : 'bg-emerald-300'}`}></div>
-                  <p className={`${subTextColor} text-[10px] font-black uppercase tracking-[0.2em]`}>
+                  <div className={`w - 2 h - 2 rounded - full animate - ping ${hasUrgentItems ? 'bg-red-300' : 'bg-emerald-300'} `}></div>
+                  <p className={`${subTextColor} text - [10px] font - black uppercase tracking - [0.2em]`}>
                     {hasUrgentItems ? "KRİTİK AKSİYONLAR BEKLENİYOR" : "TÜM SİSTEMLER OPTİMİZE EDİLDİ"}
                   </p>
                 </div>
@@ -327,17 +327,17 @@ const Dashboard = () => {
                 ].map((item, idx) => (
                   <div key={idx} className="bg-white/5 backdrop-blur-md border border-white/15 rounded-[2rem] p-6 hover:bg-white/15 transition-all duration-300 group/card relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover/card:bg-white/10 transition-colors"></div>
-                    <span className={`text-[10px] font-black ${subTextColor} uppercase tracking-[0.2em] block mb-2 opacity-80`}>
+                    <span className={`text - [10px] font - black ${subTextColor} uppercase tracking - [0.2em] block mb - 2 opacity - 80`}>
                       {item.label}
                     </span>
                     <div className="flex items-end gap-2">
-                      <span className={`text-3xl font-black ${item.color} leading-none tracking-tighter`}>
+                      <span className={`text - 3xl font - black ${item.color} leading - none tracking - tighter`}>
                         {item.value}
                       </span>
-                      {item.unit && <span className={`text-[10px] font-bold ${subTextColor} mb-1 opacity-60`}>{item.unit}</span>}
+                      {item.unit && <span className={`text - [10px] font - bold ${subTextColor} mb - 1 opacity - 60`}>{item.unit}</span>}
                     </div>
                     {/* Subtle bottom line for accent */}
-                    <div className={`absolute bottom-0 left-0 h-1 bg-white/20 transition-all duration-500 group-hover/card:w-full w-0`}></div>
+                    <div className={`absolute bottom - 0 left - 0 h - 1 bg - white / 20 transition - all duration - 500 group - hover / card: w - full w - 0`}></div>
                   </div>
                 ))}
               </>
@@ -395,13 +395,13 @@ const Dashboard = () => {
             <div className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-2xl border border-slate-100 min-w-[100px] group-hover:border-indigo-200 transition-colors">
               <span className="text-[9px] uppercase font-black text-slate-400 tracking-widest mb-0.5">RİSK SKORU</span>
               <div className="flex items-baseline gap-1">
-                <span className={`text-2xl font-black ${riskReport.risk_score > 60 ? 'text-red-500' : riskReport.risk_score > 30 ? 'text-amber-500' : 'text-emerald-500'}`}>
+                <span className={`text - 2xl font - black ${riskReport.risk_score > 60 ? 'text-red-500' : riskReport.risk_score > 30 ? 'text-amber-500' : 'text-emerald-500'} `}>
                   {riskReport.risk_score}
                 </span>
                 <span className="text-[10px] font-bold text-slate-300">/100</span>
               </div>
             </div>
-            <button className={`${isRiskExpanded ? 'bg-slate-100 text-slate-500' : 'bg-indigo-600 text-white'} px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-indigo-100`}>
+            <button className={`${isRiskExpanded ? 'bg-slate-100 text-slate-500' : 'bg-indigo-600 text-white'} px - 4 py - 2 rounded - xl text - xs font - black uppercase tracking - widest transition - all shadow - lg shadow - indigo - 100`}>
               {isRiskExpanded ? "DARALT" : "DETAYLARI GÖR"}
             </button>
           </div>
@@ -419,7 +419,7 @@ const Dashboard = () => {
                 <div className="space-y-3">
                   {riskReport.critical_deadlines?.map((item, idx) => (
                     <div key={idx} className="flex items-start gap-3 p-4 bg-white border border-slate-100 rounded-xl shadow-sm hover:border-indigo-100 transition-colors">
-                      <div className={`mt-1 p-1.5 rounded-lg ${item.severity === 'KRİTİK' ? 'bg-red-50 text-red-500' : 'bg-amber-50 text-amber-500'}`}>
+                      <div className={`mt - 1 p - 1.5 rounded - lg ${item.severity === 'KRİTİK' ? 'bg-red-50 text-red-500' : 'bg-amber-50 text-amber-500'} `}>
                         <AlertCircle size={14} />
                       </div>
                       <div>
@@ -557,13 +557,13 @@ const Dashboard = () => {
               <div className="flex bg-slate-100 rounded-xl p-1.5">
                 <button
                   onClick={() => setChartType('bar')}
-                  className={`p-2 rounded-lg transition-all ${chartType === 'bar' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`p - 2 rounded - lg transition - all ${chartType === 'bar' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400 hover:text-slate-600'} `}
                 >
                   <BarChart size={18} />
                 </button>
                 <button
                   onClick={() => setChartType('line')}
-                  className={`p-2 rounded-lg transition-all ${chartType === 'line' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`p - 2 rounded - lg transition - all ${chartType === 'line' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400 hover:text-slate-600'} `}
                 >
                   <LineChart size={18} />
                 </button>
@@ -700,7 +700,7 @@ const Dashboard = () => {
                         </td>
                         <td className="p-4">
                           <span
-                            className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${inv.isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}
+                            className={`px - 3 py - 1 rounded - full text - [10px] font - black uppercase tracking - wider ${inv.isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'} `}
                           >
                             {inv.isPaid ? 'Ödendi' : 'Bekliyor'}
                           </span>
@@ -745,7 +745,7 @@ const Dashboard = () => {
                     stroke="none"
                   >
                     {stats.projectsByStatus.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
+                      <Cell key={`cell - ${index} `} fill={entry.color} />
                     ))}
                   </Pie>
                   <Tooltip

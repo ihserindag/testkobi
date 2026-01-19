@@ -56,6 +56,7 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const funnelRoutes = require('./routes/funnelRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const templateRoutes = require('./routes/templateRoutes');
+const proposalRoutes = require('./routes/proposalRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -149,6 +150,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/funnel', funnelRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/templates', templateRoutes);
+app.use('/api/proposals', proposalRoutes);
 
 // API Health check
 app.get('/api/health', async (req, res) => {

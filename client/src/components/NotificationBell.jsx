@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Bell, Check } from 'lucide-react';
-import axios from '../api/axios';
+import api from '../api/axios';
 
 const NotificationBell = () => {
   const [notifications, setNotifications] = useState([]);
@@ -9,7 +9,7 @@ const NotificationBell = () => {
 
   const fetchNotifications = async () => {
     try {
-      const res = await axios.get('/api/notifications');
+      const res = await api.get('/api/notifications');
       const data = res.data.data || res.data;
       const notifs = Array.isArray(data) ? data : [];
       setNotifications(notifs);
@@ -28,14 +28,7 @@ const NotificationBell = () => {
 
   const handleMarkAsRead = async () => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.patch(
-        '/api/notifications/read-all',
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+      await api.patch('/api/notifications/read-all', {});
       setNotifications(notifications.map((n) => ({ ...n, isRead: true })));
       setHasUnread(false);
     } catch (error) {

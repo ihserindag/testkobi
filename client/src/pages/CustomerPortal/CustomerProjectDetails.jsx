@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from '../../api/axios';
+import api from '../../api/axios';
 import {
   Info,
   Calendar,
@@ -33,7 +33,7 @@ const CustomerProjectDetails = () => {
 
   const fetchProjectDetails = async () => {
     try {
-      const res = await axios.get(`/api/projects/${id}`);
+      const res = await api.get(`/api/projects/${id}`);
       setProject(res.data.data);
       setLoading(false);
     } catch (error) {
@@ -241,13 +241,12 @@ const CustomerProjectDetails = () => {
                         </h5>
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full text-[10px] font-bold ${
-                          step.status === 'COMPLETED'
+                        className={`px-3 py-1 rounded-full text-[10px] font-bold ${step.status === 'COMPLETED'
                             ? 'bg-emerald-100 text-emerald-700'
                             : step.status === 'IN_PROGRESS'
                               ? 'bg-blue-100 text-blue-700'
                               : 'bg-slate-200 text-slate-600'
-                        }`}
+                          }`}
                       >
                         {step.status === 'COMPLETED'
                           ? 'TAMAMLANDI'

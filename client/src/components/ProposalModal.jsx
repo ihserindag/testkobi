@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Briefcase, FileText, DollarSign, Calendar, User } from 'lucide-react';
-import axios from 'axios';
+import api from '../api/axios';
 
 const ProposalModal = ({ customer, onClose }) => {
   const navigate = useNavigate();
@@ -20,15 +20,12 @@ const ProposalModal = ({ customer, onClose }) => {
       const token = localStorage.getItem('token');
 
       // Create project
-      const projectRes = await axios.post('/api/projects', formData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const projectRes = await api.post('/api/projects', formData);
 
       // Update customer status to CLOSED
-      await axios.patch(
+      await api.patch(
         `/api/customers/${customer.id}`,
-        { leadStatus: 'CLOSED' },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { leadStatus: 'CLOSED' }
       );
 
       onClose();

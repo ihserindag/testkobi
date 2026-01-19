@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from '../api/axios';
+import api from '../api/axios';
 import { toast } from 'sonner';
 import {
   Info,
@@ -69,10 +69,9 @@ const ProjectDetails = () => {
     if (!newComment.trim()) return;
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post(
+      const res = await api.post(
         `/api/projects/${id}/comments`,
-        { content: newComment },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { content: newComment }
       );
       setNewComment('');
       fetchProjectDetails();
@@ -85,10 +84,9 @@ const ProjectDetails = () => {
   const handleStatusUpdate = async (newStatus) => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.patch(
+      const res = await api.patch(
         `/api/projects/${id}`,
-        { status: newStatus },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { status: newStatus }
       );
       setIsEditingStatus(false);
       fetchProjectDetails();
@@ -100,12 +98,7 @@ const ProjectDetails = () => {
 
   const handleCreateQuote = async () => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.post(
-        `/api/projects/${id}/create-quote`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      api.post(`/api/projects/${id}/create-quote`, {});
       toast.success('Finansal teklif (Taslak Fatura) oluşturuldu.');
       fetchProjectDetails();
     } catch (error) {
@@ -121,10 +114,7 @@ const ProjectDetails = () => {
 
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get('/api/users', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      api.get('/api/users');
       setUsers(res.data.data || res.data);
     } catch (error) {
       console.error('Users not loaded', error);
@@ -137,12 +127,7 @@ const ProjectDetails = () => {
 
   const handleUpdateDescription = async () => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.patch(
-        `/api/projects/${id}`,
-        { description: descText },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      api.patch(`/api/projects/${id}`, { description: descText });
       setIsEditingDesc(false);
       fetchProjectDetails();
     } catch (error) {
@@ -153,10 +138,7 @@ const ProjectDetails = () => {
 
   const fetchProjectDetails = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get(`/api/projects/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      api.get(`/api/projects/${id}`);
       setProject(res.data.data || res.data);
       setLoading(false);
     } catch (error) {
@@ -168,12 +150,7 @@ const ProjectDetails = () => {
 
   const handleStepStatusChange = async (stepId, newStatus) => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.patch(
-        `/api/projects/steps/${stepId}`,
-        { status: newStatus },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      api.patch(`/api/projects/steps/${stepId}`, { status: newStatus });
       fetchProjectDetails(); // Refresh
     } catch (error) {
       console.error(error);
@@ -183,17 +160,12 @@ const ProjectDetails = () => {
   const handleSaveStep = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
       if (editingStep) {
         // Update
-        await axios.patch(`/api/projects/steps/${editingStep.id}`, stepFormData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await api.patch(`/api/projects/steps/${editingStep.id}`, stepFormData);
       } else {
         // Create
-        await axios.post(`/api/projects/${id}/steps`, stepFormData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await api.post(`/api/projects/${id}/steps`, stepFormData);
       }
       setShowStepModal(false);
       setEditingStep(null);
@@ -208,10 +180,7 @@ const ProjectDetails = () => {
   const handleDeleteStep = async (stepId) => {
     if (!confirm('Bu aşamayı silmek istediğinize emin misiniz?')) return;
     try {
-      const token = localStorage.getItem('token');
-      await axios.delete(`/api/projects/steps/${stepId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      api.delete(`/api/projects/steps/${stepId}`);
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
@@ -237,10 +206,7 @@ const ProjectDetails = () => {
   const handleCreateTask = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
-      await axios.post(`/api/projects/${id}/tasks`, newTask, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      api.post(`/api/projects/${id}/tasks`, newTask);
       setShowTaskModal(false);
       setNewTask({ title: '', dueDate: '', assigneeId: '' });
       fetchProjectDetails();
@@ -252,12 +218,7 @@ const ProjectDetails = () => {
 
   const handleTaskStatusChange = async (taskId, newStatus) => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.patch(
-        `/api/projects/tasks/${taskId}`,
-        { status: newStatus },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      api.patch(`/api/projects/tasks/${taskId}`, { status: newStatus });
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
@@ -266,10 +227,7 @@ const ProjectDetails = () => {
 
   const handleDeleteTask = async (taskId) => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.delete(`/api/projects/tasks/${taskId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      api.delete(`/api/projects/tasks/${taskId}`);
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
@@ -296,18 +254,12 @@ const ProjectDetails = () => {
       // Our backend handles specific fields. Let's start with FormData for both or JSON for Link.
 
       if (uploadType === 'LINK') {
-        await axios.post(
+        await api.post(
           `/api/projects/${id}/documents`,
-          { name: docLink.name, link: docLink.link },
-          { headers: { Authorization: `Bearer ${token}` } }
+          { name: docLink.name, link: docLink.link }
         );
       } else {
-        await axios.post(`/api/projects/${id}/documents`, data, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'multipart/form-data'
-          }
-        });
+        await api.post(`/api/projects/${id}/documents`, data);
       }
 
       setShowDocModal(false);
@@ -322,10 +274,7 @@ const ProjectDetails = () => {
 
   const handleDeleteDocument = async (docId) => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.delete(`/api/projects/documents/${docId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      api.delete(`/api/projects/documents/${docId}`);
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
