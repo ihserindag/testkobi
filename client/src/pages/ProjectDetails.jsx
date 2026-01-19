@@ -69,7 +69,7 @@ const ProjectDetails = () => {
     if (!newComment.trim()) return;
     try {
       const token = localStorage.getItem('token');
-      const res = await api.post(
+      await api.post(
         `/api/projects/${id}/comments`,
         { content: newComment }
       );
@@ -84,7 +84,7 @@ const ProjectDetails = () => {
   const handleStatusUpdate = async (newStatus) => {
     try {
       const token = localStorage.getItem('token');
-      const res = await api.patch(
+      await api.patch(
         `/api/projects/${id}`,
         { status: newStatus }
       );
@@ -98,7 +98,7 @@ const ProjectDetails = () => {
 
   const handleCreateQuote = async () => {
     try {
-      api.post(`/api/projects/${id}/create-quote`, {});
+      await api.post(`/api/projects/${id}/create-quote`, {});
       toast.success('Finansal teklif (Taslak Fatura) oluşturuldu.');
       fetchProjectDetails();
     } catch (error) {
@@ -114,8 +114,8 @@ const ProjectDetails = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await api.get('/api/users');
-      setUsers(res.data.data || res.data);
+      const response = await api.get('/api/users');
+      setUsers(response.data.data || response.data);
     } catch (error) {
       console.error('Users not loaded', error);
     }
@@ -138,8 +138,8 @@ const ProjectDetails = () => {
 
   const fetchProjectDetails = async () => {
     try {
-      const res = await api.get(`/api/projects/${id}`);
-      setProject(res.data.data || res.data);
+      const response = await api.get(`/api/projects/${id}`);
+      setProject(response.data.data || response.data);
       setLoading(false);
     } catch (error) {
       console.error(error);
