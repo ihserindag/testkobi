@@ -63,7 +63,24 @@ const PORT = process.env.PORT || 3001;
 
 // Security Middleware
 app.set('trust proxy', 1); // Trust Render's proxy for express-rate-limit
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+                styleSrc: ["'self'", "'unsafe-inline'"],
+                imgSrc: ["'self'", "data:", "blob:", "https:"],
+                connectSrc: ["'self'", "https://api.openai.com", "https://api.anthropic.com"], // Allow AI APIs if needed
+                fontSrc: ["'self'", "https:", "data:"],
+                objectSrc: ["'none'"],
+                mediaSrc: ["'self'", "data:", "blob:"],
+                frameSrc: ["'self'"],
+            },
+        },
+        crossOriginEmbedderPolicy: false, // Often causes issues with fonts/images
+    })
+);
 
 // Rate Limiting
 const limiter = rateLimit({
