@@ -114,7 +114,7 @@ const ProjectDetails = () => {
 
   const fetchUsers = async () => {
     try {
-      api.get('/api/users');
+      const res = await api.get('/api/users');
       setUsers(res.data.data || res.data);
     } catch (error) {
       console.error('Users not loaded', error);
@@ -127,7 +127,7 @@ const ProjectDetails = () => {
 
   const handleUpdateDescription = async () => {
     try {
-      api.patch(`/api/projects/${id}`, { description: descText });
+      await api.patch(`/api/projects/${id}`, { description: descText });
       setIsEditingDesc(false);
       fetchProjectDetails();
     } catch (error) {
@@ -138,7 +138,7 @@ const ProjectDetails = () => {
 
   const fetchProjectDetails = async () => {
     try {
-      api.get(`/api/projects/${id}`);
+      const res = await api.get(`/api/projects/${id}`);
       setProject(res.data.data || res.data);
       setLoading(false);
     } catch (error) {
@@ -150,7 +150,7 @@ const ProjectDetails = () => {
 
   const handleStepStatusChange = async (stepId, newStatus) => {
     try {
-      api.patch(`/api/projects/steps/${stepId}`, { status: newStatus });
+      await api.patch(`/api/projects/steps/${stepId}`, { status: newStatus });
       fetchProjectDetails(); // Refresh
     } catch (error) {
       console.error(error);
@@ -180,7 +180,7 @@ const ProjectDetails = () => {
   const handleDeleteStep = async (stepId) => {
     if (!confirm('Bu aşamayı silmek istediğinize emin misiniz?')) return;
     try {
-      api.delete(`/api/projects/steps/${stepId}`);
+      await api.delete(`/api/projects/steps/${stepId}`);
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
@@ -206,7 +206,7 @@ const ProjectDetails = () => {
   const handleCreateTask = async (e) => {
     e.preventDefault();
     try {
-      api.post(`/api/projects/${id}/tasks`, newTask);
+      await api.post(`/api/projects/${id}/tasks`, newTask);
       setShowTaskModal(false);
       setNewTask({ title: '', dueDate: '', assigneeId: '' });
       fetchProjectDetails();
@@ -218,7 +218,7 @@ const ProjectDetails = () => {
 
   const handleTaskStatusChange = async (taskId, newStatus) => {
     try {
-      api.patch(`/api/projects/tasks/${taskId}`, { status: newStatus });
+      await api.patch(`/api/projects/tasks/${taskId}`, { status: newStatus });
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
@@ -227,7 +227,7 @@ const ProjectDetails = () => {
 
   const handleDeleteTask = async (taskId) => {
     try {
-      api.delete(`/api/projects/tasks/${taskId}`);
+      await api.delete(`/api/projects/tasks/${taskId}`);
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
@@ -274,7 +274,7 @@ const ProjectDetails = () => {
 
   const handleDeleteDocument = async (docId) => {
     try {
-      api.delete(`/api/projects/documents/${docId}`);
+      await api.delete(`/api/projects/documents/${docId}`);
       fetchProjectDetails();
     } catch (error) {
       console.error(error);
@@ -796,7 +796,7 @@ const ProjectDetails = () => {
                     </div>
                     <div className="flex items-center justify-between pt-4 border-t border-slate-50">
                       <a
-                        href={doc.type === 'LINK' ? doc.url : `http://localhost:3001${doc.url}`}
+                        href={doc.type === 'LINK' ? doc.url : doc.url}
                         target="_blank"
                         rel="noreferrer"
                         className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"

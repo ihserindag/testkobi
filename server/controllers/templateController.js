@@ -1,5 +1,5 @@
 const prisma = require('../lib/prisma');
-const { successResponse, errorResponse } = require('../utils/response');
+const { success, error } = require('../utils/response');
 
 exports.getTemplates = async (req, res, next) => {
     try {
@@ -8,7 +8,7 @@ exports.getTemplates = async (req, res, next) => {
                 steps: true
             }
         });
-        return res.json(successResponse(templates));
+        return res.json(success(templates));
     } catch (error) {
         next(error);
     }
@@ -23,8 +23,8 @@ exports.getTemplateDetails = async (req, res, next) => {
                 steps: true
             }
         });
-        if (!template) return res.status(404).json(errorResponse('Şablon bulunamadı', 404));
-        return res.json(successResponse(template));
+        if (!template) return res.status(404).json(error('Şablon bulunamadı', 404));
+        return res.json(success(template));
     } catch (error) {
         next(error);
     }
@@ -49,7 +49,7 @@ exports.createTemplate = async (req, res, next) => {
                 steps: true
             }
         });
-        return res.status(201).json(successResponse(template, 'Şablon başarıyla oluşturuldu'));
+        return res.status(201).json(success(template, 'Şablon başarıyla oluşturuldu'));
     } catch (error) {
         next(error);
     }
@@ -61,7 +61,7 @@ exports.deleteTemplate = async (req, res, next) => {
         await prisma.projectTemplate.delete({
             where: { id: parseInt(id) }
         });
-        return res.json(successResponse(null, 'Şablon başarıyla silindi'));
+        return res.json(success(null, 'Şablon başarıyla silindi'));
     } catch (error) {
         next(error);
     }

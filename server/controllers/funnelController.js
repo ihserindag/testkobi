@@ -10,7 +10,8 @@ exports.getKanbanData = async (req, res) => {
 
         const customers = await prisma.customer.findMany({
             where: {
-                isArchived: false  // Exclude archived customers
+                isArchived: false,
+                isDeleted: false
             },
             select: {
                 id: true,
