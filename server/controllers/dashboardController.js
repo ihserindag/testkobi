@@ -250,7 +250,14 @@ exports.getCalendarEvents = async (req, res, next) => {
         const [projects, invoices, tasks] = await Promise.all([
             prisma.project.findMany({
                 where: { status: { not: 'CANCELLED' } },
-                select: { id: true, name: true, createdAt: true, status: true }
+                select: {
+                    id: true,
+                    name: true,
+                    startDate: true,
+                    endDate: true,
+                    createdAt: true,
+                    status: true
+                }
             }),
             prisma.invoice.findMany({
                 where: { isPaid: false },
@@ -266,7 +273,8 @@ exports.getCalendarEvents = async (req, res, next) => {
             ...projects.map(p => ({
                 id: `p-${p.id}`,
                 title: `PROJE: ${p.name}`,
-                start: p.createdAt,
+                start: p.startDate || p.createdAt,  // Use startDate if available, fallback to createdAt
+                end: p.endDate,  // Add end date for better calendar visualization
                 type: 'PROJECT',
                 color: '#3b82f6'
             })),
