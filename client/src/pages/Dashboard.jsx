@@ -254,96 +254,77 @@ const Dashboard = () => {
    * @styles Premium Mesh-Gradient ve Glassmorphism teknikleri kullanılmıştır.
    * Arka plan rengi 'hasUrgentItems' durumuna bağlı olarak reaktif değişir.
    */
+  /* Compact Daily Briefing Widget */
   const renderBriefing = () => {
     if (dismissedBriefing) return null;
 
     const hasUrgentItems = (briefingData?.summary?.pendingTasksCount || 0) > 0 || (briefingData?.summary?.overdueCount || 0) > 0;
 
-    // Premium Mesh-like gradients
     const bgGradient = hasUrgentItems
-      ? "bg-gradient-to-br from-red-600 via-orange-600 to-amber-500 shadow-2xl shadow-orange-500/20"
-      : "bg-gradient-to-br from-indigo-700 via-purple-700 to-pink-600 shadow-2xl shadow-indigo-500/20";
-
-    const textColor = "text-white";
-    const subTextColor = hasUrgentItems ? "text-red-100" : "text-indigo-100";
+      ? "bg-gradient-to-r from-red-600 to-orange-500 shadow-lg shadow-orange-500/20"
+      : "bg-gradient-to-r from-indigo-600 to-purple-600 shadow-lg shadow-indigo-500/20";
 
     return (
-      <div className={`${bgGradient} rounded - [2.5rem] p - 10 relative overflow - hidden mb - 10 border border - white / 10 animate -in fade -in slide -in -from - top - 6 duration - 1000 group`}>
-        {/* Advanced Decorative Mesh Elements */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/4 animate-pulse duration-[10s]"></div>
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-black/10 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/4"></div>
-        <div className="absolute top-1/2 left-1/2 w-[300px] h-[300px] bg-indigo-400/10 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2"></div>
+      <div className={`${bgGradient} rounded-2xl p-5 relative overflow-hidden mb-6 animate-in fade-in slide-in-from-top-4 duration-500`}>
+        <div className="absolute inset-0 bg-white/5 pointer-events-none"></div>
 
-        {/* Glass Reflection Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent pointer-events-none"></div>
-
-        <div className="relative z-10">
-          <div className="flex justify-between items-start mb-10">
-            <div className="flex items-center gap-5">
-              <div className="p-4 bg-white/10 rounded-[1.5rem] backdrop-blur-xl border border-white/20 shadow-inner group-hover:scale-110 transition-transform duration-500">
-                <LayoutDashboard className={`${textColor} h - 8 w - 8`} />
-              </div>
-              <div>
-                <h3 className={`${textColor} font - black text - 2xl tracking - tight`}>Günlük Brifing</h3>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className={`w - 2 h - 2 rounded - full animate - ping ${hasUrgentItems ? 'bg-red-300' : 'bg-emerald-300'} `}></div>
-                  <p className={`${subTextColor} text - [10px] font - black uppercase tracking - [0.2em]`}>
-                    {hasUrgentItems ? "KRİTİK AKSİYONLAR BEKLENİYOR" : "TÜM SİSTEMLER OPTİMİZE EDİLDİ"}
-                  </p>
-                </div>
-              </div>
+        <div className="relative z-10 flex flex-col xl:flex-row items-center justify-between gap-6">
+          {/* Header */}
+          <div className="flex items-center gap-4 min-w-[220px]">
+            <div className="p-2.5 bg-white/10 rounded-xl backdrop-blur-sm border border-white/10 shadow-inner">
+              <LayoutDashboard className="text-white h-5 w-5" />
             </div>
-            <div className="flex gap-3">
-              <button
-                onClick={refreshBriefing}
-                className="w-12 h-12 flex items-center justify-center bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-2xl transition-all backdrop-blur-md shadow-lg"
-                title="Yenile"
-              >
-                <RefreshCw size={22} className={briefingLoading ? 'animate-spin' : ''} />
-              </button>
-              <button
-                onClick={() => setDismissedBriefing(true)}
-                className="w-12 h-12 flex items-center justify-center bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-2xl transition-all backdrop-blur-md shadow-lg"
-                title="Kapat"
-              >
-                <X size={22} />
-              </button>
+            <div>
+              <h3 className="text-white font-bold text-base leading-tight">Günlük Brifing</h3>
+              <div className="flex items-center gap-1.5 mt-1">
+                <div className={`w-1.5 h-1.5 rounded-full ${hasUrgentItems ? 'bg-red-200 animate-pulse' : 'bg-emerald-300'} `}></div>
+                <p className="text-white/70 text-[10px] font-bold uppercase tracking-wider">
+                  {hasUrgentItems ? "Kritik Aksiyonlar" : "Sistem Optimal"}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Metrics Bar */}
+          <div className="flex-1 w-full grid grid-cols-2 md:grid-cols-4 gap-3">
             {briefingLoading ? (
-              <div className="col-span-4 flex items-center gap-3 text-white/70 font-bold p-10 bg-white/5 rounded-3xl border border-white/5">
-                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
-                Zeka motoru verileri harmanlıyor...
+              <div className="col-span-4 text-center text-white/70 text-xs font-medium py-3 flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                Veriler güncelleniyor...
               </div>
             ) : briefingData ? (
-              <>
-                {[
-                  { label: "BEKLEYEN İŞLER", value: briefingData.summary?.pendingTasksCount || 0, unit: "Adet", color: "text-white" },
-                  { label: "GECİKEN ÖDEME", value: briefingData.summary?.overdueCount || 0, unit: "Fatura", color: hasUrgentItems && briefingData.summary?.overdueCount > 0 ? "text-white" : "text-white" },
-                  { label: "AYLIK GELİR", value: `${briefingData.summary?.monthlyRevenue?.toLocaleString('tr-TR')} ₺`, unit: "", color: "text-white" },
-                  { label: "SATIŞ HUNİSİ", value: briefingData.summary?.proposalCount || 0, unit: "Teklif", color: "text-white" }
-                ].map((item, idx) => (
-                  <div key={idx} className="bg-white/5 backdrop-blur-md border border-white/15 rounded-[2rem] p-6 hover:bg-white/15 transition-all duration-300 group/card relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover/card:bg-white/10 transition-colors"></div>
-                    <span className={`text - [10px] font - black ${subTextColor} uppercase tracking - [0.2em] block mb - 2 opacity - 80`}>
-                      {item.label}
-                    </span>
-                    <div className="flex items-end gap-2">
-                      <span className={`text - 3xl font - black ${item.color} leading - none tracking - tighter`}>
-                        {item.value}
-                      </span>
-                      {item.unit && <span className={`text - [10px] font - bold ${subTextColor} mb - 1 opacity - 60`}>{item.unit}</span>}
-                    </div>
-                    {/* Subtle bottom line for accent */}
-                    <div className={`absolute bottom - 0 left - 0 h - 1 bg - white / 20 transition - all duration - 500 group - hover / card: w - full w - 0`}></div>
-                  </div>
-                ))}
-              </>
+              [
+                { label: "Bekleyen İş", value: briefingData.summary?.pendingTasksCount || 0 },
+                { label: "Geciken Ödeme", value: briefingData.summary?.overdueCount || 0, isAlert: (briefingData.summary?.overdueCount || 0) > 0 },
+                { label: "Aylık Gelir", value: `${(briefingData.summary?.monthlyRevenue || 0).toLocaleString('tr-TR')} ₺` },
+                { label: "Teklif Hacmi", value: briefingData.summary?.proposalCount || 0 }
+              ].map((item, idx) => (
+                <div key={idx} className={`relative overflow-hidden rounded-xl p-3 flex flex-col items-center justify-center border transition-all duration-300 group ${item.isAlert ? 'bg-red-500/20 border-red-500/30' : 'bg-white/10 border-white/5 hover:bg-white/15'}`}>
+                  <span className={`text-[9px] font-bold uppercase tracking-wider mb-0.5 ${item.isAlert ? 'text-red-100' : 'text-white/60'}`}>{item.label}</span>
+                  <span className="text-lg font-black text-white leading-none">{item.value}</span>
+                </div>
+              ))
             ) : (
-              <div className="text-white/60 text-sm">Brifing verisi oluşturulamadı.</div>
+              <div className="col-span-4 text-center text-white/50 text-xs">Veri görüntülenemiyor</div>
             )}
+          </div>
+
+          {/* Controls */}
+          <div className="flex gap-2 pl-0 xl:pl-4 xl:border-l border-white/10">
+            <button
+              onClick={refreshBriefing}
+              className="p-2.5 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors bg-white/5"
+              title="Verileri Yenile"
+            >
+              <RefreshCw size={18} className={briefingLoading ? 'animate-spin' : ''} />
+            </button>
+            <button
+              onClick={() => setDismissedBriefing(true)}
+              className="p-2.5 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors bg-white/5"
+              title="Paneli Gizle"
+            >
+              <X size={18} />
+            </button>
           </div>
         </div>
       </div>
