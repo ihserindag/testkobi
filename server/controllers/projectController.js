@@ -247,7 +247,12 @@ exports.updateStep = async (req, res) => {
 
         const step = await prisma.projectStep.update({
             where: { id: parseInt(stepId) },
-            data
+            data,
+            include: {
+                project: {
+                    select: { id: true, name: true, customerId: true }
+                }
+            }
         });
 
         if (status) {
@@ -260,6 +265,24 @@ exports.updateStep = async (req, res) => {
                     projectId: step.projectId
                 }
             });
+
+            // Send notification to customer about step update
+            if (step.project && step.project.customerId) {
+                const customerUser = await prisma.user.findFirst({
+                    where: { customerId: step.project.customerId }
+                });
+
+                if (customerUser) {
+                    const statusText = status === 'COMPLETED' ? 'tamamlandı' :
+                        status === 'IN_PROGRESS' ? 'başladı' : 'güncellendi';
+                    await notificationController.createNotification(
+                        customerUser.id,
+                        'Proje Aşaması Güncellendi',
+                        `"${step.project.name}" projesinin "${step.title}" aşaması ${statusText}.`,
+                        'INFO'
+                    );
+                }
+            }
         }
 
         res.json(step);

@@ -105,7 +105,8 @@ exports.sendMessage = async (req, res, next) => {
         const { content } = req.body;
 
         const ticket = await prisma.ticket.findUnique({
-            where: { id: parseInt(id) }
+            where: { id: parseInt(id) },
+            include: { customer: { select: { companyName: true } } }
         });
 
         if (!ticket) return res.status(404).json(error('Talep bulunamadı.'));
@@ -126,6 +127,41 @@ exports.sendMessage = async (req, res, next) => {
             where: { id: parseInt(id) },
             data: { updatedAt: new Date() }
         });
+
+        // Send notifications based on who sent the message
+        if (req.user.role === 'admin' || req.user.role === 'staff') {
+            // Admin/Staff sent message -> Notify customer
+            const customerUser = await prisma.user.findFirst({
+                where: { customerId: ticket.customerId }
+            });
+
+            if (customerUser) {
+                await prisma.notification.create({
+                    data: {
+                        userId: customerUser.id,
+                        title: 'Destek Yanıtı Geldi',
+                        message: `#${ticket.id} numaralı "${ticket.subject}" talebinize yeni bir yanıt geldi.`,
+                        type: 'TICKET'
+                    }
+                });
+            }
+        } else if (req.user.role === 'customer') {
+            // Customer sent message -> Notify all admin/staff users
+            const adminUsers = await prisma.user.findMany({
+                where: { role: { in: ['admin', 'staff'] } }
+            });
+
+            for (const adminUser of adminUsers) {
+                await prisma.notification.create({
+                    data: {
+                        userId: adminUser.id,
+                        title: 'Yeni Destek Mesajı',
+                        message: `${ticket.customer?.companyName || 'Müşteri'} #${ticket.id} numaralı talebe mesaj gönderdi.`,
+                        type: 'TICKET'
+                    }
+                });
+            }
+        }
 
         logger.info('Talebe mesaj eklendi: %d', ticket.id);
         res.status(201).json(success(message, 'Mesaj gönderildi.'));

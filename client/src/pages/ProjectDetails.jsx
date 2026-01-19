@@ -62,6 +62,10 @@ const ProjectDetails = () => {
   const [descText, setDescText] = useState('');
   const [isEditingStatus, setIsEditingStatus] = useState(false);
 
+  // Name Editing
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [nameText, setNameText] = useState('');
+
   // Comments
   const [newComment, setNewComment] = useState('');
 
@@ -125,6 +129,10 @@ const ProjectDetails = () => {
     if (project) setDescText(project.description || '');
   }, [project]);
 
+  useEffect(() => {
+    if (project) setNameText(project.name || '');
+  }, [project]);
+
   const handleUpdateDescription = async () => {
     try {
       await api.patch(`/api/projects/${id}`, { description: descText });
@@ -133,6 +141,22 @@ const ProjectDetails = () => {
     } catch (error) {
       console.error(error);
       alert('Açıklama güncellenemedi');
+    }
+  };
+
+  const handleUpdateName = async () => {
+    if (!nameText.trim()) {
+      alert('Proje adı boş olamaz');
+      return;
+    }
+    try {
+      await api.patch(`/api/projects/${id}`, { name: nameText });
+      setIsEditingName(false);
+      fetchProjectDetails();
+      toast.success('Proje adı güncellendi');
+    } catch (error) {
+      console.error(error);
+      alert('Proje adı güncellenemedi');
     }
   };
 
@@ -326,7 +350,50 @@ const ProjectDetails = () => {
         <div className="flex justify-between items-start">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl font-bold text-slate-800">{project.name}</h1>
+              {isEditingName && !isCustomer ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={nameText}
+                    onChange={(e) => setNameText(e.target.value)}
+                    className="text-3xl font-bold text-slate-800 border-b-2 border-blue-500 outline-none bg-transparent"
+                    autoFocus
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleUpdateName();
+                      if (e.key === 'Escape') {
+                        setIsEditingName(false);
+                        setNameText(project.name);
+                      }
+                    }}
+                  />
+                  <button
+                    onClick={handleUpdateName}
+                    className="p-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    title="Kaydet"
+                  >
+                    <CheckCircle size={18} />
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsEditingName(false);
+                      setNameText(project.name);
+                    }}
+                    className="p-1.5 bg-slate-200 text-slate-600 rounded-lg hover:bg-slate-300 transition-colors"
+                    title="İptal"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              ) : (
+                <h1
+                  className={`text-3xl font-bold text-slate-800 ${!isCustomer ? 'cursor-pointer hover:text-blue-600 transition-colors' : ''}`}
+                  onClick={() => !isCustomer && setIsEditingName(true)}
+                  title={!isCustomer ? "Düzenlemek için tıklayın" : ""}
+                >
+                  {project.name}
+                  {!isCustomer && <Edit2 size={16} className="inline-block ml-2 opacity-0 group-hover:opacity-50" />}
+                </h1>
+              )}
               <div className="relative group">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer
