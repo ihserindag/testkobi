@@ -55,6 +55,10 @@ exports.createProject = async (req, res) => {
         }
         const { name, customerId, templateId, description, startDate, endDate, status, contractAmount, budget, estimatedBenefit, type } = req.body;
 
+        if (!customerId || isNaN(parseInt(customerId))) {
+            return res.status(400).json({ error: 'Geçerli bir müşteri seçilmelidir.' });
+        }
+
         let stepsData = [];
 
         // If template selected, fetch steps

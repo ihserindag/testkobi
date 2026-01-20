@@ -103,6 +103,21 @@ const Projects = () => {
     }
   };
 
+  const fetchTemplates = async () => {
+    try {
+      const res = await api.get('/api/templates');
+      setTemplates(res.data.data || res.data);
+    } catch (error) {
+      console.error('Şablonlar yüklenemedi', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchProjects();
+    fetchCustomers();
+    fetchTemplates();
+  }, []);
+
   const handleCreateProject = async (e) => {
     e.preventDefault();
     try {
@@ -431,9 +446,9 @@ const Projects = () => {
                       onChange={(e) => setFormData({ ...formData, templateId: e.target.value })}
                     >
                       <option value="">Şablon Seçiniz...</option>
-                      {/* Dynamic templates could go here */}
-                      <option value="web-design">Web Tasarım Projesi</option>
-                      <option value="seo">SEO Çalışması</option>
+                      {templates.map((t) => (
+                        <option key={t.id} value={t.id}>{t.name}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
