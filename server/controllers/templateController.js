@@ -39,7 +39,7 @@ exports.createTemplate = async (req, res, next) => {
                 description,
                 steps: {
                     create: steps.map((step, index) => ({
-                        title: step.title,
+                        title: step.title || step,
                         description: step.description,
                         order: index
                     }))
