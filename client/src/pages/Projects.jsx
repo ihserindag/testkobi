@@ -48,6 +48,7 @@ const Projects = () => {
     templateId: ''
   });
   const [customers, setCustomers] = useState([]);
+  const [templates, setTemplates] = useState([]);
 
   useEffect(() => {
     fetchProjects();
