@@ -11,13 +11,15 @@ const TemplateManager = ({ onClose }) => {
     steps: ['']
   });
 
+  /* Edit Mode State */
+  const [editingId, setEditingId] = useState(null);
+
   useEffect(() => {
     fetchTemplates();
   }, []);
 
   const fetchTemplates = async () => {
     try {
-      const token = localStorage.getItem('token');
       const res = await api.get('/api/templates');
       const responseData = res.data.data || res.data;
       setTemplates(Array.isArray(responseData) ? responseData : []);
@@ -29,7 +31,6 @@ const TemplateManager = ({ onClose }) => {
   const handleDeleteTemplate = async (id) => {
     if (!window.confirm('Şablonu silmek istediğinize emin misiniz?')) return;
     try {
-      const token = localStorage.getItem('token');
       await api.delete(`/api/templates/${id}`);
       fetchTemplates();
     } catch (error) {
@@ -38,10 +39,21 @@ const TemplateManager = ({ onClose }) => {
     }
   };
 
-  const handleCreateTemplate = async (e) => {
+  const handleEditClick = (template) => {
+    setNewTemplate({
+      name: template.name,
+      description: template.description || '',
+      steps: template.steps && template.steps.length > 0
+        ? template.steps.map(s => s.title)
+        : ['']
+    });
+    setEditingId(template.id);
+    setView('create');
+  };
+
+  const handleSaveTemplate = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
       // Filter empty steps
       const validSteps = newTemplate.steps.filter((s) => s.trim() !== '');
       if (validSteps.length === 0) {
@@ -49,20 +61,26 @@ const TemplateManager = ({ onClose }) => {
         return;
       }
 
-      await api.post(
-        '/api/templates',
-        {
-          ...newTemplate,
-          steps: validSteps
-        }
-      );
+      const payload = {
+        ...newTemplate,
+        steps: validSteps
+      };
+
+      if (editingId) {
+        // Update existing
+        await api.put(`/api/templates/${editingId}`, payload);
+      } else {
+        // Create new
+        await api.post('/api/templates', payload);
+      }
 
       setNewTemplate({ name: '', description: '', steps: [''] });
+      setEditingId(null);
       setView('list');
       fetchTemplates();
     } catch (error) {
       console.error(error);
-      alert('Oluşturulamadı');
+      alert(editingId ? 'Güncellenemedi' : 'Oluşturulamadı');
     }
   };
 
@@ -81,6 +99,12 @@ const TemplateManager = ({ onClose }) => {
     const updatedSteps = newTemplate.steps.filter((_, i) => i !== index);
     setNewTemplate({ ...newTemplate, steps: updatedSteps });
   };
+
+  const handleCancel = () => {
+    setNewTemplate({ name: '', description: '', steps: [''] });
+    setEditingId(null);
+    setView('list');
+  }
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
@@ -106,10 +130,14 @@ const TemplateManager = ({ onClose }) => {
                   {templates.length} Şablon
                 </span>
                 <button
-                  onClick={() => setView('create')}
+                  onClick={() => {
+                    setEditingId(null);
+                    setNewTemplate({ name: '', description: '', steps: [''] });
+                    setView('create');
+                  }}
                   className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 text-sm"
                 >
-                  <Plus size={16} /> Yeni Şeblon
+                  <Plus size={16} /> Yeni Şablon
                 </button>
               </div>
 
@@ -126,10 +154,17 @@ const TemplateManager = ({ onClose }) => {
                     className="p-4 border border-slate-200 rounded-xl hover:border-blue-300 hover:shadow-md transition-all group bg-white"
                   >
                     <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                          {template.name}
-                        </h3>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-bold text-slate-800">{template.name}</h3>
+                          <button
+                            onClick={() => handleEditClick(template)}
+                            className="p-1 text-slate-400 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                            title="Düzenle"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                          </button>
+                        </div>
                         <p className="text-sm text-slate-500 mt-1">
                           {template.description || 'Açıklama yok'}
                         </p>
@@ -166,7 +201,7 @@ const TemplateManager = ({ onClose }) => {
             </div>
           ) : (
             <div className="flex-1 overflow-y-auto p-6">
-              <form onSubmit={handleCreateTemplate} className="space-y-6">
+              <form onSubmit={handleSaveTemplate} className="space-y-6">
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-1">
@@ -235,7 +270,7 @@ const TemplateManager = ({ onClose }) => {
                 <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
                   <button
                     type="button"
-                    onClick={() => setView('list')}
+                    onClick={handleCancel}
                     className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium"
                   >
                     İptal
@@ -244,7 +279,7 @@ const TemplateManager = ({ onClose }) => {
                     type="submit"
                     className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium shadow-sm hover:shadow-md transition-all flex items-center gap-2"
                   >
-                    Şablonu Kaydet <ArrowRight size={16} />
+                    {editingId ? 'Güncelle' : 'Şablonu Kaydet'} <ArrowRight size={16} />
                   </button>
                 </div>
               </form>
