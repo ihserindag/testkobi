@@ -49,7 +49,10 @@ const CustomerDetails = () => {
     startDate: '',
     endDate: '',
     status: 'PLANNED',
-    contractAmount: ''
+    contractAmount: '',
+    type: 'GENERAL',
+    budget: '',
+    estimatedBenefit: ''
   });
 
   useEffect(() => {
@@ -797,6 +800,24 @@ const CustomerDetails = () => {
                 />
               </div>
 
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Proje Türü (DNA)
+                </label>
+                <select
+                  required
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  value={newProject.type}
+                  onChange={(e) => setNewProject({ ...newProject, type: e.target.value })}
+                >
+                  <option value="GENERAL">Genel</option>
+                  <option value="HIBE">Hibe / Teşvik</option>
+                  <option value="CONSULTANCY">Danışmanlık</option>
+                  <option value="SOFTWARE">Yazılım / Teknoloji</option>
+                  <option value="OTHER">Diğer</option>
+                </select>
+              </div>
+
               <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
                 <label className="block text-sm font-bold text-blue-800 mb-1">
                   Proje Şablonu (Opsiyonel)
@@ -820,16 +841,61 @@ const CustomerDetails = () => {
 
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Proje Yazım Ücreti (TL)
+                  Proje Açıklaması
+                </label>
+                <textarea
+                  required
+                  rows="2"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  placeholder="Proje kapsamı ve detayları..."
+                  value={newProject.description}
+                  onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Yazım Ücreti (Peşin TL)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                    value={newProject.contractAmount}
+                    onChange={(e) => setNewProject({ ...newProject, contractAmount: e.target.value })}
+                    placeholder="0.00"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Yürütme Bedeli (TL)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                    value={newProject.budget}
+                    onChange={(e) => setNewProject({ ...newProject, budget: e.target.value })}
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Tahmini Yarar / Hibe (TL)
                 </label>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={newProject.contractAmount}
-                  onChange={(e) => setNewProject({ ...newProject, contractAmount: e.target.value })}
-                  placeholder="Örn: 20000"
+                  value={newProject.estimatedBenefit}
+                  onChange={(e) => setNewProject({ ...newProject, estimatedBenefit: e.target.value })}
+                  placeholder="0.00"
                 />
               </div>
 
