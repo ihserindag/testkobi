@@ -92,6 +92,63 @@ exports.updateInvoiceStatus = async (req, res, next) => {
     }
 };
 
+exports.addPayment = async (req, res, next) => {
+    try {
+        if (req.user.role === 'customer') {
+            return res.status(403).json(errorResponse('Yetkisiz işlem'));
+        }
+        const { id } = req.params; // Invoice ID
+        const { amount, date, method, note } = req.body;
+
+        const payAmount = parseFloat(amount);
+        if (payAmount <= 0) return res.status(400).json(errorResponse('Geçersiz tutar'));
+
+        // 1. Get current invoice
+        const invoice = await prisma.invoice.findUnique({ where: { id: parseInt(id) } });
+        if (!invoice) return res.status(404).json(errorResponse('Fatura bulunamadı'));
+
+        // 2. Create Payment
+        await prisma.payment.create({
+            data: {
+                amount: payAmount,
+                date: date ? new Date(date) : new Date(),
+                method,
+                note,
+                invoiceId: parseInt(id)
+            }
+        });
+
+        // 3. Update Invoice Status
+        const newPaidAmount = (invoice.paidAmount || 0) + payAmount;
+        const remaining = invoice.amount - newPaidAmount;
+        const isFullyPaid = remaining <= 0.1; // Tolerance for float
+
+        const updatedInvoice = await prisma.invoice.update({
+            where: { id: parseInt(id) },
+            data: {
+                paidAmount: newPaidAmount,
+                isPaid: isFullyPaid,
+                status: isFullyPaid ? 'PAID' : 'PARTIAL'
+            }
+        });
+
+        // 4. Log Activity
+        await prisma.activityLog.create({
+            data: {
+                action: 'PAYMENT_RECEIVED',
+                details: `Fatura #${id} için ${payAmount} TL ödeme alındı. (${method || 'Belirtilmedi'})`,
+                entity: 'FINANCE',
+                userId: req.user.id,
+                projectId: invoice.projectId
+            }
+        });
+
+        res.json(success(updatedInvoice, 'Ödeme başarıyla işlendi'));
+    } catch (error) {
+        next(error);
+    }
+};
+
 /**
  * Finansal İstatistikleri ve Trendleri Hesaplar.
  * 

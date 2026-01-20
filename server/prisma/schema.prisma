@@ -169,9 +169,24 @@ model Invoice {
   contract          Contract? @relation(fields: [contractId], references: [id])
   project           Project?  @relation(fields: [projectId], references: [id])
   customer          Customer  @relation(fields: [customerId], references: [id])
+  paidAmount        Float     @default(0)
+  payments          Payment[]
 
   @@index([dueDate])
   @@index([status])
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  date      DateTime @default(now())
+  method    String?  // CASH, TRANSFER, CREDIT_CARD
+  note      String?
+  invoiceId Int
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId])
 }
 
 model Comment {

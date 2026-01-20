@@ -55,6 +55,16 @@ const CustomerDetails = () => {
     estimatedBenefit: ''
   });
 
+  // Payment Modal State
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentData, setPaymentData] = useState({
+    invoiceId: null,
+    amount: '',
+    date: new Date().toISOString().split('T')[0],
+    method: 'TRANSFER',
+    note: ''
+  });
+
   useEffect(() => {
     fetchCustomerDetails();
     if (activeTab === 'activities') {
@@ -190,6 +200,37 @@ const CustomerDetails = () => {
       console.error(error);
       const errorMsg = error.response?.data?.error || error.message || 'Proje oluşturulamadı';
       alert(`Hata: ${errorMsg}`);
+    }
+  };
+
+
+  const handleOpenPaymentModal = (invoice) => {
+    const remaining = invoice.amount - (invoice.paidAmount || 0);
+    setPaymentData({
+      invoiceId: invoice.id,
+      amount: remaining > 0 ? remaining : '',
+      date: new Date().toISOString().split('T')[0],
+      method: 'TRANSFER',
+      note: ''
+    });
+    setShowPaymentModal(true);
+  };
+
+  const handleMakePayment = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post(`/api/invoices/${paymentData.invoiceId}/payments`, {
+        amount: paymentData.amount,
+        date: paymentData.date,
+        method: paymentData.method,
+        note: paymentData.note
+      });
+      setShowPaymentModal(false);
+      fetchCustomerDetails(); // Refresh to see updated status
+      // Also fetch activities/logs if we want
+    } catch (error) {
+      console.error(error);
+      alert('Ödeme kaydedilemedi');
     }
   };
 
@@ -552,11 +593,36 @@ const CustomerDetails = () => {
                             currency: 'TRY'
                           }).format(invoice.amount)}
                         </div>
-                        <span
-                          className={`text-xs font-bold px-2 py-0.5 rounded ${invoice.isPaid ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}
-                        >
-                          {invoice.isPaid ? 'ÖDENDİ' : 'ÖDENMEDİ'}
-                        </span>
+
+                        {/* Status Badge */}
+                        <div className="flex flex-col items-end gap-1 mt-1">
+                          <span
+                            className={`text-xs font-bold px-2 py-0.5 rounded ${invoice.status === 'PAID' ? 'bg-emerald-100 text-emerald-600' :
+                              invoice.status === 'PARTIAL' ? 'bg-amber-100 text-amber-600' :
+                                'bg-red-100 text-red-600'
+                              }`}
+                          >
+                            {invoice.status === 'PAID' ? 'ÖDENDİ' :
+                              invoice.status === 'PARTIAL' ? 'KISMEN ÖDENDİ' : 'ÖDENMEDİ'}
+                          </span>
+
+                          {/* Partial Amount Display */}
+                          {(invoice.paidAmount > 0 || invoice.status === 'PARTIAL') && invoice.status !== 'PAID' && (
+                            <span className="text-xs text-slate-500 font-medium">
+                              Ödenen: {new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(invoice.paidAmount || 0)}
+                            </span>
+                          )}
+
+                          {/* Payment Button */}
+                          {invoice.status !== 'PAID' && (
+                            <button
+                              onClick={() => handleOpenPaymentModal(invoice)}
+                              className="mt-2 text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors font-bold shadow-sm flex items-center gap-1"
+                            >
+                              <Banknote size={12} /> Ödeme Al
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -947,6 +1013,85 @@ const CustomerDetails = () => {
                   className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
                 >
                   Oluştur
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Payment Modal */}
+      {showPaymentModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-xl animate-in fade-in zoom-in duration-200">
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+              <h2 className="text-xl font-bold text-slate-800">Ödeme Al (Tahsilat)</h2>
+              <button
+                onClick={() => setShowPaymentModal(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <form onSubmit={handleMakePayment} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Tahsil Edilen Tutar
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-bold text-lg"
+                    value={paymentData.amount}
+                    onChange={(e) => setPaymentData({ ...paymentData, amount: e.target.value })}
+                  />
+                  <span className="absolute right-4 top-2.5 text-slate-400 font-bold">₺</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Ödeme Yöntemi
+                </label>
+                <select
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  value={paymentData.method}
+                  onChange={(e) => setPaymentData({ ...paymentData, method: e.target.value })}
+                >
+                  <option value="TRANSFER">Havale / EFT</option>
+                  <option value="CASH">Nakit</option>
+                  <option value="CREDIT_CARD">Kredi Kartı</option>
+                  <option value="CHECK">Çek / Senet</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Not / Açıklama
+                </label>
+                <textarea
+                  rows="2"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  placeholder="Örn: 1. Taksit ödemesi..."
+                  value={paymentData.note}
+                  onChange={(e) => setPaymentData({ ...paymentData, note: e.target.value })}
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowPaymentModal(false)}
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
+                >
+                  İptal
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-lg shadow-emerald-100"
+                >
+                  Ödemeyi Kaydet
                 </button>
               </div>
             </form>
