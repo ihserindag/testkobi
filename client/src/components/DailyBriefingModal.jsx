@@ -23,7 +23,10 @@ const DailyBriefingModal = ({ onClose, userName }) => {
       setData(res.data.data || res.data); // Support both wrapped and unwrapped data
       setRetryCount(0);
     } catch (error) {
-      console.error('Brifing yüklenemedi:', error.message);
+      console.error('Brifing yüklenemedi DETAY:', error); // Log full error object
+      if (error.response) {
+        console.error('Sunucu Yanıtı:', error.response.status, error.response.data);
+      }
 
       if (attempt < 3 && error.code !== 'ECONNABORTED') {
         setRetryCount(attempt);
