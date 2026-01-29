@@ -136,10 +136,18 @@ const Finance = () => {
   };
 
   const getStatusBadge = (invoice) => {
-    if (invoice.isPaid) {
+    if (invoice.isPaid || invoice.status === 'PAID') {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
           <CheckCircle2 size={14} /> Ödendi
+        </span>
+      );
+    }
+
+    if (invoice.status === 'PARTIAL' || (invoice.paidAmount > 0 && !invoice.isPaid)) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+          <Clock size={14} /> Kısmen Ödendi
         </span>
       );
     }
