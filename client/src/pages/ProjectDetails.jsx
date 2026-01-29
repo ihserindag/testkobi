@@ -24,7 +24,8 @@ import {
   User,
   MessageSquare,
   Send,
-  CreditCard
+  CreditCard,
+  Banknote
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import TimelineView from '../components/TimelineView';
