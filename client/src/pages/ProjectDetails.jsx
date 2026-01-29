@@ -32,6 +32,8 @@ import TimelineView from '../components/TimelineView';
 import ProjectFinanceSummary from '../components/project/ProjectFinanceSummary';
 import ProjectTasks from '../components/project/ProjectTasks';
 import ProjectExecution from '../components/project/ProjectExecution';
+import ProjectDocuments from '../components/project/ProjectDocuments';
+import ProjectCommunication from '../components/project/ProjectCommunication';
 import useAuthStore from '../store/useAuthStore';
 
 const ProjectDetails = () => {
@@ -636,259 +638,37 @@ const ProjectDetails = () => {
           />
         )}
         {activeTab === 'docs' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex justify-between items-center">
-              <h3 className="font-bold text-lg text-slate-800">Proje Dokümanları</h3>
-              {!isCustomer && (
-                <button
-                  onClick={() => setShowDocModal(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                >
-                  <Plus size={18} /> Doküman Ekle
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              {project.documents && project.documents.length > 0 ? (
-                project.documents.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="bg-white p-4 rounded-xl border border-slate-200 hover:shadow-md transition-all group flex flex-col justify-between"
-                  >
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500">
-                        {doc.type === 'LINK' ? <LinkIcon size={20} /> : <File size={20} />}
-                      </div>
-                      <div className="flex-1 overflow-hidden">
-                        <h4 className="font-bold text-slate-800 truncate" title={doc.name}>
-                          {doc.name}
-                        </h4>
-                        <p className="text-xs text-slate-400 mt-1">
-                          {new Date(doc.createdAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-                      <a
-                        href={doc.type === 'LINK' ? doc.url : doc.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
-                      >
-                        Görüntüle
-                      </a>
-                      {!isCustomer && (
-                        <button
-                          onClick={() => handleDeleteDocument(doc.id)}
-                          className="text-slate-400 hover:text-red-500 transition-colors"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-3 p-12 text-center text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">
-                  Henüz doküman eklenmemiş.
-                </div>
-              )}
-            </div>
-          </div>
+          <ProjectDocuments
+            project={project}
+            isCustomer={isCustomer}
+            showDocModal={showDocModal}
+            setShowDocModal={setShowDocModal}
+            uploadType={uploadType}
+            setUploadType={setUploadType}
+            docFile={docFile}
+            setDocFile={setDocFile}
+            docLink={docLink}
+            setDocLink={setDocLink}
+            handleUploadDocument={handleUploadDocument}
+            handleDeleteDocument={handleDeleteDocument}
+          />
         )}
 
         {/* Communication Tab */}
         {activeTab === 'communication' && (
-          <div className="grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="col-span-2 space-y-6">
-              {/* Comments */}
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h3 className="font-bold text-lg text-slate-800 mb-4">Proje Yorumları</h3>
-
-                <div className="space-y-6 mb-6 max-h-[400px] overflow-y-auto pr-2">
-                  {project.comments && project.comments.length > 0 ? (
-                    project.comments.map((comment) => (
-                      <div key={comment.id} className="flex gap-4">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shrink-0 text-sm">
-                          {comment.user.name ? comment.user.name.charAt(0) : '?'}
-                        </div>
-                        <div className="flex-1 bg-slate-50 p-4 rounded-2xl rounded-tl-none">
-                          <div className="flex justify-between items-center mb-1">
-                            <span className="font-bold text-slate-700 text-sm">
-                              {comment.user.name}
-                            </span>
-                            <span className="text-xs text-slate-400">
-                              {new Date(comment.createdAt).toLocaleString('tr-TR')}
-                            </span>
-                          </div>
-                          <p className="text-slate-600 text-sm whitespace-pre-wrap">
-                            {comment.content}
-                          </p>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center text-slate-400 py-8">Henüz yorum yapılmamış.</div>
-                  )}
-                </div>
-
-                <div className="flex gap-2">
-                  <input
-                    className="flex-1 px-4 py-3 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
-                    placeholder="Bir yorum yazın..."
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSendComment()}
-                  />
-                  <button
-                    onClick={handleSendComment}
-                    disabled={!newComment.trim()}
-                    className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
-                  >
-                    <Send size={20} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              {/* Activity Log */}
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h3 className="font-bold text-lg text-slate-800 mb-4">Aktivite Geçmişi</h3>
-                <div className="space-y-6 max-h-[600px] overflow-y-auto pr-2">
-                  {project.logs && project.logs.length > 0 ? (
-                    project.logs.map((log) => (
-                      <div
-                        key={log.id}
-                        className="relative pl-4 border-l-2 border-slate-100 pb-2 last:pb-0"
-                      >
-                        <div className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-slate-300 border-2 border-white ring-1 ring-slate-100"></div>
-                        <div>
-                          <p className="text-slate-700 text-sm leading-snug">
-                            <span className="font-semibold text-slate-900">{log.user.name}</span>{' '}
-                            <span className="text-slate-500 text-xs">({log.entity})</span>
-                          </p>
-                          <p className="text-sm text-slate-600 mt-0.5">{log.details}</p>
-                          <p className="text-[10px] text-slate-400 mt-1">
-                            {new Date(log.createdAt).toLocaleString('tr-TR')}
-                          </p>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center text-slate-400">Kayıt yok.</div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+          <ProjectCommunication
+            project={project}
+            newComment={newComment}
+            setNewComment={setNewComment}
+            handleSendComment={handleSendComment}
+          />
         )}
       </div>
 
 
 
 
-      {/* New Document Modal */}
-      {showDocModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-xl animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-slate-800">Doküman Ekle</h2>
-              <button
-                onClick={() => setShowDocModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X size={24} />
-              </button>
-            </div>
-            <form onSubmit={handleUploadDocument} className="p-6 space-y-4">
-              <div className="flex gap-4 mb-4">
-                <button
-                  type="button"
-                  onClick={() => setUploadType('FILE')}
-                  className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${uploadType === 'FILE'
-                    ? 'bg-blue-50 border-blue-200 text-blue-700'
-                    : 'bg-white border-slate-200 text-slate-500'
-                    }`}
-                >
-                  Dosya Yükle
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUploadType('LINK')}
-                  className={`flex-1 py-2 text-sm font-bold rounded-lg border transition-all ${uploadType === 'LINK'
-                    ? 'bg-blue-50 border-blue-200 text-blue-700'
-                    : 'bg-white border-slate-200 text-slate-500'
-                    }`}
-                >
-                  Link Ekle
-                </button>
-              </div>
 
-              {uploadType === 'FILE' ? (
-                <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center hover:bg-slate-50 transition-colors relative">
-                  <input
-                    type="file"
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    onChange={(e) => setDocFile(e.target.files[0])}
-                  />
-                  <div className="flex flex-col items-center gap-2 pointer-events-none">
-                    <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
-                      <Upload size={24} />
-                    </div>
-                    <p className="text-sm font-medium text-slate-600">
-                      {docFile ? docFile.name : 'Dosya seçin veya buraya sürükleyin'}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Başlık</label>
-                    <input
-                      required
-                      className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                      value={docLink.name}
-                      onChange={(e) => setDocLink({ ...docLink, name: e.target.value })}
-                      placeholder="Örn: Figma Tasarımı"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
-                      Link (URL)
-                    </label>
-                    <input
-                      required
-                      type="url"
-                      className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                      value={docLink.link}
-                      onChange={(e) => setDocLink({ ...docLink, link: e.target.value })}
-                      placeholder="https://..."
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowDocModal(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
-                >
-                  Kaydet
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
