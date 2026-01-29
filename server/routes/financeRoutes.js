@@ -11,6 +11,5 @@ router.patch('/invoices/:id', authMiddleware, financeController.updateInvoiceSta
 router.post('/invoices/:id/payments', authMiddleware, financeController.addPayment);
 router.post('/invoices/:id/pdf', authMiddleware, upload.single('pdf'), financeController.uploadInvoicePDF);
 router.get('/stats', authMiddleware, financeController.getStats);
-router.get('/fix-data', financeController.fixDataInconsistencies); // Temporary migration route
 
 module.exports = router;
