@@ -219,7 +219,7 @@ const CustomerDetails = () => {
   const handleMakePayment = async (e) => {
     e.preventDefault();
     try {
-      await api.post(`/api/invoices/${paymentData.invoiceId}/payments`, {
+      await api.post(`/api/finance/invoices/${paymentData.invoiceId}/payments`, {
         amount: paymentData.amount,
         date: paymentData.date,
         method: paymentData.method,
