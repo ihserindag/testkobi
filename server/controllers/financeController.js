@@ -79,12 +79,27 @@ exports.updateInvoiceStatus = async (req, res, next) => {
         const { id } = req.params;
         const { isPaid, status } = req.body;
 
+        const currentInvoice = await prisma.invoice.findUnique({
+            where: { id: parseInt(id) }
+        });
+
+        if (!currentInvoice) return res.status(404).json(errorResponse('Fatura bulunamadı'));
+
+        const updates = {
+            isPaid: isPaid !== undefined ? isPaid : undefined,
+            status: status || (isPaid ? 'PAID' : 'PENDING')
+        };
+
+        // Auto-update paidAmount to Sync with Status
+        if (isPaid === true) {
+            updates.paidAmount = currentInvoice.amount;
+        } else if (isPaid === false) {
+            updates.paidAmount = 0;
+        }
+
         const invoice = await prisma.invoice.update({
             where: { id: parseInt(id) },
-            data: {
-                isPaid: isPaid !== undefined ? isPaid : undefined,
-                status: status || (isPaid ? 'PAID' : 'PENDING')
-            }
+            data: updates
         });
         res.json(success(invoice, 'Fatura güncellendi'));
     } catch (error) {
@@ -172,29 +187,34 @@ exports.getStats = async (req, res) => {
             allWhere.customerId = req.user.customerId;
         }
 
-        const totalStats = await prisma.invoice.aggregate({
+        // Fetching all invoices to calculate revenue robustly in JS
+        // This handles cases where isPaid=true but paidAmount=0 (Legacy/Inconsistent Data)
+        const allInvoices = await prisma.invoice.findMany({
             where: allWhere,
-            _sum: {
+            select: {
                 amount: true,
-                paidAmount: true
-            },
-            _count: {
-                _all: true
+                paidAmount: true,
+                isPaid: true
             }
         });
 
-        // Pending count logic: invoices where paidAmount < amount
-        // Prisma doesn't support field comparison in where clause directly easily without raw query
-        // Falling back to JS filter for count for accuracy or strictly checking isPaid: false
-        const pendingCount = await prisma.invoice.count({
-            where: {
-                ...pendingWhere,
-                isPaid: false // Keeping isPaid for count simplicity, or adjust if you want precise partials count
-            }
-        });
+        let totalRevenue = 0;
+        let totalInvoiced = 0;
 
-        const totalRevenue = Number(totalStats._sum.paidAmount || 0);
-        const totalInvoiced = Number(totalStats._sum.amount || 0);
+        let pendingCount = 0;
+
+        for (const inv of allInvoices) {
+            const amount = Number(inv.amount || 0);
+            totalInvoiced += amount;
+
+            if (inv.isPaid) {
+                totalRevenue += amount; // If marked paid, count full amount
+            } else {
+                totalRevenue += Number(inv.paidAmount || 0); // Else count partial
+                pendingCount++;
+            }
+        }
+
         const pendingCollection = totalInvoiced - totalRevenue;
 
         const totalIncome = { _sum: { amount: totalRevenue } };
