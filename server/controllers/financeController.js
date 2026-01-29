@@ -326,3 +326,41 @@ exports.uploadInvoicePDF = async (req, res, next) => {
         next(error);
     }
 };
+
+exports.fixDataInconsistencies = async (req, res, next) => {
+    try {
+        // 1. Get all PAID invoices that have paidAmount = 0 or NULL
+        const inconsistentInvoices = await prisma.invoice.findMany({
+            where: {
+                isPaid: true,
+                OR: [
+                    { paidAmount: 0 },
+                    { paidAmount: null }
+                ]
+            }
+        });
+
+        let updatedCount = 0;
+
+        // 2. Fix them one by one
+        for (const inv of inconsistentInvoices) {
+            await prisma.invoice.update({
+                where: { id: inv.id },
+                data: {
+                    paidAmount: inv.amount, // Set paid amount equal to total amount
+                    status: 'PAID'          // Ensure status is PAID
+                }
+            });
+            updatedCount++;
+        }
+
+        res.json(success({
+            totalChecked: inconsistentInvoices.length,
+            fixedCount: updatedCount,
+            message: `${updatedCount} adet hatalı fatura verisi düzeltildi.`
+        }));
+
+    } catch (error) {
+        next(error);
+    }
+};
