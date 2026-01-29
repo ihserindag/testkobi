@@ -143,19 +143,25 @@ exports.getCustomerDashboard = async (req, res) => {
  * @logic `overdueInvoices` sorgusu vadesi bugünden küçük olan 
  * ödenmemiş faturaları filtreler.
  */
-exports.getDailyBriefing = async (req, res) => {
+exports.getDailyBriefing = async (req, res, next) => {
     try {
         const today = new Date();
         const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
         const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
 
         const isAdmin = req.user.role === 'admin';
+        const isCustomer = req.user.role === 'customer';
+        const customerId = req.user.customerId;
 
-        // Parallel sorgular for faster response
+        // Base filters
+        const customerFilter = isCustomer && customerId ? { customerId: customerId } : {};
+
+        // Parallel queries
         const [overdueInvoices, pendingTasks, proposalCustomers, thisMonthInvoices] = await Promise.all([
-            // 1. Gecikmiş Alacaklar (Vadesi geçmiş ve ödenmemiş faturalar)
+            // 1. Gecikmiş Alacaklar
             prisma.invoice.findMany({
                 where: {
+                    ...customerFilter,
                     isPaid: false,
                     dueDate: {
                         lt: startOfDay
@@ -167,6 +173,7 @@ exports.getDailyBriefing = async (req, res) => {
                     }
                 },
                 select: {
+                    id: true, // Select ID explicitly
                     amount: true,
                     paidAmount: true,
                     dueDate: true,
@@ -177,7 +184,7 @@ exports.getDailyBriefing = async (req, res) => {
                 orderBy: {
                     dueDate: 'asc'
                 },
-                take: 3
+                take: 5 // Limit to 5 for briefing to avoid huge payload
             }),
 
             // 2. Bugünün Bekleyen Görevleri
@@ -187,11 +194,13 @@ exports.getDailyBriefing = async (req, res) => {
                     dueDate: {
                         lte: endOfDay
                     },
-                    ...(isAdmin ? {} : { assigneeId: req.user.id })
+                    // If Admin: All tasks. If Customer: Tasks for their project or assigned to them?
+                    // Usually customers see tasks in their projects.
+                    ...(isAdmin ? {} : (isCustomer ? { project: { customerId } } : { assigneeId: req.user.id }))
                 },
                 include: {
                     project: {
-                        select: { name: true }
+                        select: { name: true, customerId: true }
                     }
                 },
                 orderBy: {
@@ -200,16 +209,16 @@ exports.getDailyBriefing = async (req, res) => {
                 take: 5
             }),
 
-            // 3. Teklif Aşamasındaki Müşteriler
-            prisma.customer.count({
+            // 3. Teklif Aşamasındaki Müşteriler (Admins Only)
+            !isCustomer ? prisma.customer.count({
                 where: {
                     leadStatus: 'PROPOSAL',
                     isDeleted: false
                 }
-            }),
+            }) : 0,
 
-            // 4. Aylık Hedef Durumu
-            prisma.invoice.aggregate({
+            // 4. Aylık Hedef Durumu (Admins receive total, Customers receive 0/HIDDEN)
+            !isCustomer ? prisma.invoice.aggregate({
                 where: {
                     createdAt: {
                         gte: new Date(today.getFullYear(), today.getMonth(), 1)
@@ -218,26 +227,25 @@ exports.getDailyBriefing = async (req, res) => {
                 _sum: {
                     paidAmount: true
                 }
-            })
+            }) : { _sum: { paidAmount: 0 } }
         ]);
 
-        const overdueTotal = overdueInvoices.reduce((sum, inv) => sum + (Number(inv.amount) - Number(inv.paidAmount || 0)), 0);
-        let monthlyRevenue = thisMonthInvoices._sum.paidAmount || 0;
+        // Calculate Totals safely
+        const overdueTotal = overdueInvoices.reduce((sum, inv) => sum + (Number(inv.amount || 0) - Number(inv.paidAmount || 0)), 0);
 
-        // If customer, hide internal metrics
-        const isCustomer = req.user.role === 'customer';
-        if (isCustomer) {
-            monthlyRevenue = 0; // Hide revenue
+        let monthlyRevenue = 0;
+        if (thisMonthInvoices && thisMonthInvoices._sum) {
+            monthlyRevenue = Number(thisMonthInvoices._sum.paidAmount || 0);
         }
 
         res.json(success({
-            user: req.user?.name || 'Admin',
+            user: req.user?.name || 'Kullanıcı',
             date: new Date(),
             summary: {
                 overdueCount: overdueInvoices.length,
                 overdueTotal: overdueTotal,
                 pendingTasksCount: pendingTasks.length,
-                proposalCount: isCustomer ? 0 : proposalCustomers,
+                proposalCount: proposalCustomers, // Already 0 if customer
                 monthlyRevenue: monthlyRevenue
             },
             details: {
@@ -248,6 +256,7 @@ exports.getDailyBriefing = async (req, res) => {
         }));
 
     } catch (error) {
+        console.error('Daily Briefing Error:', error); // Log to Render console
         next(error);
     }
 };
