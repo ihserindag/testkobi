@@ -159,6 +159,7 @@ exports.getDailyBriefing = async (req, res, next) => {
         // Parallel queries
         const [overdueInvoices, pendingTasks, proposalCustomers, thisMonthInvoices] = await Promise.all([
             // 1. Gecikmiş Alacaklar
+            // 1. Gecikmiş Alacaklar
             prisma.invoice.findMany({
                 where: {
                     ...customerFilter,
@@ -167,16 +168,12 @@ exports.getDailyBriefing = async (req, res, next) => {
                         lt: startOfDay
                     }
                 },
-                include: {
-                    customer: {
-                        select: { companyName: true, contactName: true }
-                    }
-                },
                 select: {
                     id: true, // Select ID explicitly
                     amount: true,
                     paidAmount: true,
                     dueDate: true,
+                    // Nest customer selection here instead of using include
                     customer: {
                         select: { companyName: true, contactName: true }
                     }
