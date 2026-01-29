@@ -183,18 +183,21 @@ exports.getStats = async (req, res) => {
             }
         });
 
+        // Pending count logic: invoices where paidAmount < amount
+        // Prisma doesn't support field comparison in where clause directly easily without raw query
+        // Falling back to JS filter for count for accuracy or strictly checking isPaid: false
         const pendingCount = await prisma.invoice.count({
             where: {
                 ...pendingWhere,
-                isPaid: false
+                isPaid: false // Keeping isPaid for count simplicity, or adjust if you want precise partials count
             }
         });
 
-        const totalRevenue = totalStats._sum.paidAmount || 0;
-        const totalInvoiced = totalStats._sum.amount || 0;
+        const totalRevenue = Number(totalStats._sum.paidAmount || 0);
+        const totalInvoiced = Number(totalStats._sum.amount || 0);
         const pendingCollection = totalInvoiced - totalRevenue;
 
-        const totalIncome = { _sum: { amount: totalRevenue } }; // Keeping structure compatible with frontend expectation if it expects an object with _sum.amount, but checking usage below...
+        const totalIncome = { _sum: { amount: totalRevenue } };
         const pending = { _sum: { amount: pendingCollection }, _count: pendingCount };
 
         // Monthly Trend (Last 6 Months)
