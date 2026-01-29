@@ -29,6 +29,9 @@ import {
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import TimelineView from '../components/TimelineView';
+import ProjectFinanceSummary from '../components/project/ProjectFinanceSummary';
+import ProjectTasks from '../components/project/ProjectTasks';
+import ProjectExecution from '../components/project/ProjectExecution';
 import useAuthStore from '../store/useAuthStore';
 
 const ProjectDetails = () => {
@@ -586,336 +589,51 @@ const ProjectDetails = () => {
                 </div>
               </div>
 
-              {/* Financial Summary */}
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="font-bold text-slate-800">Finansal Özet</h3>
-                  {!isCustomer && (
-                    <button
-                      onClick={() => {
-                        if (isEditingFinance) {
-                          handleUpdateFinance();
-                        } else {
-                          setIsEditingFinance(true);
-                        }
-                      }}
-                      className="text-blue-600 hover:text-blue-700 text-sm font-medium hover:underline flex items-center gap-1"
-                    >
-                      {isEditingFinance ? <CheckCircle size={14} /> : <Edit2 size={14} />}
-                      {isEditingFinance ? 'Kaydet' : 'Düzenle'}
-                    </button>
-                  )}
-                </div>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                      <CreditCard size={18} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-slate-400 text-xs">Yazım Ücreti (Peşin)</p>
-                      {isEditingFinance ? (
-                        <div className="relative mt-1">
-                          <input
-                            type="number"
-                            className="w-full px-3 py-1.5 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-bold"
-                            value={financeData.contractAmount}
-                            onChange={(e) => setFinanceData({ ...financeData, contractAmount: e.target.value })}
-                          />
-                          <span className="absolute right-3 top-1.5 text-slate-400">₺</span>
-                        </div>
-                      ) : (
-                        <p className="font-bold text-slate-800 text-lg">
-                          {(project.contractAmount || 0).toLocaleString('tr-TR')} ₺
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-sm pt-3 border-t border-slate-100">
-                    <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                      <Briefcase size={18} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-slate-400 text-xs">Yürütme Hizmet Bedeli</p>
-                      {isEditingFinance ? (
-                        <div className="relative mt-1">
-                          <input
-                            type="number"
-                            className="w-full px-3 py-1.5 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-bold"
-                            value={financeData.budget}
-                            onChange={(e) => setFinanceData({ ...financeData, budget: e.target.value })}
-                          />
-                          <span className="absolute right-3 top-1.5 text-slate-400">₺</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-between">
-                          <p className="font-bold text-slate-800 text-lg">
-                            {(project.budget || 0).toLocaleString('tr-TR')} ₺
-                          </p>
-                          {(project.budget > 0) && (
-                            <button
-                              onClick={handleCreateQuote}
-                              className="text-xs bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg hover:bg-blue-100 font-bold transition-colors border border-blue-100 flex items-center gap-1 group"
-                              title="Bu bütçe için Finans modülünde fiyat teklifi oluştur"
-                            >
-                              <FileText size={14} className="group-hover:scale-110 transition-transform" />
-                              Finansa Aktar
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-sm pt-3 border-t border-slate-100">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                      <Banknote size={18} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-slate-400 text-xs">Tahmini Hibe Getirisi</p>
-                      {isEditingFinance ? (
-                        <div className="relative mt-1">
-                          <input
-                            type="number"
-                            className="w-full px-3 py-1.5 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-bold"
-                            value={financeData.estimatedBenefit}
-                            onChange={(e) => setFinanceData({ ...financeData, estimatedBenefit: e.target.value })}
-                          />
-                          <span className="absolute right-3 top-1.5 text-slate-400">₺</span>
-                        </div>
-                      ) : (
-                        <p className="font-bold text-slate-800 text-lg">
-                          {(project.estimatedBenefit || 0).toLocaleString('tr-TR')} ₺
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <ProjectFinanceSummary
+                project={project}
+                isCustomer={isCustomer}
+                isEditingFinance={isEditingFinance}
+                setIsEditingFinance={setIsEditingFinance}
+                financeData={financeData}
+                setFinanceData={setFinanceData}
+                handleUpdateFinance={handleUpdateFinance}
+                handleCreateQuote={handleCreateQuote}
+              />
             </div>
           </div>
         )}
 
-        {/* Execution Tab (The Requested 5th Area) */}
         {/* Execution Tab */}
         {activeTab === 'execution' && (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Timeline View */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <h3 className="font-bold text-slate-800 mb-6">Proje İlerlemesi</h3>
-              <TimelineView steps={project.steps} />
-            </div>
-
-            {/* Steps List */}
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <div>
-                  <h3 className="font-bold text-lg text-slate-800">Yürütme Aşamaları</h3>
-                  <p className="text-slate-500 text-sm">Bu proje için tanımlanmış süreç adımları</p>
-                </div>
-                {!isCustomer && (
-                  <button
-                    onClick={() => openStepModal()}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                  >
-                    <Plus size={18} /> Yeni Aşama
-                  </button>
-                )}
-              </div>
-
-              <div className="divide-y divide-slate-100">
-                {project.steps.length === 0 ? (
-                  <div className="p-12 text-center text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">
-                    Bu proje için tanımlanmış bir şablon veya adım yok.
-                  </div>
-                ) : (
-                  project.steps.map((step, index) => (
-                    <div
-                      key={step.id}
-                      className="p-6 bg-white first:rounded-t-2xl last:rounded-b-2xl border-x first:border-t last:border-b border-slate-200 flex items-start gap-6 hover:bg-slate-50 transition-colors group"
-                    >
-                      {/* Status Indicator / Checkbox */}
-                      <div className="mt-1">
-                        <button
-                          onClick={() =>
-                            handleStepStatusChange(
-                              step.id,
-                              step.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED'
-                            )
-                          }
-                          className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${step.status === 'COMPLETED'
-                            ? 'bg-emerald-500 border-emerald-500 text-white'
-                            : step.status === 'IN_PROGRESS'
-                              ? 'bg-white border-blue-500 text-blue-500'
-                              : 'bg-white border-slate-300 text-slate-300 hover:border-blue-400'
-                            }`}
-                        >
-                          {step.status === 'COMPLETED' ? (
-                            <CheckCircle size={18} />
-                          ) : (
-                            <span className="text-xs font-bold">{index + 1}</span>
-                          )}
-                        </button>
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex-1">
-                        <div className="flex justify-between items-start mb-2">
-                          <h4
-                            className={`font-bold text-lg ${step.status === 'COMPLETED' ? 'text-slate-400 line-through' : 'text-slate-800'}`}
-                          >
-                            {step.title}
-                          </h4>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-bold border ${getStepStatusColor(step.status)}`}
-                            >
-                              {step.status === 'PENDING'
-                                ? 'BEKLİYOR'
-                                : step.status === 'IN_PROGRESS'
-                                  ? 'SÜRECİNDE'
-                                  : 'TAMAMLANDI'}
-                            </span>
-                            {/* Actions */}
-                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              {!isCustomer && (
-                                <>
-                                  <button
-                                    onClick={() => openStepModal(step)}
-                                    className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                                  >
-                                    <FileText size={16} />{' '}
-                                    {/* Using FileText as Edit Icon for now since Edit is not imported explicitly but generic works */}
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteStep(step.id)}
-                                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                                  >
-                                    <Trash2 size={16} />
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {step.description && (
-                          <p className="text-slate-600 text-sm mb-3">{step.description}</p>
-                        )}
-
-                        <div className="flex items-center gap-4 text-xs text-slate-500">
-                          {(step.startDate || step.endDate) && (
-                            <div className="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded border border-slate-100">
-                              <Calendar size={14} />
-                              {step.startDate
-                                ? new Date(step.startDate).toLocaleDateString('tr-TR')
-                                : '...'}
-                              {' - '}
-                              {step.endDate
-                                ? new Date(step.endDate).toLocaleDateString('tr-TR')
-                                : '...'}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Quick Actions if Needed */}
-                        <div className="flex gap-2 mt-4">
-                          {step.status !== 'COMPLETED' && step.status !== 'IN_PROGRESS' && (
-                            <button
-                              onClick={() => handleStepStatusChange(step.id, 'IN_PROGRESS')}
-                              className="text-blue-600 text-xs font-bold hover:underline"
-                            >
-                              Başlat
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
+          <ProjectExecution
+            project={project}
+            isCustomer={isCustomer}
+            openStepModal={openStepModal}
+            handleStepStatusChange={handleStepStatusChange}
+            handleDeleteStep={handleDeleteStep}
+            showStepModal={showStepModal}
+            setShowStepModal={setShowStepModal}
+            editingStep={editingStep}
+            stepFormData={stepFormData}
+            setStepFormData={setStepFormData}
+            handleSaveStep={handleSaveStep}
+          />
         )}
 
         {/* Placeholder for other tabs */}
         {activeTab === 'tasks' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex justify-between items-center">
-              <h3 className="font-bold text-lg text-slate-800">Proje Görevleri</h3>
-              {!isCustomer && (
-                <button
-                  onClick={() => setShowTaskModal(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                >
-                  <Plus size={18} /> Yeni Görev
-                </button>
-              )}
-            </div>
-
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-              {project.tasks.length === 0 ? (
-                <div className="p-12 text-center text-slate-400">Henüz görev eklenmemiş.</div>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {project.tasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors group"
-                    >
-                      <div className="flex items-center gap-4">
-                        <button
-                          onClick={() =>
-                            handleTaskStatusChange(
-                              task.id,
-                              task.status === 'DONE' ? 'TODO' : 'DONE'
-                            )
-                          }
-                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${task.status === 'DONE'
-                            ? 'bg-emerald-500 border-emerald-500 text-white'
-                            : 'border-slate-300 text-transparent hover:border-blue-500'
-                            }`}
-                        >
-                          <CheckCircle
-                            size={14}
-                            fill={task.status === 'DONE' ? 'currentColor' : 'none'}
-                          />
-                        </button>
-                        <div>
-                          <p
-                            className={`font-medium ${task.status === 'DONE' ? 'text-slate-400 line-through' : 'text-slate-800'}`}
-                          >
-                            {task.title}
-                          </p>
-                          {task.dueDate && (
-                            <p className="text-xs text-slate-400 flex items-center gap-1 mt-1">
-                              <Calendar size={12} />
-                              {new Date(task.dueDate).toLocaleDateString('tr-TR')}
-                            </p>
-                          )}
-
-                          {task.assignee && (
-                            <p className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1">
-                              <User size={10} />
-                              {task.assignee.name}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {!isCustomer && (
-                        <button
-                          onClick={() => handleDeleteTask(task.id)}
-                          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+          <ProjectTasks
+            project={project}
+            isCustomer={isCustomer}
+            showTaskModal={showTaskModal}
+            setShowTaskModal={setShowTaskModal}
+            newTask={newTask}
+            setNewTask={setNewTask}
+            users={users}
+            handleCreateTask={handleCreateTask}
+            handleTaskStatusChange={handleTaskStatusChange}
+            handleDeleteTask={handleDeleteTask}
+          />
         )}
         {activeTab === 'docs' && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -1068,160 +786,9 @@ const ProjectDetails = () => {
         )}
       </div>
 
-      {/* New Task Modal */}
-      {showTaskModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-xl animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-slate-800">Yeni Görev</h2>
-              <button
-                onClick={() => setShowTaskModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X size={24} />
-              </button>
-            </div>
-            <form onSubmit={handleCreateTask} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Görev Adı</label>
-                <input
-                  required
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={newTask.title}
-                  onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
-                  placeholder="Yapılacak işi giriniz..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Son Tarih (Opsiyonel)
-                </label>
-                <input
-                  type="date"
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={newTask.dueDate}
-                  onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Atanan Kişi (Opsiyonel)
-                </label>
-                <select
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={newTask.assigneeId}
-                  onChange={(e) => setNewTask({ ...newTask, assigneeId: e.target.value })}
-                >
-                  <option value="">Seçiniz</option>
-                  {users.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowTaskModal(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
-                >
-                  Ekle
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
-      {/* Step Modal */}
-      {showStepModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-xl animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-slate-800">
-                {editingStep ? 'Aşamayı Düzenle' : 'Yeni Aşama'}
-              </h2>
-              <button
-                onClick={() => setShowStepModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X size={24} />
-              </button>
-            </div>
-            <form onSubmit={handleSaveStep} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Aşama Başlığı
-                </label>
-                <input
-                  required
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                  value={stepFormData.title}
-                  onChange={(e) => setStepFormData({ ...stepFormData, title: e.target.value })}
-                  placeholder="Örn: Tasarım Onayı"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Açıklama (Opsiyonel)
-                </label>
-                <textarea
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
-                  value={stepFormData.description}
-                  onChange={(e) =>
-                    setStepFormData({ ...stepFormData, description: e.target.value })
-                  }
-                  placeholder="Kısa bir açıklama..."
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Başlangıç</label>
-                  <input
-                    type="date"
-                    className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                    value={stepFormData.startDate}
-                    onChange={(e) =>
-                      setStepFormData({ ...stepFormData, startDate: e.target.value })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Bitiş</label>
-                  <input
-                    type="date"
-                    className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                    value={stepFormData.endDate}
-                    onChange={(e) => setStepFormData({ ...stepFormData, endDate: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowStepModal(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
-                >
-                  Kaydet
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+
       {/* New Document Modal */}
       {showDocModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
