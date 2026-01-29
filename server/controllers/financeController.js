@@ -329,38 +329,42 @@ exports.uploadInvoicePDF = async (req, res, next) => {
 
 exports.fixDataInconsistencies = async (req, res, next) => {
     try {
-        // 1. Get all PAID invoices that have paidAmount = 0 or NULL
-        const inconsistentInvoices = await prisma.invoice.findMany({
+        // 1. Get ALL PAID invoices (Simpler query to avoid database syntax errors)
+        const paidInvoices = await prisma.invoice.findMany({
             where: {
-                isPaid: true,
-                OR: [
-                    { paidAmount: 0 },
-                    { paidAmount: null }
-                ]
+                isPaid: true
             }
         });
 
         let updatedCount = 0;
 
-        // 2. Fix them one by one
-        for (const inv of inconsistentInvoices) {
-            await prisma.invoice.update({
-                where: { id: inv.id },
-                data: {
-                    paidAmount: inv.amount, // Set paid amount equal to total amount
-                    status: 'PAID'          // Ensure status is PAID
-                }
-            });
-            updatedCount++;
+        // 2. Iterate and fix only those with invalid paidAmount
+        for (const inv of paidInvoices) {
+            // Check if paidAmount is 0, null, or significantly less than amount
+            const currentPaid = Number(inv.paidAmount || 0);
+            const totalAmount = Number(inv.amount || 0);
+
+            // If it's marked PAID but paidAmount is 0 (or very small), fix it.
+            if (currentPaid < totalAmount) {
+                await prisma.invoice.update({
+                    where: { id: inv.id },
+                    data: {
+                        paidAmount: totalAmount, // Force sync
+                        status: 'PAID'
+                    }
+                });
+                updatedCount++;
+            }
         }
 
         res.json(success({
-            totalChecked: inconsistentInvoices.length,
+            totalChecked: paidInvoices.length,
             fixedCount: updatedCount,
             message: `${updatedCount} adet hatalı fatura verisi düzeltildi.`
         }));
 
     } catch (error) {
-        next(error);
+        // Return JSON error even if crash, for visibility
+        res.status(500).json({ success: false, message: error.message });
     }
 };
