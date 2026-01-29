@@ -231,7 +231,36 @@ exports.getCustomerDetails = async (req, res) => {
             return res.status(403).json(errorResponse('Bu müşteri detaylarını görüntüleme yetkiniz yok', 403));
         }
 
-        res.json(success(customer));
+        // --- BACKEND FINANCIAL CALCULATION (CENTRALIZED LOGIC) ---
+        let totalInvoiced = 0;
+        let totalPaid = 0;
+
+        // Iterate over invoices to calculate robust stats
+        if (customer.invoices && customer.invoices.length > 0) {
+            for (const inv of customer.invoices) {
+                const amount = Number(inv.amount || 0);
+                totalInvoiced += amount;
+
+                if (inv.isPaid) {
+                    totalPaid += amount; // If marked PAID, consider it fully paid
+                } else {
+                    totalPaid += Number(inv.paidAmount || 0); // If not paid, add partial amount
+                }
+            }
+        }
+        const totalPending = totalInvoiced - totalPaid;
+
+        // Attach computed stats to the response
+        const customerWithStats = {
+            ...customer,
+            financialStats: {
+                totalInvoiced,
+                totalPaid,
+                totalPending
+            }
+        };
+
+        res.json(success(customerWithStats));
     } catch (error) {
         next(error);
     }
