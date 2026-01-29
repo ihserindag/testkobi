@@ -8,7 +8,7 @@ const DailyBriefingModal = ({ onClose, userName }) => {
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  const fetchBriefing = async (attempt = 1) => {
+  const fetchBriefing = React.useCallback(async (attempt = 1) => {
     setLoading(true);
     setError(null);
 
@@ -43,11 +43,11 @@ const DailyBriefingModal = ({ onClose, userName }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchBriefing();
-  }, []);
+  }, [fetchBriefing]);
 
   if (!data && !loading && !error) return null;
 
