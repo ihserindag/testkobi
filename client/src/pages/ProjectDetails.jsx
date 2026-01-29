@@ -30,6 +30,7 @@ import {
 import PageHeader from '../components/PageHeader';
 import TimelineView from '../components/TimelineView';
 import ProjectFinanceSummary from '../components/project/ProjectFinanceSummary';
+import ProjectOverview from '../components/project/ProjectOverview';
 import ProjectTasks from '../components/project/ProjectTasks';
 import ProjectExecution from '../components/project/ProjectExecution';
 import ProjectDocuments from '../components/project/ProjectDocuments';
@@ -514,95 +515,21 @@ const ProjectDetails = () => {
       <div className="p-8 max-w-7xl mx-auto w-full">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-slate-800">Proje Açıklaması</h3>
-                {!isEditingDesc ? (
-                  !isCustomer && (
-                    <button
-                      onClick={() => setIsEditingDesc(true)}
-                      className="text-blue-600 hover:text-blue-700 text-sm font-medium hover:underline"
-                    >
-                      Düzenle
-                    </button>
-                  )
-                ) : (
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setIsEditingDesc(false)}
-                      className="text-slate-500 hover:text-slate-700 text-sm font-medium"
-                    >
-                      İptal
-                    </button>
-                    <button
-                      onClick={handleUpdateDescription}
-                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-                    >
-                      Kaydet
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {isEditingDesc ? (
-                <textarea
-                  className="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all min-h-[120px] text-slate-700"
-                  value={descText}
-                  onChange={(e) => setDescText(e.target.value)}
-                  placeholder="Proje açıklamasını buraya giriniz..."
-                />
-              ) : (
-                <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
-                  {project.description || 'Açıklama bulunmuyor.'}
-                </p>
-              )}
-            </div>
-            <div className="space-y-6">
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h3 className="font-bold text-slate-800 mb-4">Zaman Çizelgesi</h3>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                      <Calendar size={18} />
-                    </div>
-                    <div>
-                      <p className="text-slate-400 text-xs">Başlangıç</p>
-                      <p className="font-medium text-slate-700">
-                        {project.startDate
-                          ? new Date(project.startDate).toLocaleDateString('tr-TR')
-                          : '-'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                      <Clock size={18} />
-                    </div>
-                    <div>
-                      <p className="text-slate-400 text-xs">Bitiş Hedefi</p>
-                      <p className="font-medium text-slate-700">
-                        {project.endDate
-                          ? new Date(project.endDate).toLocaleDateString('tr-TR')
-                          : '-'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <ProjectFinanceSummary
-                project={project}
-                isCustomer={isCustomer}
-                isEditingFinance={isEditingFinance}
-                setIsEditingFinance={setIsEditingFinance}
-                financeData={financeData}
-                setFinanceData={setFinanceData}
-                handleUpdateFinance={handleUpdateFinance}
-                handleCreateQuote={handleCreateQuote}
-              />
-            </div>
-          </div>
+          <ProjectOverview
+            project={project}
+            isCustomer={isCustomer}
+            isEditingDesc={isEditingDesc}
+            setIsEditingDesc={setIsEditingDesc}
+            descText={descText}
+            setDescText={setDescText}
+            handleUpdateDescription={handleUpdateDescription}
+            isEditingFinance={isEditingFinance}
+            setIsEditingFinance={setIsEditingFinance}
+            financeData={financeData}
+            setFinanceData={setFinanceData}
+            handleUpdateFinance={handleUpdateFinance}
+            handleCreateQuote={handleCreateQuote}
+          />
         )}
 
         {/* Execution Tab */}
