@@ -12,7 +12,7 @@ const ErrorFallback = ({ error, resetErrorBoundary }) => {
           Uygulama beklenmedik bir hatayla karşılaştı. Lütfen sayfayı yenilemeyi deneyin.
         </p>
 
-        {process.env.NODE_ENV === 'development' && (
+        {import.meta.env.DEV && (
           <div className="bg-gray-100 p-4 rounded text-left overflow-auto max-h-48 mb-6 text-sm font-mono text-red-800">
             {error.message}
           </div>

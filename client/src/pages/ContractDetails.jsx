@@ -18,7 +18,8 @@ import {
   Upload,
   History,
   File,
-  Trash2
+  Trash2,
+  X
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { jsPDF } from 'jspdf';
@@ -36,17 +37,9 @@ const ContractDetails = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [contractHistory, setContractHistory] = useState([]);
-  const [history, setHistory] = useState([]);
-
-  useEffect(() => {
-    fetchContractDetails();
-    fetchDocuments();
-    fetchContractHistory();
-  }, [id]);
 
   const fetchContractDetails = async () => {
     try {
-      const token = localStorage.getItem('token');
       const res = await api.get(`/api/contracts/${id}`);
       const contractData = res.data.data || res.data;
       setContract(contractData);
@@ -61,7 +54,6 @@ const ContractDetails = () => {
 
   const fetchDocuments = async () => {
     try {
-      const token = localStorage.getItem('token');
       const res = await api.get(`/api/contract-documents/${id}/documents`);
       setDocuments(res.data.data || res.data);
     } catch (error) {
@@ -71,23 +63,26 @@ const ContractDetails = () => {
 
   const fetchContractHistory = async () => {
     try {
-      const token = localStorage.getItem('token');
       const res = await api.get(`/api/contract-documents/${id}/history`);
       const historyData = res.data.data || res.data;
-      setHistory(historyData);
       setContractHistory(historyData);
     } catch (error) {
       console.error('Error fetching history:', error);
     }
   };
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchContractDetails();
+
+    fetchDocuments();
+
+    fetchContractHistory();
+  }, [id]);
+
   const handleUpdateStatus = async (newStatus) => {
     try {
-      const token = localStorage.getItem('token');
-      await api.patch(
-        `/api/contracts/${id}/status`,
-        { status: newStatus }
-      );
+      await api.patch(`/api/contracts/${id}/status`, { status: newStatus });
       fetchContractDetails();
     } catch (error) {
       console.error('Error updating status:', error);
@@ -97,11 +92,7 @@ const ContractDetails = () => {
 
   const handleSaveContent = async () => {
     try {
-      const token = localStorage.getItem('token');
-      await api.patch(
-        `/api/contracts/${id}`,
-        { content: editedContent }
-      );
+      await api.patch(`/api/contracts/${id}`, { content: editedContent });
       setIsEditing(false);
       fetchContractDetails();
     } catch (error) {
@@ -154,10 +145,7 @@ const ContractDetails = () => {
       return;
     try {
       const token = localStorage.getItem('token');
-      await api.post(
-        `/api/contract-documents/${id}/revision`,
-        { reason }
-      );
+      await api.post(`/api/contract-documents/${id}/revision`, { reason });
       fetchContractHistory();
       setShowHistoryModal(false);
     } catch (error) {
@@ -266,28 +254,31 @@ const ContractDetails = () => {
         <div className="flex gap-4 border-b border-slate-200">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-3 font-medium text-sm border-b-2 transition-all ${activeTab === 'overview'
+            className={`px-4 py-3 font-medium text-sm border-b-2 transition-all ${
+              activeTab === 'overview'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
+            }`}
           >
             Genel Bakış
           </button>
           <button
             onClick={() => setActiveTab('documents')}
-            className={`px-4 py-3 font-medium text-sm border-b-2 transition-all ${activeTab === 'documents'
+            className={`px-4 py-3 font-medium text-sm border-b-2 transition-all ${
+              activeTab === 'documents'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
+            }`}
           >
             Dokümanlar
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`px-4 py-3 font-medium text-sm border-b-2 transition-all ${activeTab === 'history'
+            className={`px-4 py-3 font-medium text-sm border-b-2 transition-all ${
+              activeTab === 'history'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
+            }`}
           >
             Revizyon Geçmişi
           </button>
@@ -409,10 +400,11 @@ const ContractDetails = () => {
                       setIsEditing(!isEditing);
                       if (isEditing) setEditedContent(contract.content);
                     }}
-                    className={`px-3 py-2 rounded-lg font-medium transition-colors ${isEditing
+                    className={`px-3 py-2 rounded-lg font-medium transition-colors ${
+                      isEditing
                         ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                      }`}
+                    }`}
                   >
                     <Edit2 size={18} />
                     {isEditing ? 'Düzenlemeyi Bitir' : 'Düzenle'}
@@ -475,10 +467,11 @@ const ContractDetails = () => {
                 {contract.status !== 'DRAFT' && (
                   <button
                     onClick={() => handleUpdateStatus('DRAFT')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${contract.status === 'DRAFT'
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${
+                      contract.status === 'DRAFT'
                         ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                         : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                      }`}
+                    }`}
                     disabled={contract.status === 'DRAFT'}
                   >
                     <FileText size={18} />
@@ -488,10 +481,11 @@ const ContractDetails = () => {
                 {contract.status !== 'SENT' && (
                   <button
                     onClick={() => handleUpdateStatus('SENT')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${contract.status === 'SENT'
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${
+                      contract.status === 'SENT'
                         ? 'bg-blue-100 text-blue-400 cursor-not-allowed'
                         : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
-                      }`}
+                    }`}
                     disabled={contract.status === 'SENT'}
                   >
                     <Send size={18} />
@@ -501,10 +495,11 @@ const ContractDetails = () => {
                 {contract.status !== 'SIGNED' && (
                   <button
                     onClick={() => handleUpdateStatus('SIGNED')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${contract.status === 'SIGNED'
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${
+                      contract.status === 'SIGNED'
                         ? 'bg-emerald-100 text-emerald-400 cursor-not-allowed'
                         : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                      }`}
+                    }`}
                     disabled={contract.status === 'SIGNED'}
                   >
                     <CheckCircle size={18} />
@@ -514,10 +509,11 @@ const ContractDetails = () => {
                 {contract.status !== 'REJECTED' && (
                   <button
                     onClick={() => handleUpdateStatus('REJECTED')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${contract.status === 'REJECTED'
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${
+                      contract.status === 'REJECTED'
                         ? 'bg-red-100 text-red-400 cursor-not-allowed'
                         : 'bg-red-50 text-red-700 hover:bg-red-100'
-                      }`}
+                    }`}
                     disabled={contract.status === 'REJECTED'}
                   >
                     <XCircle size={18} />
@@ -552,10 +548,11 @@ const ContractDetails = () => {
                             }).format(invoice.amount)}
                           </p>
                           <span
-                            className={`text-xs font-bold px-2 py-1 rounded ${invoice.isPaid
+                            className={`text-xs font-bold px-2 py-1 rounded ${
+                              invoice.isPaid
                                 ? 'bg-emerald-100 text-emerald-600'
                                 : 'bg-amber-100 text-amber-600'
-                              }`}
+                            }`}
                           >
                             {invoice.isPaid ? 'ÖDENDİ' : 'BEKLENİYOR'}
                           </span>
@@ -709,19 +706,21 @@ const ContractDetails = () => {
                 <div
                   key={rev.id}
                   onClick={() => navigate(`/contracts/${rev.id}`)}
-                  className={`p-4 rounded-lg border cursor-pointer transition-all ${rev.id === contract.id
+                  className={`p-4 rounded-lg border cursor-pointer transition-all ${
+                    rev.id === contract.id
                       ? 'bg-blue-50 border-blue-500 shadow-sm'
                       : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
-                    }`}
+                  }`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
                         <span
-                          className={`px-2 py-1 rounded text-xs font-bold ${rev.id === contract.id
+                          className={`px-2 py-1 rounded text-xs font-bold ${
+                            rev.id === contract.id
                               ? 'bg-blue-600 text-white'
                               : 'bg-slate-600 text-white'
-                            }`}
+                          }`}
                         >
                           v{rev.revision || 1}
                         </span>

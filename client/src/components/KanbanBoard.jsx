@@ -9,7 +9,6 @@ import {
   DragOverlay
 } from '@dnd-kit/core';
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
@@ -155,13 +154,8 @@ const KanbanBoard = () => {
     })
   );
 
-  useEffect(() => {
-    fetchKanbanData();
-  }, []);
-
   const fetchKanbanData = async () => {
     try {
-      const token = localStorage.getItem('token');
       const res = await api.get('/api/funnel');
       setColumns(res.data.data || res.data);
       setIsLoading(false);
@@ -170,6 +164,11 @@ const KanbanBoard = () => {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchKanbanData();
+  }, []);
 
   const handleDeleteCustomer = async (customerId) => {
     if (window.confirm('Bu kaydı silmek istediğinize emin misiniz?')) {
@@ -242,11 +241,7 @@ const KanbanBoard = () => {
 
       // API Call
       try {
-        const token = localStorage.getItem('token');
-        await api.put(
-          `/api/funnel/${activeId}/stage`,
-          { status: destContainer }
-        );
+        await api.put(`/api/funnel/${activeId}/stage`, { status: destContainer });
       } catch (error) {
         console.error('Failed to update status', error);
         fetchKanbanData(); // Revert on error
@@ -258,8 +253,8 @@ const KanbanBoard = () => {
 
   const activeItem = activeId
     ? Object.values(columns)
-      .flatMap((col) => col.items)
-      .find((i) => i.id === activeId)
+        .flatMap((col) => col.items)
+        .find((i) => i.id === activeId)
     : null;
 
   return (
@@ -283,7 +278,7 @@ const KanbanBoard = () => {
 
       <DragOverlay>
         {activeItem ? (
-          <SortableItem id={activeItem.id} customer={activeItem} onDelete={() => { }} />
+          <SortableItem id={activeItem.id} customer={activeItem} onDelete={() => {}} />
         ) : null}
       </DragOverlay>
     </DndContext>

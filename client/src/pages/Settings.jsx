@@ -8,7 +8,7 @@ const Settings = () => {
   const { user } = useAuthStore();
   const [activeTab, setActiveTab] = useState('profile');
   const isAdmin = user?.role?.toLowerCase() === 'admin';
-  const [formData, setFormData] = useState({
+  const [formData] = useState({
     name: user?.name || '',
     email: user?.email || '',
     currentPassword: '',

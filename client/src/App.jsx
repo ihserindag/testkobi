@@ -58,7 +58,6 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-
 // Helper for safe role check
 const isCustomer = (user) => user?.role?.toLowerCase() === 'customer';
 
@@ -142,7 +141,6 @@ const Sidebar = () => {
   );
 };
 
-
 const NavLink = ({ to, icon, text }) => {
   const location = useLocation();
   const isActive =
@@ -155,8 +153,9 @@ const NavLink = ({ to, icon, text }) => {
   return (
     <Link
       to={to}
-      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-        }`}
+      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+        isActive ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+      }`}
     >
       {icon}
       <span className="font-medium">{text}</span>
@@ -267,9 +266,7 @@ function App() {
           path="/funnel"
           element={
             <ProtectedRoute>
-              <Layout>
-                {isCustomer(user) ? <Navigate to="/portal" replace /> : <Funnel />}
-              </Layout>
+              <Layout>{isCustomer(user) ? <Navigate to="/portal" replace /> : <Funnel />}</Layout>
             </ProtectedRoute>
           }
         />
@@ -361,9 +358,7 @@ function App() {
           path="/calendar"
           element={
             <ProtectedRoute>
-              <Layout>
-                {isCustomer(user) ? <Navigate to="/portal" replace /> : <Calendar />}
-              </Layout>
+              <Layout>{isCustomer(user) ? <Navigate to="/portal" replace /> : <Calendar />}</Layout>
             </ProtectedRoute>
           }
         />

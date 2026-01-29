@@ -35,11 +35,6 @@ const Contracts = () => {
     content: ''
   });
 
-  useEffect(() => {
-    fetchContracts();
-    fetchFormData();
-  }, []);
-
   const fetchContracts = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -68,6 +63,13 @@ const Contracts = () => {
     }
   };
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchContracts();
+
+    fetchFormData();
+  }, []);
+
   const handleCreateContract = async (e) => {
     e.preventDefault();
     try {
@@ -91,10 +93,7 @@ const Contracts = () => {
   const handleStatusChange = async (contractId, newStatus) => {
     try {
       const token = localStorage.getItem('token');
-      await api.patch(
-        `/api/contracts/${contractId}/status`,
-        { status: newStatus }
-      );
+      await api.patch(`/api/contracts/${contractId}/status`, { status: newStatus });
       fetchContracts();
     } catch (error) {
       console.error('Error updating status:', error);

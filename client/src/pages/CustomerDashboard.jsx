@@ -21,10 +21,6 @@ const CustomerDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
-
   const fetchDashboard = async () => {
     try {
       const res = await api.get('/api/dashboard/customer');
@@ -36,6 +32,11 @@ const CustomerDashboard = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchDashboard();
+  }, []);
 
   if (loading) {
     return (
@@ -149,15 +150,22 @@ const CustomerDashboard = () => {
                 icon={<FileText size={20} />}
               />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {proposals.map(proposal => (
-                  <div key={proposal.id} className="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 hover:shadow-md transition-all">
+                {proposals.map((proposal) => (
+                  <div
+                    key={proposal.id}
+                    className="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 hover:shadow-md transition-all"
+                  >
                     <div className="flex justify-between items-start mb-3">
                       <div className="font-bold text-indigo-900 text-lg">Teklif #{proposal.id}</div>
-                      <div className="text-indigo-600 font-black">{formatCurrency(proposal.amount)}</div>
+                      <div className="text-indigo-600 font-black">
+                        {formatCurrency(proposal.amount)}
+                      </div>
                     </div>
-                    <p className="text-indigo-700/70 text-sm mb-4 line-clamp-2">Yeni proje hazırlığı için teklifiniz hazır.</p>
+                    <p className="text-indigo-700/70 text-sm mb-4 line-clamp-2">
+                      Yeni proje hazırlığı için teklifiniz hazır.
+                    </p>
                     <button
-                      onClick={() => window.location.href = '/proposals'}
+                      onClick={() => (window.location.href = '/proposals')}
                       className="w-full bg-indigo-600 text-white py-2 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition-all"
                     >
                       İncele ve Onayla <ChevronRight size={16} />
@@ -278,10 +286,10 @@ const ProjectCard = ({ project }) => {
         <div className="flex items-center gap-2">
           <span
             className={`px-3 py-1 rounded-full text-xs font-bold ${project.status === 'ACTIVE'
-              ? 'bg-blue-100 text-blue-700'
-              : project.status === 'IN_PROGRESS'
-                ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-slate-100 text-slate-700'
+                ? 'bg-blue-100 text-blue-700'
+                : project.status === 'IN_PROGRESS'
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-slate-100 text-slate-700'
               }`}
           >
             {project.status === 'ACTIVE'
@@ -318,6 +326,7 @@ const ProjectCard = ({ project }) => {
 
 const InvoiceItem = ({ invoice }) => {
   const isOverdue = new Date(invoice.dueDate) < new Date();
+  // eslint-disable-next-line react-hooks/purity
   const isNearDue = new Date(invoice.dueDate) <= new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
 
   return (
@@ -339,10 +348,10 @@ const InvoiceItem = ({ invoice }) => {
           </p>
           <span
             className={`inline-block px-2 py-0.5 rounded text-xs font-bold mt-1 ${isOverdue
-              ? 'bg-red-100 text-red-700'
-              : isNearDue
-                ? 'bg-amber-100 text-amber-700'
-                : 'bg-slate-100 text-slate-700'
+                ? 'bg-red-100 text-red-700'
+                : isNearDue
+                  ? 'bg-amber-100 text-amber-700'
+                  : 'bg-slate-100 text-slate-700'
               }`}
           >
             {isOverdue ? 'Gecikmiş' : isNearDue ? 'Yaklaşan' : 'Beklemede'}
@@ -364,12 +373,12 @@ const UpdateItem = ({ update }) => {
           <div className="flex items-center gap-2 mt-1">
             <span
               className={`text-xs px-2 py-0.5 rounded ${update.status === 'ACTIVE'
-                ? 'bg-blue-100 text-blue-700'
-                : update.status === 'IN_PROGRESS'
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : update.status === 'COMPLETED'
-                    ? 'bg-gray-100 text-gray-700'
-                    : 'bg-slate-100 text-slate-700'
+                  ? 'bg-blue-100 text-blue-700'
+                  : update.status === 'IN_PROGRESS'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : update.status === 'COMPLETED'
+                      ? 'bg-gray-100 text-gray-700'
+                      : 'bg-slate-100 text-slate-700'
                 }`}
             >
               {update.status === 'ACTIVE'

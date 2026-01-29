@@ -18,7 +18,8 @@ import {
   X,
   Plus,
   Send,
-  AlertCircle
+  AlertCircle,
+  Users
 } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 
@@ -65,13 +66,6 @@ const CustomerDetails = () => {
     note: ''
   });
 
-  useEffect(() => {
-    fetchCustomerDetails();
-    if (activeTab === 'activities') {
-      fetchActivities();
-    }
-  }, [id, activeTab]);
-
   const fetchCustomerDetails = async () => {
     try {
       const res = await api.get(`/api/customers/${id}`);
@@ -94,6 +88,14 @@ const CustomerDetails = () => {
       setActivityLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchCustomerDetails();
+    if (activeTab === 'activities') {
+      fetchActivities();
+    }
+  }, [id, activeTab]);
 
   const handleCreateActivity = async (e) => {
     e.preventDefault();
@@ -152,13 +154,10 @@ const CustomerDetails = () => {
   const handleCreateContract = async (e) => {
     e.preventDefault();
     try {
-      await api.post(
-        '/api/contracts',
-        {
-          ...newContract,
-          customerId: customer.id
-        }
-      );
+      await api.post('/api/contracts', {
+        ...newContract,
+        customerId: customer.id
+      });
       setShowContractModal(false);
       fetchCustomerDetails(); // Refresh
     } catch (error) {
@@ -180,10 +179,7 @@ const CustomerDetails = () => {
     e.preventDefault();
     try {
       // Include customerId from params
-      await api.post(
-        '/api/projects',
-        { ...newProject, customerId: customer.id }
-      );
+      await api.post('/api/projects', { ...newProject, customerId: customer.id });
       setShowProjectModal(false);
       fetchCustomerDetails(); // Refresh to show new project
       // Reset form
@@ -202,7 +198,6 @@ const CustomerDetails = () => {
       alert(`Hata: ${errorMsg}`);
     }
   };
-
 
   const handleOpenPaymentModal = (invoice) => {
     const remaining = invoice.amount - (invoice.paidAmount || 0);
@@ -235,11 +230,10 @@ const CustomerDetails = () => {
   };
 
   // Calculate Financial Stats
-  const totalInvoiced = customer?.invoices?.reduce((sum, inv) => sum + inv.amount, 0) || 0;
+  const totalInvoiced =
+    customer?.invoices?.reduce((sum, inv) => sum + Number(inv.amount || 0), 0) || 0;
   const totalPaid =
-    customer?.invoices
-      ?.filter((i) => i.isPaid || i.status === 'PAID')
-      .reduce((sum, inv) => sum + inv.amount, 0) || 0;
+    customer?.invoices?.reduce((sum, inv) => sum + Number(inv.paidAmount || 0), 0) || 0;
   const totalPending = totalInvoiced - totalPaid;
 
   return (
@@ -291,10 +285,11 @@ const CustomerDetails = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${activeTab === tab.id
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
+              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${
+                activeTab === tab.id
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-700'
+              }`}
             >
               {tab.icon}
               {tab.label}
@@ -343,9 +338,9 @@ const CustomerDetails = () => {
                   <span className="font-medium text-slate-700">
                     {customer.annualRevenue
                       ? new Intl.NumberFormat('tr-TR', {
-                        style: 'currency',
-                        currency: 'TRY'
-                      }).format(customer.annualRevenue)
+                          style: 'currency',
+                          currency: 'TRY'
+                        }).format(customer.annualRevenue)
                       : '-'}
                   </span>
                 </div>
@@ -431,12 +426,13 @@ const CustomerDetails = () => {
                       <p className="text-slate-500 text-sm mt-1">{project.description}</p>
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold ${project.status === 'ACTIVE'
-                        ? 'bg-blue-100 text-blue-700'
-                        : project.status === 'COMPLETED'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
-                        }`}
+                      className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        project.status === 'ACTIVE'
+                          ? 'bg-blue-100 text-blue-700'
+                          : project.status === 'COMPLETED'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
                     >
                       {project.status}
                     </span>
@@ -532,12 +528,13 @@ const CustomerDetails = () => {
                         </div>
                       </div>
                       <span
-                        className={`px-2 py-1 rounded-full text-xs font-bold ${contract.status === 'SIGNED'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : contract.status === 'SENT'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-slate-100 text-slate-600'
-                          }`}
+                        className={`px-2 py-1 rounded-full text-xs font-bold ${
+                          contract.status === 'SIGNED'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : contract.status === 'SENT'
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'bg-slate-100 text-slate-600'
+                        }`}
                       >
                         {contract.status === 'SIGNED'
                           ? 'İmzalandı'
@@ -597,21 +594,32 @@ const CustomerDetails = () => {
                         {/* Status Badge */}
                         <div className="flex flex-col items-end gap-1 mt-1">
                           <span
-                            className={`text-xs font-bold px-2 py-0.5 rounded ${invoice.status === 'PAID' ? 'bg-emerald-100 text-emerald-600' :
-                              invoice.status === 'PARTIAL' ? 'bg-amber-100 text-amber-600' :
-                                'bg-red-100 text-red-600'
-                              }`}
+                            className={`text-xs font-bold px-2 py-0.5 rounded ${
+                              invoice.status === 'PAID'
+                                ? 'bg-emerald-100 text-emerald-600'
+                                : invoice.status === 'PARTIAL'
+                                  ? 'bg-amber-100 text-amber-600'
+                                  : 'bg-red-100 text-red-600'
+                            }`}
                           >
-                            {invoice.status === 'PAID' ? 'ÖDENDİ' :
-                              invoice.status === 'PARTIAL' ? 'KISMEN ÖDENDİ' : 'ÖDENMEDİ'}
+                            {invoice.status === 'PAID'
+                              ? 'ÖDENDİ'
+                              : invoice.status === 'PARTIAL'
+                                ? 'KISMEN ÖDENDİ'
+                                : 'ÖDENMEDİ'}
                           </span>
 
                           {/* Partial Amount Display */}
-                          {(invoice.paidAmount > 0 || invoice.status === 'PARTIAL') && invoice.status !== 'PAID' && (
-                            <span className="text-xs text-slate-500 font-medium">
-                              Ödenen: {new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(invoice.paidAmount || 0)}
-                            </span>
-                          )}
+                          {(invoice.paidAmount > 0 || invoice.status === 'PARTIAL') &&
+                            invoice.status !== 'PAID' && (
+                              <span className="text-xs text-slate-500 font-medium">
+                                Ödenen:{' '}
+                                {new Intl.NumberFormat('tr-TR', {
+                                  style: 'currency',
+                                  currency: 'TRY'
+                                }).format(invoice.paidAmount || 0)}
+                              </span>
+                            )}
 
                           {/* Payment Button */}
                           {invoice.status !== 'PAID' && (
@@ -930,7 +938,9 @@ const CustomerDetails = () => {
                     step="0.01"
                     className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                     value={newProject.contractAmount}
-                    onChange={(e) => setNewProject({ ...newProject, contractAmount: e.target.value })}
+                    onChange={(e) =>
+                      setNewProject({ ...newProject, contractAmount: e.target.value })
+                    }
                     placeholder="0.00"
                   />
                 </div>
@@ -960,7 +970,9 @@ const CustomerDetails = () => {
                   step="0.01"
                   className="w-full px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                   value={newProject.estimatedBenefit}
-                  onChange={(e) => setNewProject({ ...newProject, estimatedBenefit: e.target.value })}
+                  onChange={(e) =>
+                    setNewProject({ ...newProject, estimatedBenefit: e.target.value })
+                  }
                   placeholder="0.00"
                 />
               </div>

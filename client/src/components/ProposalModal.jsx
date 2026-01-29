@@ -23,10 +23,7 @@ const ProposalModal = ({ customer, onClose }) => {
       const projectRes = await api.post('/api/projects', formData);
 
       // Update customer status to CLOSED
-      await api.patch(
-        `/api/customers/${customer.id}`,
-        { leadStatus: 'CLOSED' }
-      );
+      await api.patch(`/api/customers/${customer.id}`, { leadStatus: 'CLOSED' });
 
       onClose();
       navigate(`/projects/${projectRes.data.id}`);

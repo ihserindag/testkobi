@@ -27,10 +27,6 @@ const CustomerProjectDetails = () => {
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('overview'); // overview, timeline, documents
 
-  useEffect(() => {
-    fetchProjectDetails();
-  }, [id]);
-
   const fetchProjectDetails = async () => {
     try {
       const res = await api.get(`/api/projects/${id}`);
@@ -42,6 +38,11 @@ const CustomerProjectDetails = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchProjectDetails();
+  }, [id]);
 
   if (loading)
     return (

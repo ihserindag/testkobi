@@ -30,6 +30,7 @@ const NotificationBell = () => {
   // --- Yan Etkiler (Effects) ---
   // Bileşen ilk yüklendiğinde ve belirli aralıklarla çalışır
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchNotifications(); // İlk yüklemede bildirimleri çek
     // Her 30 saniyede bir bildirimleri otomatik güncelle (Polling)
     const interval = setInterval(fetchNotifications, 30000);

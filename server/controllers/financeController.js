@@ -172,16 +172,30 @@ exports.getStats = async (req, res) => {
             allWhere.customerId = req.user.customerId;
         }
 
-        const totalIncome = await prisma.invoice.aggregate({
-            where: where,
-            _sum: { amount: true }
+        const totalStats = await prisma.invoice.aggregate({
+            where: allWhere,
+            _sum: {
+                amount: true,
+                paidAmount: true
+            },
+            _count: {
+                _all: true
+            }
         });
 
-        const pending = await prisma.invoice.aggregate({
-            where: pendingWhere,
-            _sum: { amount: true },
-            _count: true
+        const pendingCount = await prisma.invoice.count({
+            where: {
+                ...pendingWhere,
+                isPaid: false
+            }
         });
+
+        const totalRevenue = totalStats._sum.paidAmount || 0;
+        const totalInvoiced = totalStats._sum.amount || 0;
+        const pendingCollection = totalInvoiced - totalRevenue;
+
+        const totalIncome = { _sum: { amount: totalRevenue } }; // Keeping structure compatible with frontend expectation if it expects an object with _sum.amount, but checking usage below...
+        const pending = { _sum: { amount: pendingCollection }, _count: pendingCount };
 
         // Monthly Trend (Last 6 Months)
 
@@ -196,6 +210,7 @@ exports.getStats = async (req, res) => {
             },
             select: {
                 amount: true,
+                paidAmount: true,
                 isPaid: true,
                 createdAt: true,
                 dueDate: true
@@ -220,13 +235,13 @@ exports.getStats = async (req, res) => {
             });
 
             const collectionInMonth = allRecentInvoices.filter(inv => {
-                if (!inv.isPaid) return false;
+                if ((inv.paidAmount || 0) <= 0) return false;
                 const dateToUse = inv.dueDate ? new Date(inv.dueDate) : new Date(inv.createdAt);
                 return dateToUse.getMonth() === monthIndex && dateToUse.getFullYear() === year;
             });
 
             const sales = salesInMonth.reduce((sum, inv) => sum + inv.amount, 0);
-            const collected = collectionInMonth.reduce((sum, inv) => sum + inv.amount, 0);
+            const collected = collectionInMonth.reduce((sum, inv) => sum + (inv.paidAmount || 0), 0);
 
             monthlyStats.push({
                 name: monthName,

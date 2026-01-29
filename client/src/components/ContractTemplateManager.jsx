@@ -10,10 +10,6 @@ const ContractTemplateManager = () => {
     content: ''
   });
 
-  useEffect(() => {
-    fetchTemplates();
-  }, []);
-
   const fetchTemplates = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -23,6 +19,10 @@ const ContractTemplateManager = () => {
       console.error(error);
     }
   };
+
+  useEffect(() => {
+    fetchTemplates();
+  }, []);
 
   const handleDeleteTemplate = async (id) => {
     if (!window.confirm('Şablonu silmek istediğinize emin misiniz?')) return;

@@ -74,8 +74,6 @@ const Login = () => {
             {isLoading ? 'Giriş Yapılıyor...' : 'Giriş Yap'}
           </button>
         </form>
-
-
       </div>
     </div>
   );

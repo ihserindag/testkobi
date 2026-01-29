@@ -231,12 +231,13 @@ const UserManagement = () => {
                     <td className="px-6 py-4">
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold
-                                                ${item.role?.toLowerCase() === 'admin'
-                            ? 'bg-purple-100 text-purple-700'
-                            : item.role?.toLowerCase() === 'customer'
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-blue-100 text-blue-700'
-                          }`}
+                                                ${
+                                                  item.role?.toLowerCase() === 'admin'
+                                                    ? 'bg-purple-100 text-purple-700'
+                                                    : item.role?.toLowerCase() === 'customer'
+                                                      ? 'bg-green-100 text-green-700'
+                                                      : 'bg-blue-100 text-blue-700'
+                                                }`}
                       >
                         {item.role?.toLowerCase() === 'admin' && <Shield size={12} />}
                         {item.role?.toLowerCase() === 'customer' && <User size={12} />}
@@ -358,11 +359,12 @@ const UserManagement = () => {
                     onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
                   >
                     <option value="">Müşteri Seçin...</option>
-                    {Array.isArray(customers) && customers.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.companyName}
-                      </option>
-                    ))}
+                    {Array.isArray(customers) &&
+                      customers.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.companyName}
+                        </option>
+                      ))}
                   </select>
                 </div>
               )}

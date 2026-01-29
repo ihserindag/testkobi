@@ -88,10 +88,7 @@ const ProjectDetails = () => {
     if (!newComment.trim()) return;
     try {
       const token = localStorage.getItem('token');
-      await api.post(
-        `/api/projects/${id}/comments`,
-        { content: newComment }
-      );
+      await api.post(`/api/projects/${id}/comments`, { content: newComment });
       setNewComment('');
       fetchProjectDetails();
     } catch (error) {
@@ -103,10 +100,7 @@ const ProjectDetails = () => {
   const handleStatusUpdate = async (newStatus) => {
     try {
       const token = localStorage.getItem('token');
-      await api.patch(
-        `/api/projects/${id}`,
-        { status: newStatus }
-      );
+      await api.patch(`/api/projects/${id}`, { status: newStatus });
       setIsEditingStatus(false);
       fetchProjectDetails();
     } catch (error) {
@@ -126,10 +120,25 @@ const ProjectDetails = () => {
     }
   };
 
-  useEffect(() => {
-    fetchProjectDetails();
-    fetchUsers();
-  }, [id]);
+  const fetchProjectDetails = async () => {
+    try {
+      const response = await api.get(`/api/projects/${id}`);
+      const data = response.data.data || response.data;
+      setProject(data);
+      setFinanceData({
+        contractAmount: data.contractAmount || 0,
+        budget: data.budget || 0,
+        estimatedBenefit: data.estimatedBenefit || 0
+      });
+      setDescText(data.description || '');
+      setNameText(data.name || '');
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setError(error.message || 'Proje yüklenirken hata oluştu');
+      setLoading(false);
+    }
+  };
 
   const fetchUsers = async () => {
     try {
@@ -141,12 +150,10 @@ const ProjectDetails = () => {
   };
 
   useEffect(() => {
-    if (project) setDescText(project.description || '');
-  }, [project]);
-
-  useEffect(() => {
-    if (project) setNameText(project.name || '');
-  }, [project]);
+    fetchProjectDetails();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchUsers();
+  }, [id]);
 
   const handleUpdateDescription = async () => {
     try {
@@ -184,24 +191,6 @@ const ProjectDetails = () => {
     } catch (error) {
       console.error(error);
       toast.error('Finansal bilgiler güncellenemedi');
-    }
-  };
-
-  const fetchProjectDetails = async () => {
-    try {
-      const response = await api.get(`/api/projects/${id}`);
-      const data = response.data.data || response.data;
-      setProject(data);
-      setFinanceData({
-        contractAmount: data.contractAmount || 0,
-        budget: data.budget || 0,
-        estimatedBenefit: data.estimatedBenefit || 0
-      });
-      setLoading(false);
-    } catch (error) {
-      console.error(error);
-      setError(error.message || 'Proje yüklenirken hata oluştu');
-      setLoading(false);
     }
   };
 
@@ -311,10 +300,7 @@ const ProjectDetails = () => {
       // Our backend handles specific fields. Let's start with FormData for both or JSON for Link.
 
       if (uploadType === 'LINK') {
-        await api.post(
-          `/api/projects/${id}/documents`,
-          { name: docLink.name, link: docLink.link }
-        );
+        await api.post(`/api/projects/${id}/documents`, { name: docLink.name, link: docLink.link });
       } else {
         await api.post(`/api/projects/${id}/documents`, data);
       }
@@ -421,23 +407,29 @@ const ProjectDetails = () => {
                 <h1
                   className={`text-3xl font-bold text-slate-800 ${!isCustomer ? 'cursor-pointer hover:text-blue-600 transition-colors' : ''}`}
                   onClick={() => !isCustomer && setIsEditingName(true)}
-                  title={!isCustomer ? "Düzenlemek için tıklayın" : ""}
+                  title={!isCustomer ? 'Düzenlemek için tıklayın' : ''}
                 >
                   {project.name}
-                  {!isCustomer && <Edit2 size={16} className="inline-block ml-2 opacity-0 group-hover:opacity-50" />}
+                  {!isCustomer && (
+                    <Edit2
+                      size={16}
+                      className="inline-block ml-2 opacity-0 group-hover:opacity-50"
+                    />
+                  )}
                 </h1>
               )}
               <div className="relative group">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer
-                                    ${project.status === 'ACTIVE'
-                      ? 'bg-blue-100 text-blue-700'
-                      : project.status === 'COMPLETED'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : project.status === 'CANCELLED'
-                          ? 'bg-red-100 text-red-700'
-                          : 'bg-slate-100 text-slate-600'
-                    }`}
+                                    ${
+                                      project.status === 'ACTIVE'
+                                        ? 'bg-blue-100 text-blue-700'
+                                        : project.status === 'COMPLETED'
+                                          ? 'bg-emerald-100 text-emerald-700'
+                                          : project.status === 'CANCELLED'
+                                            ? 'bg-red-100 text-red-700'
+                                            : 'bg-slate-100 text-slate-600'
+                                    }`}
                   onClick={() => setIsEditingStatus(!isEditingStatus)}
                 >
                   {project.status === 'ACTIVE'
@@ -490,7 +482,6 @@ const ProjectDetails = () => {
               {project.customer.companyName}
             </p>
           </div>
-
         </div>
 
         {/* Tabs */}
@@ -499,10 +490,11 @@ const ProjectDetails = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${activeTab === tab.id
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
+              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${
+                activeTab === tab.id
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-700'
+              }`}
             >
               {tab.icon}
               {tab.label}
@@ -591,11 +583,6 @@ const ProjectDetails = () => {
           />
         )}
       </div>
-
-
-
-
-
     </div>
   );
 };

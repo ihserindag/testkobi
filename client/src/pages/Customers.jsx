@@ -62,10 +62,6 @@ const Customers = () => {
 
   const [formData, setFormData] = useState(initialFormState);
 
-  useEffect(() => {
-    fetchCustomers(pagination.page);
-  }, [showTrash, pagination.page]);
-
   const fetchCustomers = async (page = 1) => {
     try {
       const url = `/api/customers?page=${page}&limit=${pagination.limit}${showTrash ? '&deleted=true' : ''}`;
@@ -84,6 +80,11 @@ const Customers = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchCustomers(pagination.page);
+  }, [showTrash, pagination.page]);
 
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= pagination.totalPages) {
@@ -114,7 +115,8 @@ const Customers = () => {
           setShowTrash(false);
           fetchCustomers();
         }
-      } else { // SOFT delete
+      } else {
+        // SOFT delete
         const res = await api.delete(`/api/customers/${deleteModal.id}`);
         if (res.data.success) {
           toast.success('Müşteri arşive taşındı');
@@ -132,10 +134,7 @@ const Customers = () => {
   const handleRestore = async (id, e) => {
     e.stopPropagation();
     try {
-      const res = await api.post(
-        `/api/customers/${id}/restore`,
-        {}
-      );
+      const res = await api.post(`/api/customers/${id}/restore`, {});
       toast.success(res.data.message || 'Müşteri geri yüklendi');
       fetchCustomers();
     } catch (error) {

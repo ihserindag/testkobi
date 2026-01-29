@@ -30,13 +30,6 @@ const CustomerMessages = () => {
   });
   const [customers, setCustomers] = useState([]);
 
-  useEffect(() => {
-    fetchTickets();
-    if (user?.role !== 'customer') {
-      fetchCustomers();
-    }
-  }, []);
-
   const fetchCustomers = async () => {
     try {
       const res = await api.get('/api/customers');
@@ -57,6 +50,13 @@ const CustomerMessages = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchTickets();
+    if (user?.role !== 'customer') {
+      fetchCustomers();
+    }
+  }, []);
 
   const fetchTicketDetails = async (id) => {
     try {
@@ -166,12 +166,13 @@ const CustomerMessages = () => {
                 >
                   <div className="flex justify-between items-start">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase ${ticket.status === 'OPEN'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : ticket.status === 'CLOSED'
-                          ? 'bg-slate-200 text-slate-600'
-                          : 'bg-blue-100 text-blue-700'
-                        }`}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase ${
+                        ticket.status === 'OPEN'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : ticket.status === 'CLOSED'
+                            ? 'bg-slate-200 text-slate-600'
+                            : 'bg-blue-100 text-blue-700'
+                      }`}
                     >
                       {ticket.status}
                     </span>
@@ -231,10 +232,11 @@ const CustomerMessages = () => {
                     </div>
                   ) : (
                     <div
-                      className={`px-3 py-1 rounded-full text-[10px] font-bold ${selectedTicket.priority === 'HIGH' || selectedTicket.priority === 'URGENT'
-                        ? 'bg-red-100 text-red-700'
-                        : 'bg-blue-100 text-blue-700'
-                        }`}
+                      className={`px-3 py-1 rounded-full text-[10px] font-bold ${
+                        selectedTicket.priority === 'HIGH' || selectedTicket.priority === 'URGENT'
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-blue-100 text-blue-700'
+                      }`}
                     >
                       ÖNCELİK: {selectedTicket.priority}
                     </div>
@@ -249,10 +251,11 @@ const CustomerMessages = () => {
                   return (
                     <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                       <div
-                        className={`max-w-[80%] p-4 rounded-3xl ${isMe
-                          ? 'bg-slate-900 text-white rounded-tr-none'
-                          : 'bg-white text-slate-800 rounded-tl-none border border-slate-100 shadow-sm'
-                          }`}
+                        className={`max-w-[80%] p-4 rounded-3xl ${
+                          isMe
+                            ? 'bg-slate-900 text-white rounded-tr-none'
+                            : 'bg-white text-slate-800 rounded-tl-none border border-slate-100 shadow-sm'
+                        }`}
                       >
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-[10px] font-bold opacity-70">
@@ -335,8 +338,10 @@ const CustomerMessages = () => {
                     onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
                   >
                     <option value="">Müşteri Seçin...</option>
-                    {customers.map(c => (
-                      <option key={c.id} value={c.id}>{c.companyName}</option>
+                    {customers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.companyName}
+                      </option>
                     ))}
                   </select>
                 </div>

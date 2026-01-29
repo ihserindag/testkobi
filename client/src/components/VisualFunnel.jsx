@@ -128,7 +128,9 @@ const FunnelSegment3D = ({
       </div>
 
       {/* Right Side: Dropout & Result */}
-      <div className={`${mode === 'compact' ? 'hidden' : 'hidden xl:flex'} flex-1 items-center gap-3 transition-transform duration-300`}>
+      <div
+        className={`${mode === 'compact' ? 'hidden' : 'hidden xl:flex'} flex-1 items-center gap-3 transition-transform duration-300`}
+      >
         {!isLast && (
           <div className="flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity pl-4">
             <div className="h-[1px] w-8 bg-slate-300"></div>
@@ -155,9 +157,9 @@ const VisualFunnel = ({ data, mode = 'full' }) => {
   if (!data) return null;
   const total =
     (data.POTENTIAL?.items.length || 0) +
-    (data.CONTACTED?.items.length || 0) +
-    (data.PROPOSAL?.items.length || 0) +
-    (data.CLOSED?.items.length || 0) || 1;
+      (data.CONTACTED?.items.length || 0) +
+      (data.PROPOSAL?.items.length || 0) +
+      (data.CLOSED?.items.length || 0) || 1;
 
   const stages = [
     {

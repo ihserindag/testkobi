@@ -87,21 +87,19 @@ exports.getCustomerDashboard = async (req, res) => {
             })
         ]);
 
-        const totalUnpaidBalance = await prisma.invoice.aggregate({
+        const allInvoicesStats = await prisma.invoice.aggregate({
             where: {
-                customer: { id: customerId },
-                isPaid: false
+                customer: { id: customerId }
             },
-            _sum: { amount: true }
+            _sum: {
+                amount: true,
+                paidAmount: true
+            }
         });
 
-        const totalPaid = await prisma.invoice.aggregate({
-            where: {
-                customer: { id: customerId },
-                isPaid: true
-            },
-            _sum: { amount: true }
-        });
+        const totalInvoiced = allInvoicesStats._sum.amount || 0;
+        const totalPaidAmount = allInvoicesStats._sum.paidAmount || 0;
+        const totalUnpaidBalanceValue = totalInvoiced - totalPaidAmount;
 
         const totalBenefits = await prisma.project.aggregate({
             where: {
@@ -118,8 +116,9 @@ exports.getCustomerDashboard = async (req, res) => {
             },
             summary: {
                 activeProjects: projects.length,
-                unpaidBalance: totalUnpaidBalance._sum.amount || 0,
-                totalPaid: totalPaid._sum.amount || 0,
+                activeProjects: projects.length,
+                unpaidBalance: totalUnpaidBalanceValue,
+                totalPaid: totalPaidAmount,
                 totalBenefits: totalBenefits._sum.estimatedBenefit || 0,
                 upcomingInvoices: invoices.length,
                 pendingProposals: proposals.length,
@@ -167,6 +166,14 @@ exports.getDailyBriefing = async (req, res) => {
                         select: { companyName: true, contactName: true }
                     }
                 },
+                select: {
+                    amount: true,
+                    paidAmount: true,
+                    dueDate: true,
+                    customer: {
+                        select: { companyName: true, contactName: true }
+                    }
+                },
                 orderBy: {
                     dueDate: 'asc'
                 },
@@ -209,13 +216,13 @@ exports.getDailyBriefing = async (req, res) => {
                     }
                 },
                 _sum: {
-                    amount: true
+                    paidAmount: true
                 }
             })
         ]);
 
-        const overdueTotal = overdueInvoices.reduce((sum, inv) => sum + Number(inv.amount), 0);
-        let monthlyRevenue = thisMonthInvoices._sum.amount || 0;
+        const overdueTotal = overdueInvoices.reduce((sum, inv) => sum + (Number(inv.amount) - Number(inv.paidAmount || 0)), 0);
+        let monthlyRevenue = thisMonthInvoices._sum.paidAmount || 0;
 
         // If customer, hide internal metrics
         const isCustomer = req.user.role === 'customer';
