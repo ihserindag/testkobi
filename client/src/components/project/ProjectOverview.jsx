@@ -17,7 +17,8 @@ const ProjectOverview = ({
   handleUpdateFinance,
   handleCreateQuote,
   syncFinance,
-  setSyncFinance
+  setSyncFinance,
+  handleAddPayment
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -122,6 +123,7 @@ const ProjectOverview = ({
           handleCreateQuote={handleCreateQuote}
           syncFinance={syncFinance}
           setSyncFinance={setSyncFinance}
+          handleAddPayment={handleAddPayment}
         />
       </div>
     </div>

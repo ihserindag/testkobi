@@ -11,7 +11,8 @@ const ProjectFinanceSummary = ({
   handleUpdateFinance,
   handleCreateQuote,
   syncFinance,
-  setSyncFinance
+  setSyncFinance,
+  handleAddPayment // New prop
 }) => {
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">

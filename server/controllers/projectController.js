@@ -738,3 +738,94 @@ exports.activateProject = async (req, res, next) => {
         next(error);
     }
 };
+
+exports.addProjectPayment = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { amount, description } = req.body;
+        const projectId = parseInt(id);
+
+        // Transaction to ensure data integrity
+        const result = await prisma.$transaction(async (tx) => {
+            // 1. Find the project and its active invoice
+            const project = await tx.project.findUnique({
+                where: { id: projectId },
+                include: {
+                    invoices: {
+                        where: {
+                            isPaid: false
+                        }
+                    }
+                }
+            });
+
+            if (!project) {
+                throw new Error('Proje bulunamadı');
+            }
+
+            if (project.invoices.length === 0) {
+                throw new Error('Bu projeye ait ödenecek açık bir fatura bulunamadı.');
+            }
+
+            // Use the first available unpaid invoice
+            const invoice = project.invoices[0];
+            const paymentAmount = parseFloat(amount);
+
+            if (isNaN(paymentAmount) || paymentAmount <= 0) {
+                throw new Error('Geçersiz ödeme tutarı');
+            }
+
+            // Check if payment exceeds remaining amount
+            const remaining = invoice.amount - (invoice.paidAmount || 0);
+            if (paymentAmount > remaining) {
+                // Optional: Allow overpayment or strictly block? 
+                // For now, let's block to prevent errors
+                throw new Error(`Ödeme tutarı kalan borçtan (${remaining.toLocaleString('tr-TR')} TL) fazla olamaz.`);
+            }
+
+            // 2. Create Payment Record (Same logic as financeController)
+            const payment = await tx.payment.create({
+                data: {
+                    amount: paymentAmount,
+                    date: new Date(),
+                    method: 'CASH', // Default to CASH for quick action, can be extended later
+                    type: 'INCOME',
+                    description: description || `Proje #${projectId} Hızlı Tahsilat`,
+                    invoiceId: invoice.id
+                }
+            });
+
+            // 3. Update Invoice Status
+            const newPaidAmount = (invoice.paidAmount || 0) + paymentAmount;
+            const isFullyPaid = Math.abs(newPaidAmount - invoice.amount) < 0.01; // Float tolerance
+
+            await tx.invoice.update({
+                where: { id: invoice.id },
+                data: {
+                    paidAmount: newPaidAmount,
+                    status: isFullyPaid ? 'PAID' : 'PARTIAL',
+                    isPaid: isFullyPaid
+                }
+            });
+
+            // 4. Log Activity
+            await tx.activityLog.create({
+                data: {
+                    action: 'PAYMENT_ADDED',
+                    details: `${paymentAmount} TL tutarında ödeme alındı. (Fatura #${invoice.id})`,
+                    entity: 'FINANCE',
+                    userId: req.user.id,
+                    projectId: projectId
+                }
+            });
+
+            return { payment, newPaidAmount, isFullyPaid };
+        });
+
+        res.json(success(result, 'Ödeme başarıyla işlendi'));
+
+    } catch (error) {
+        console.error('Project Payment Error:', error);
+        res.status(400).json(errorResponse(error.message));
+    }
+};

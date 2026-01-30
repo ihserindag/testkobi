@@ -196,6 +196,19 @@ const ProjectDetails = () => {
     }
   };
 
+  const handleAddPayment = async (amount) => {
+    try {
+      await api.post(`/api/projects/${id}/payment`, { amount });
+      toast.success('Ödeme başarıyla alındı.');
+      fetchProjectDetails(); // Refresh to see updated numbers
+    } catch (error) {
+      console.error(error);
+      const errorMsg = error.response?.data?.error || error.message || 'Ödeme alınamadı';
+      toast.error(errorMsg);
+    }
+  };
+
+
   const handleStepStatusChange = async (stepId, newStatus) => {
     try {
       await api.patch(`/api/projects/steps/${stepId}`, { status: newStatus });
@@ -523,6 +536,7 @@ const ProjectDetails = () => {
             handleCreateQuote={handleCreateQuote}
             syncFinance={syncFinance}
             setSyncFinance={setSyncFinance}
+            handleAddPayment={handleAddPayment}
           />
         )}
 
