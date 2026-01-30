@@ -198,9 +198,21 @@ exports.getProjectDetails = async (req, res, next) => {
 exports.updateProject = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, description, startDate, endDate, status, budget, contractAmount, estimatedBenefit } = req.body;
+        const {
+            name,
+            description,
+            startDate,
+            endDate,
+            status,
+            budget,
+            contractAmount,
+            estimatedBenefit,
+            syncFinance // New flag: "Ayrıca faturayı da güncelle"
+        } = req.body;
 
+        const projectId = parseInt(id);
         const data = {};
+
         if (name) data.name = name;
         if (description !== undefined) data.description = description;
         if (startDate) data.startDate = new Date(startDate);
@@ -210,24 +222,66 @@ exports.updateProject = async (req, res) => {
         if (contractAmount !== undefined) data.contractAmount = parseFloat(contractAmount);
         if (estimatedBenefit !== undefined) data.estimatedBenefit = parseFloat(estimatedBenefit);
 
-        const project = await prisma.project.update({
-            where: { id: parseInt(id) },
-            data
+        // Transaction for Atomic Update
+        const result = await prisma.$transaction(async (tx) => {
+            // 1. Update Project
+            const project = await tx.project.update({
+                where: { id: projectId },
+                data
+            });
+
+            // 2. Smart Financial Sync (if requested and amount changed)
+            if (syncFinance && contractAmount !== undefined) {
+                const newAmount = parseFloat(contractAmount);
+
+                // Find associated invoice that is NOT fully paid
+                const invoice = await tx.invoice.findFirst({
+                    where: {
+                        projectId: projectId,
+                        isPaid: false // Only update pending/partial invoices to avoid accounting mess
+                    }
+                });
+
+                if (invoice) {
+                    await tx.invoice.update({
+                        where: { id: invoice.id },
+                        data: {
+                            amount: newAmount,
+                            // If it was partial, we keep paidAmount but update balance.
+                            // If it was pending (paidAmount=0), it remains pending with new total.
+                        }
+                    });
+
+                    // Log the auto-sync
+                    await tx.activityLog.create({
+                        data: {
+                            action: 'FINANCE_AUTO_SYNC',
+                            details: `Proje fiyatı değişikliği nedeniyle Fatura #${invoice.id} tutarı ${newAmount} TL olarak güncellendi.`,
+                            entity: 'FINANCE',
+                            userId: req.user.id,
+                            projectId: project.id
+                        }
+                    });
+                }
+            }
+
+            // 3. Status Change Log
+            if (status) {
+                await tx.activityLog.create({
+                    data: {
+                        action: 'PROJECT_STATUS_CHANGE',
+                        details: `Proje "${project.name}" durumu ${status} olarak güncellendi`,
+                        entity: 'PROJECT',
+                        userId: req.user.id,
+                        projectId: project.id
+                    }
+                });
+            }
+
+            return project;
         });
 
-        if (status) {
-            await prisma.activityLog.create({
-                data: {
-                    action: 'PROJECT_STATUS_CHANGE',
-                    details: `Proje "${project.name}" durumu ${status} olarak güncellendi`,
-                    entity: 'PROJECT',
-                    userId: req.user.id,
-                    projectId: project.id
-                }
-            });
-        }
-
-        res.json(project);
+        res.json(result);
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Proje güncellenemedi' });
