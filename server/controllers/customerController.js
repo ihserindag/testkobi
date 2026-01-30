@@ -234,17 +234,58 @@ exports.getCustomerDetails = async (req, res) => {
         // --- BACKEND FINANCIAL CALCULATION (CENTRALIZED LOGIC) ---
         let totalInvoiced = 0;
         let totalPaid = 0;
+        let totalProjectValue = 0; // Total contract amounts
 
-        // Iterate over invoices to calculate robust stats
+        // 1. Project Financials Breakdown
+        const projectFinancials = customer.projects.map(project => {
+            const contractAmount = project.contractAmount || 0;
+            totalProjectValue += contractAmount;
+
+            // Find invoices related to this project
+            const projectInvoices = customer.invoices.filter(inv => inv.projectId === project.id);
+
+            let projectPaid = 0;
+            let projectInvoiced = 0;
+
+            projectInvoices.forEach(inv => {
+                const amount = Number(inv.amount || 0);
+                projectInvoiced += amount;
+                if (inv.isPaid) {
+                    projectPaid += amount;
+                } else {
+                    projectPaid += Number(inv.paidAmount || 0);
+                }
+            });
+
+            // Status Logic
+            let paymentStatus = 'PENDING';
+            if (projectPaid >= contractAmount && contractAmount > 0) {
+                paymentStatus = 'PAID';
+            } else if (projectPaid > 0) {
+                paymentStatus = 'PARTIAL';
+            }
+
+            return {
+                id: project.id,
+                name: project.name,
+                contractAmount: contractAmount,
+                invoiced: projectInvoiced,
+                paid: projectPaid,
+                remaining: Math.max(0, contractAmount - projectPaid),
+                status: paymentStatus
+            };
+        });
+
+        // 2. Global Invoice Stats (Existing Logic + Verification)
         if (customer.invoices && customer.invoices.length > 0) {
             for (const inv of customer.invoices) {
                 const amount = Number(inv.amount || 0);
                 totalInvoiced += amount;
 
                 if (inv.isPaid) {
-                    totalPaid += amount; // If marked PAID, consider it fully paid
+                    totalPaid += amount;
                 } else {
-                    totalPaid += Number(inv.paidAmount || 0); // If not paid, add partial amount
+                    totalPaid += Number(inv.paidAmount || 0);
                 }
             }
         }
@@ -256,8 +297,10 @@ exports.getCustomerDetails = async (req, res) => {
             financialStats: {
                 totalInvoiced,
                 totalPaid,
-                totalPending
-            }
+                totalPending,
+                totalProjectValue
+            },
+            projectFinancials
         };
 
         res.json(success(customerWithStats));
