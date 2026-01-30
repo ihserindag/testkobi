@@ -72,9 +72,34 @@ const ProjectFinanceSummary = ({
 
               </div>
             ) : (
-              <p className="font-bold text-slate-800 text-lg">
-                {(project.contractAmount || 0).toLocaleString('tr-TR')} ₺
-              </p>
+              <div>
+                <p className="font-bold text-slate-800 text-lg">
+                  {(project.contractAmount || 0).toLocaleString('tr-TR')} ₺
+                </p>
+
+                {/* PARTIAL PAYMENT SHORTCUT */}
+                {!isCustomer && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <button
+                      className="text-[10px] bg-green-50 text-green-700 px-2 py-1 rounded border border-green-100 font-bold hover:bg-green-100 transition-colors flex items-center gap-1"
+                      onClick={() => {
+                        // TODO: Add handler for opening payment modal
+                        // For now, let's just use window.prompt as a quick MVP or pass a prop
+                        const amount = window.prompt("Ne kadar ödeme alındı?");
+                        if (amount) {
+                          // We need to trigger a payment function here.
+                          // Since we don't have it in props yet, we will add it to the parent next.
+                          // For now, this is a visual placeholder.
+                          alert("Ödeme kaydedilecek: " + amount + " TL. (Fonksiyon yüklendiğinde çalışacak)");
+                        }
+                      }}
+                    >
+                      <Banknote size={12} />
+                      Ödeme Al / Güncelle
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
