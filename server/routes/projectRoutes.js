@@ -42,4 +42,9 @@ router.post('/:id/create-quote', authMiddleware, projectController.createProject
 router.post('/:id/activate', authMiddleware, projectController.activateProject);
 router.post('/:id/payment', authMiddleware, projectController.addProjectPayment);
 
+// Milestone Routes
+router.post('/:projectId/milestones', authMiddleware, projectController.createMilestone);
+router.patch('/milestones/:milestoneId', authMiddleware, projectController.updateMilestone);
+router.delete('/milestones/:milestoneId', authMiddleware, projectController.deleteMilestone);
+
 module.exports = router;

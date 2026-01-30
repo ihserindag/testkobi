@@ -71,10 +71,31 @@ model Project {
   tasks            Task[]
   tickets          Ticket[]
   timeline         TimelineItem[]
+  milestones       PaymentMilestone[]
 
   @@index([customerId])
   @@index([status])
   @@index([createdAt])
+}
+
+model PaymentMilestone {
+  id          Int       @id @default(autoincrement())
+  title       String    // e.g. "Peşinat", "Teslimat"
+  amount      Float
+  dueDate     DateTime? // Planlanan Ödeme Tarihi
+  paidDate    DateTime? // Gerçekleşen Ödeme Tarihi
+  isPaid      Boolean   @default(false)
+  description String?
+  order       Int       @default(0) // Sıralama için
+  
+  projectId   Int
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([isPaid])
 }
 
 model Proposal {

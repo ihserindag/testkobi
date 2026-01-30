@@ -35,6 +35,7 @@ import ProjectTasks from '../components/project/ProjectTasks';
 import ProjectExecution from '../components/project/ProjectExecution';
 import ProjectDocuments from '../components/project/ProjectDocuments';
 import ProjectCommunication from '../components/project/ProjectCommunication';
+import ProjectPaymentPlan from '../components/project/ProjectPaymentPlan';
 import useAuthStore from '../store/useAuthStore';
 
 const ProjectDetails = () => {
@@ -352,6 +353,7 @@ const ProjectDetails = () => {
 
   const tabs = [
     { id: 'overview', label: 'Genel Bakış', icon: <Info size={18} /> },
+    { id: 'payment-plan', label: 'Ödeme Planı', icon: <Banknote size={18} /> },
     { id: 'execution', label: 'Proje Yürütme', icon: <LayoutList size={18} /> },
     { id: 'tasks', label: 'Görevler', icon: <ListTodo size={18} /> },
     { id: 'docs', label: 'Dokümanlar', icon: <FileText size={18} /> },
@@ -586,6 +588,15 @@ const ProjectDetails = () => {
             setDocLink={setDocLink}
             handleUploadDocument={handleUploadDocument}
             handleDeleteDocument={handleDeleteDocument}
+          />
+        )}
+
+        {/* Payment Plan Tab */}
+        {activeTab === 'payment-plan' && (
+          <ProjectPaymentPlan
+            project={project}
+            isCustomer={isCustomer}
+            onRefresh={fetchProjectDetails}
           />
         )}
 

@@ -177,6 +177,9 @@ exports.getProjectDetails = async (req, res, next) => {
                 logs: {
                     include: { user: { select: { name: true } } },
                     orderBy: { createdAt: 'desc' }
+                },
+                milestones: {
+                    orderBy: { order: 'asc' }
                 }
             }
         });
@@ -827,5 +830,62 @@ exports.addProjectPayment = async (req, res, next) => {
     } catch (error) {
         console.error('Project Payment Error:', error);
         res.status(400).json(errorResponse(error.message));
+    }
+};
+
+exports.createMilestone = async (req, res, next) => {
+    try {
+        const { projectId } = req.params;
+        const { title, amount, dueDate, description } = req.body;
+
+        const milestone = await prisma.paymentMilestone.create({
+            data: {
+                title,
+                amount: parseFloat(amount),
+                dueDate: dueDate ? new Date(dueDate) : null,
+                description,
+                projectId: parseInt(projectId)
+            }
+        });
+
+        res.status(201).json(success(milestone, 'Ödeme planı kalemi eklendi'));
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.updateMilestone = async (req, res, next) => {
+    try {
+        const { milestoneId } = req.params;
+        const { title, amount, dueDate, paidDate, isPaid, description } = req.body;
+
+        const data = {};
+        if (title !== undefined) data.title = title;
+        if (amount !== undefined) data.amount = parseFloat(amount);
+        if (dueDate !== undefined) data.dueDate = dueDate ? new Date(dueDate) : null;
+        if (paidDate !== undefined) data.paidDate = paidDate ? new Date(paidDate) : null;
+        if (isPaid !== undefined) data.isPaid = isPaid;
+        if (description !== undefined) data.description = description;
+
+        const milestone = await prisma.paymentMilestone.update({
+            where: { id: parseInt(milestoneId) },
+            data
+        });
+
+        res.json(success(milestone, 'Ödeme planı güncellendi'));
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.deleteMilestone = async (req, res, next) => {
+    try {
+        const { milestoneId } = req.params;
+        await prisma.paymentMilestone.delete({
+            where: { id: parseInt(milestoneId) }
+        });
+        res.json(success(null, 'Ödeme planı kalemi silindi'));
+    } catch (error) {
+        next(error);
     }
 };
