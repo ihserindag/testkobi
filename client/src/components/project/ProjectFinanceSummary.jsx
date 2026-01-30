@@ -39,16 +39,35 @@ const ProjectFinanceSummary = ({
           <div className="flex-1">
             <p className="text-slate-400 text-xs">Yazım Ücreti (Peşin)</p>
             {isEditingFinance ? (
-              <div className="relative mt-1">
-                <input
-                  type="number"
-                  className="w-full px-3 py-1.5 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-bold"
-                  value={financeData.contractAmount}
-                  onChange={(e) =>
-                    setFinanceData({ ...financeData, contractAmount: e.target.value })
-                  }
-                />
-                <span className="absolute right-3 top-1.5 text-slate-400">₺</span>
+              <div className="space-y-2 mt-1">
+                <div className="relative">
+                  <input
+                    type="number"
+                    className="w-full px-3 py-1.5 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-bold"
+                    value={financeData.contractAmount}
+                    onChange={(e) =>
+                      setFinanceData({ ...financeData, contractAmount: e.target.value })
+                    }
+                  />
+                  <span className="absolute right-3 top-1.5 text-slate-400">₺</span>
+                </div>
+
+                {/* AUTO SYNC CHECKBOX */}
+                <div className="flex items-center gap-2 mt-2 bg-blue-50 p-2 rounded-lg border border-blue-100 animate-in fade-in slide-in-from-top-1">
+                  <div
+                    className={`w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors ${syncFinance ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-300'}`}
+                    onClick={() => setSyncFinance(!syncFinance)}
+                  >
+                    {syncFinance && <CheckCircle size={12} />}
+                  </div>
+                  <label
+                    className="text-xs text-blue-800 font-medium cursor-pointer select-none"
+                    onClick={() => setSyncFinance(!syncFinance)}
+                  >
+                    Buna bağlı, ödenmemiş faturayı da güncelle
+                  </label>
+                </div>
+
               </div>
             ) : (
               <p className="font-bold text-slate-800 text-lg">

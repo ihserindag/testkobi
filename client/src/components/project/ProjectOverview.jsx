@@ -15,7 +15,9 @@ const ProjectOverview = ({
   financeData,
   setFinanceData,
   handleUpdateFinance,
-  handleCreateQuote
+  handleCreateQuote,
+  syncFinance,
+  setSyncFinance
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -77,10 +79,10 @@ const ProjectOverview = ({
                 <p className="font-bold text-slate-800 text-lg">
                   {project.startDate
                     ? new Date(project.startDate).toLocaleDateString('tr-TR', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      })
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })
                     : '-'}
                 </p>
               </div>
@@ -97,10 +99,10 @@ const ProjectOverview = ({
                 <p className="font-bold text-slate-800 text-lg">
                   {project.endDate
                     ? new Date(project.endDate).toLocaleDateString('tr-TR', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      })
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })
                     : '-'}
                 </p>
               </div>
@@ -118,6 +120,8 @@ const ProjectOverview = ({
           setFinanceData={setFinanceData}
           handleUpdateFinance={handleUpdateFinance}
           handleCreateQuote={handleCreateQuote}
+          syncFinance={syncFinance}
+          setSyncFinance={setSyncFinance}
         />
       </div>
     </div>

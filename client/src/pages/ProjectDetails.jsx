@@ -80,6 +80,7 @@ const ProjectDetails = () => {
     budget: 0,
     estimatedBenefit: 0
   });
+  const [syncFinance, setSyncFinance] = useState(false); // New State for Sync
 
   // Comments
   const [newComment, setNewComment] = useState('');
@@ -184,8 +185,9 @@ const ProjectDetails = () => {
 
   const handleUpdateFinance = async () => {
     try {
-      await api.patch(`/api/projects/${id}`, financeData);
+      await api.patch(`/api/projects/${id}`, { ...financeData, syncFinance });
       setIsEditingFinance(false);
+      setSyncFinance(false);
       fetchProjectDetails();
       toast.success('Finansal bilgiler güncellendi');
     } catch (error) {
@@ -421,15 +423,14 @@ const ProjectDetails = () => {
               <div className="relative group">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer
-                                    ${
-                                      project.status === 'ACTIVE'
-                                        ? 'bg-blue-100 text-blue-700'
-                                        : project.status === 'COMPLETED'
-                                          ? 'bg-emerald-100 text-emerald-700'
-                                          : project.status === 'CANCELLED'
-                                            ? 'bg-red-100 text-red-700'
-                                            : 'bg-slate-100 text-slate-600'
-                                    }`}
+                                    ${project.status === 'ACTIVE'
+                      ? 'bg-blue-100 text-blue-700'
+                      : project.status === 'COMPLETED'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : project.status === 'CANCELLED'
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-slate-100 text-slate-600'
+                    }`}
                   onClick={() => setIsEditingStatus(!isEditingStatus)}
                 >
                   {project.status === 'ACTIVE'
@@ -490,11 +491,10 @@ const ProjectDetails = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${
-                activeTab === tab.id
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
+              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${activeTab === tab.id
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
             >
               {tab.icon}
               {tab.label}
@@ -521,6 +521,8 @@ const ProjectDetails = () => {
             setFinanceData={setFinanceData}
             handleUpdateFinance={handleUpdateFinance}
             handleCreateQuote={handleCreateQuote}
+            syncFinance={syncFinance}
+            setSyncFinance={setSyncFinance}
           />
         )}
 
