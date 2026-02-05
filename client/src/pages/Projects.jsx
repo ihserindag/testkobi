@@ -19,7 +19,7 @@ import TemplateManager from '../components/TemplateManager';
 import PageHeader from '../components/PageHeader';
 import FeatureInfo from '../components/FeatureInfo';
 import EmptyState from '../components/EmptyState';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '../components/ui/skeleton';
 import { toast } from 'sonner';
 import useAuthStore from '../store/useAuthStore';
 
@@ -288,15 +288,14 @@ const Projects = () => {
                   >
                     <div className="flex justify-between items-start mb-4">
                       <div
-                        className={`p-3 rounded-2xl ${
-                          project.status === 'COMPLETED'
+                        className={`p-3 rounded-2xl ${project.status === 'COMPLETED'
                             ? 'bg-emerald-100 text-emerald-600'
                             : project.status === 'ACTIVE'
                               ? 'bg-blue-100 text-blue-600'
                               : project.status === 'PASSIVE'
                                 ? 'bg-slate-100 text-slate-400'
                                 : 'bg-amber-100 text-amber-600'
-                        }`}
+                          }`}
                       >
                         {project.status === 'COMPLETED' ? (
                           <CheckCircle2 size={24} />
@@ -307,15 +306,14 @@ const Projects = () => {
                         )}
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${
-                          project.status === 'COMPLETED'
+                        className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${project.status === 'COMPLETED'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                             : project.status === 'ACTIVE'
                               ? 'bg-blue-50 text-blue-700 border border-blue-100'
                               : project.status === 'PASSIVE'
                                 ? 'bg-slate-50 text-slate-500 border border-slate-200'
                                 : 'bg-amber-50 text-amber-700 border border-amber-100'
-                        }`}
+                          }`}
                       >
                         {project.status === 'COMPLETED'
                           ? 'TAMAMLANDI'

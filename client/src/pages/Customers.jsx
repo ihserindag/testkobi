@@ -23,7 +23,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '../components/ui/skeleton';
 import { toast } from 'sonner';
 
 const Customers = () => {
@@ -334,8 +334,8 @@ const Customers = () => {
               key={status}
               onClick={() => setFilterStatus(status)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex items-center gap-2 ${filterStatus === status
-                  ? 'bg-slate-800 text-white shadow-md'
-                  : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
+                ? 'bg-slate-800 text-white shadow-md'
+                : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
                 }`}
             >
               {status === 'ALL' ? 'Tümü' : getStatusInfo(status).label}
@@ -471,8 +471,8 @@ const Customers = () => {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`py-4 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors ${activeTab === tab.id
-                      ? 'border-blue-600 text-blue-600'
-                      : 'border-transparent text-slate-500 hover:text-slate-700'
+                    ? 'border-blue-600 text-blue-600'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
                     }`}
                 >
                   {tab.icon}
