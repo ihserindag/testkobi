@@ -283,10 +283,11 @@ const CustomerDetails = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${activeTab === tab.id
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
+              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${
+                activeTab === tab.id
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-700'
+              }`}
             >
               {tab.icon}
               {tab.label}
@@ -335,9 +336,9 @@ const CustomerDetails = () => {
                   <span className="font-medium text-slate-700">
                     {customer.annualRevenue
                       ? new Intl.NumberFormat('tr-TR', {
-                        style: 'currency',
-                        currency: 'TRY'
-                      }).format(customer.annualRevenue)
+                          style: 'currency',
+                          currency: 'TRY'
+                        }).format(customer.annualRevenue)
                       : '-'}
                   </span>
                 </div>
@@ -423,12 +424,13 @@ const CustomerDetails = () => {
                       <p className="text-slate-500 text-sm mt-1">{project.description}</p>
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold ${project.status === 'ACTIVE'
-                        ? 'bg-blue-100 text-blue-700'
-                        : project.status === 'COMPLETED'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
-                        }`}
+                      className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        project.status === 'ACTIVE'
+                          ? 'bg-blue-100 text-blue-700'
+                          : project.status === 'COMPLETED'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
                     >
                       {project.status}
                     </span>
@@ -524,12 +526,13 @@ const CustomerDetails = () => {
                         </div>
                       </div>
                       <span
-                        className={`px-2 py-1 rounded-full text-xs font-bold ${contract.status === 'SIGNED'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : contract.status === 'SENT'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-slate-100 text-slate-600'
-                          }`}
+                        className={`px-2 py-1 rounded-full text-xs font-bold ${
+                          contract.status === 'SIGNED'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : contract.status === 'SENT'
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'bg-slate-100 text-slate-600'
+                        }`}
                       >
                         {contract.status === 'SIGNED'
                           ? 'İmzalandı'
@@ -568,7 +571,7 @@ const CustomerDetails = () => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {customer.projectFinancials.map(proj => (
+                        {customer.projectFinancials.map((proj) => (
                           <tr key={proj.id} className="hover:bg-slate-50 transition-colors">
                             <td className="px-4 py-3 font-medium text-slate-800">{proj.name}</td>
                             <td className="px-4 py-3 text-right font-bold text-slate-700">
@@ -578,14 +581,25 @@ const CustomerDetails = () => {
                               {proj.paid.toLocaleString('tr-TR')} ₺
                             </td>
                             <td className="px-4 py-3 text-right text-red-600 font-medium">
-                              {proj.remaining > 0 ? proj.remaining.toLocaleString('tr-TR') + ' ₺' : '-'}
+                              {proj.remaining > 0
+                                ? proj.remaining.toLocaleString('tr-TR') + ' ₺'
+                                : '-'}
                             </td>
                             <td className="px-4 py-3 text-center">
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${proj.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' :
-                                  proj.status === 'PARTIAL' ? 'bg-amber-100 text-amber-700' :
-                                    'bg-slate-100 text-slate-600'
-                                }`}>
-                                {proj.status === 'PAID' ? 'ÖDENDİ' : proj.status === 'PARTIAL' ? 'KISMİ' : 'BEKLİYOR'}
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  proj.status === 'PAID'
+                                    ? 'bg-emerald-100 text-emerald-700'
+                                    : proj.status === 'PARTIAL'
+                                      ? 'bg-amber-100 text-amber-700'
+                                      : 'bg-slate-100 text-slate-600'
+                                }`}
+                              >
+                                {proj.status === 'PAID'
+                                  ? 'ÖDENDİ'
+                                  : proj.status === 'PARTIAL'
+                                    ? 'KISMİ'
+                                    : 'BEKLİYOR'}
                               </span>
                             </td>
                           </tr>
@@ -594,13 +608,21 @@ const CustomerDetails = () => {
                         <tr className="bg-slate-50 font-bold text-slate-800 border-t border-slate-200">
                           <td className="px-4 py-3">GENEL TOPLAM</td>
                           <td className="px-4 py-3 text-right">
-                            {customer.financialStats?.totalProjectValue?.toLocaleString('tr-TR') || 0} ₺
+                            {customer.financialStats?.totalProjectValue?.toLocaleString('tr-TR') ||
+                              0}{' '}
+                            ₺
                           </td>
                           <td className="px-4 py-3 text-right text-emerald-600">
-                            {customer.projectFinancials.reduce((sum, p) => sum + p.paid, 0).toLocaleString('tr-TR')} ₺
+                            {customer.projectFinancials
+                              .reduce((sum, p) => sum + p.paid, 0)
+                              .toLocaleString('tr-TR')}{' '}
+                            ₺
                           </td>
                           <td className="px-4 py-3 text-right text-red-600">
-                            {customer.projectFinancials.reduce((sum, p) => sum + p.remaining, 0).toLocaleString('tr-TR')} ₺
+                            {customer.projectFinancials
+                              .reduce((sum, p) => sum + p.remaining, 0)
+                              .toLocaleString('tr-TR')}{' '}
+                            ₺
                           </td>
                           <td></td>
                         </tr>
@@ -657,12 +679,13 @@ const CustomerDetails = () => {
                         {/* Status Badge */}
                         <div className="flex flex-col items-end gap-1 mt-1">
                           <span
-                            className={`text-xs font-bold px-2 py-0.5 rounded ${invoice.status === 'PAID'
-                              ? 'bg-emerald-100 text-emerald-600'
-                              : invoice.status === 'PARTIAL'
-                                ? 'bg-amber-100 text-amber-600'
-                                : 'bg-red-100 text-red-600'
-                              }`}
+                            className={`text-xs font-bold px-2 py-0.5 rounded ${
+                              invoice.status === 'PAID'
+                                ? 'bg-emerald-100 text-emerald-600'
+                                : invoice.status === 'PARTIAL'
+                                  ? 'bg-amber-100 text-amber-600'
+                                  : 'bg-red-100 text-red-600'
+                            }`}
                           >
                             {invoice.status === 'PAID'
                               ? 'ÖDENDİ'

@@ -80,10 +80,10 @@ const ProjectOverview = ({
                 <p className="font-bold text-slate-800 text-lg">
                   {project.startDate
                     ? new Date(project.startDate).toLocaleDateString('tr-TR', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric'
-                    })
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                      })
                     : '-'}
                 </p>
               </div>
@@ -100,10 +100,10 @@ const ProjectOverview = ({
                 <p className="font-bold text-slate-800 text-lg">
                   {project.endDate
                     ? new Date(project.endDate).toLocaleDateString('tr-TR', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric'
-                    })
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                      })
                     : '-'}
                 </p>
               </div>

@@ -82,8 +82,12 @@ const Dashboard = () => {
         const recentInvoices = invoicesRes.data.data || invoicesRes.data || [];
         const riskReportData = riskRes.data.data || riskRes.data;
 
-        const projectsData = Array.isArray(projectsDataRaw) ? projectsDataRaw : projectsDataRaw?.projects || [];
-        const customersData = Array.isArray(customersDataRaw) ? customersDataRaw : customersDataRaw?.customers || [];
+        const projectsData = Array.isArray(projectsDataRaw)
+          ? projectsDataRaw
+          : projectsDataRaw?.projects || [];
+        const customersData = Array.isArray(customersDataRaw)
+          ? customersDataRaw
+          : customersDataRaw?.customers || [];
 
         // UI Logic: Process Projects for Pie Chart
         const statusCounts = {};
@@ -91,26 +95,41 @@ const Dashboard = () => {
           statusCounts[p.status] = (statusCounts[p.status] || 0) + 1;
         });
         const pieData = Object.keys(statusCounts).map((key) => ({
-          name: key === 'ACTIVE' ? 'Aktif' : key === 'COMPLETED' ? 'Tamamlandı' : key === 'CANCELLED' ? 'İptal' : 'Planlanan',
+          name:
+            key === 'ACTIVE'
+              ? 'Aktif'
+              : key === 'COMPLETED'
+                ? 'Tamamlandı'
+                : key === 'CANCELLED'
+                  ? 'İptal'
+                  : 'Planlanan',
           value: statusCounts[key],
-          color: key === 'ACTIVE' ? '#3b82f6' : key === 'COMPLETED' ? '#10b981' : key === 'CANCELLED' ? '#ef4444' : '#94a3b8'
+          color:
+            key === 'ACTIVE'
+              ? '#3b82f6'
+              : key === 'COMPLETED'
+                ? '#10b981'
+                : key === 'CANCELLED'
+                  ? '#ef4444'
+                  : '#94a3b8'
         }));
 
         // UI Logic: Process Revenue Data for Chart
-        const revenueData = financeData?.monthlyStats?.length > 0
-          ? financeData.monthlyStats.map((m) => ({
-            name: m.name,
-            sales: m.sales || 0,
-            collected: m.collected || 0
-          }))
-          : [
-            { name: 'Oca', sales: 0, collected: 0 },
-            { name: 'Şub', sales: 0, collected: 0 },
-            { name: 'Mar', sales: 0, collected: 0 },
-            { name: 'Nis', sales: 0, collected: 0 },
-            { name: 'May', sales: 0, collected: 0 },
-            { name: 'Haz', sales: 0, collected: 0 }
-          ];
+        const revenueData =
+          financeData?.monthlyStats?.length > 0
+            ? financeData.monthlyStats.map((m) => ({
+                name: m.name,
+                sales: m.sales || 0,
+                collected: m.collected || 0
+              }))
+            : [
+                { name: 'Oca', sales: 0, collected: 0 },
+                { name: 'Şub', sales: 0, collected: 0 },
+                { name: 'Mar', sales: 0, collected: 0 },
+                { name: 'Nis', sales: 0, collected: 0 },
+                { name: 'May', sales: 0, collected: 0 },
+                { name: 'Haz', sales: 0, collected: 0 }
+              ];
 
         setStats({
           projectCount: projectsData.length,
@@ -122,12 +141,14 @@ const Dashboard = () => {
           recentInvoices: recentInvoices.slice(0, 5)
         });
 
-        setFunnelData(funnelDataResult || {
-          POTENTIAL: { items: [], totalValue: 0 },
-          CONTACTED: { items: [], totalValue: 0 },
-          PROPOSAL: { items: [], totalValue: 0 },
-          CLOSED: { items: [], totalValue: 0 }
-        });
+        setFunnelData(
+          funnelDataResult || {
+            POTENTIAL: { items: [], totalValue: 0 },
+            CONTACTED: { items: [], totalValue: 0 },
+            PROPOSAL: { items: [], totalValue: 0 },
+            CLOSED: { items: [], totalValue: 0 }
+          }
+        );
 
         if (briefingDataResult?.summary) setBriefingData(briefingDataResult);
         if (riskReportData) setRiskReport(riskReportData);
@@ -259,10 +280,7 @@ const Dashboard = () => {
             setChartType={setChartType}
           />
 
-          <RecentInvoices
-            invoices={stats.recentInvoices}
-            loading={loading}
-          />
+          <RecentInvoices invoices={stats.recentInvoices} loading={loading} />
         </div>
 
         {/* Right Column (Funnel & Pie Chart) */}

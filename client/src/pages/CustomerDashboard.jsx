@@ -285,12 +285,13 @@ const ProjectCard = ({ project }) => {
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`px-3 py-1 rounded-full text-xs font-bold ${project.status === 'ACTIVE'
+            className={`px-3 py-1 rounded-full text-xs font-bold ${
+              project.status === 'ACTIVE'
                 ? 'bg-blue-100 text-blue-700'
                 : project.status === 'IN_PROGRESS'
                   ? 'bg-emerald-100 text-emerald-700'
                   : 'bg-slate-100 text-slate-700'
-              }`}
+            }`}
           >
             {project.status === 'ACTIVE'
               ? 'Aktif'
@@ -347,12 +348,13 @@ const InvoiceItem = ({ invoice }) => {
             )}
           </p>
           <span
-            className={`inline-block px-2 py-0.5 rounded text-xs font-bold mt-1 ${isOverdue
+            className={`inline-block px-2 py-0.5 rounded text-xs font-bold mt-1 ${
+              isOverdue
                 ? 'bg-red-100 text-red-700'
                 : isNearDue
                   ? 'bg-amber-100 text-amber-700'
                   : 'bg-slate-100 text-slate-700'
-              }`}
+            }`}
           >
             {isOverdue ? 'Gecikmiş' : isNearDue ? 'Yaklaşan' : 'Beklemede'}
           </span>
@@ -372,14 +374,15 @@ const UpdateItem = ({ update }) => {
           <p className="font-medium text-slate-800 text-sm">{update.name}</p>
           <div className="flex items-center gap-2 mt-1">
             <span
-              className={`text-xs px-2 py-0.5 rounded ${update.status === 'ACTIVE'
+              className={`text-xs px-2 py-0.5 rounded ${
+                update.status === 'ACTIVE'
                   ? 'bg-blue-100 text-blue-700'
                   : update.status === 'IN_PROGRESS'
                     ? 'bg-emerald-100 text-emerald-700'
                     : update.status === 'COMPLETED'
                       ? 'bg-gray-100 text-gray-700'
                       : 'bg-slate-100 text-slate-700'
-                }`}
+              }`}
             >
               {update.status === 'ACTIVE'
                 ? 'Aktif'

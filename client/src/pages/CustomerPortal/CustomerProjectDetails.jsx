@@ -242,12 +242,13 @@ const CustomerProjectDetails = () => {
                         </h5>
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full text-[10px] font-bold ${step.status === 'COMPLETED'
+                        className={`px-3 py-1 rounded-full text-[10px] font-bold ${
+                          step.status === 'COMPLETED'
                             ? 'bg-emerald-100 text-emerald-700'
                             : step.status === 'IN_PROGRESS'
                               ? 'bg-blue-100 text-blue-700'
                               : 'bg-slate-200 text-slate-600'
-                          }`}
+                        }`}
                       >
                         {step.status === 'COMPLETED'
                           ? 'TAMAMLANDI'

@@ -70,7 +70,6 @@ const ProjectFinanceSummary = ({
                     Buna bağlı, ödenmemiş faturayı da güncelle
                   </label>
                 </div>
-
               </div>
             ) : (
               <div>
@@ -86,12 +85,16 @@ const ProjectFinanceSummary = ({
                       onClick={() => {
                         // TODO: Add handler for opening payment modal
                         // For now, let's just use window.prompt as a quick MVP or pass a prop
-                        const amount = window.prompt("Ne kadar ödeme alındı?");
+                        const amount = window.prompt('Ne kadar ödeme alındı?');
                         if (amount) {
                           // We need to trigger a payment function here.
                           // Since we don't have it in props yet, we will add it to the parent next.
                           // For now, this is a visual placeholder.
-                          alert("Ödeme kaydedilecek: " + amount + " TL. (Fonksiyon yüklendiğinde çalışacak)");
+                          alert(
+                            'Ödeme kaydedilecek: ' +
+                              amount +
+                              ' TL. (Fonksiyon yüklendiğinde çalışacak)'
+                          );
                         }
                       }}
                     >
