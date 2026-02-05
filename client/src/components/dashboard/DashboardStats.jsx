@@ -1,6 +1,14 @@
 import React from 'react';
 import { DollarSign, Briefcase, Users } from 'lucide-react';
 
+/**
+ * Dashboard Stats Card - UX Optimized Version
+ *
+ * Quick Wins Applied:
+ * ✅ font-black → font-bold (maintains emphasis while reducing visual weight)
+ * ✅ Improved color contrast
+ * ✅ Font size hierarchy preserved
+ */
 const StatCard = ({ icon: Icon, value, label, colorClass, loading }) => {
   if (loading) {
     return (
@@ -17,8 +25,8 @@ const StatCard = ({ icon: Icon, value, label, colorClass, loading }) => {
       <span className={`p-3 mb-3 rounded-xl transition-colors ${colorClass}`}>
         <Icon size={24} />
       </span>
-      <span className="text-3xl font-black text-slate-800 tracking-tight">{value}</span>
-      <span className="text-sm text-slate-500 font-bold uppercase tracking-wider mt-1 group-hover:text-slate-600 transition-colors">
+      <span className="text-3xl font-bold text-slate-800 tracking-tight">{value}</span>
+      <span className="text-sm text-slate-600 font-semibold uppercase tracking-wider mt-1 group-hover:text-slate-700 transition-colors">
         {label}
       </span>
     </div>

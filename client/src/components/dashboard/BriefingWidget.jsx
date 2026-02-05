@@ -1,6 +1,15 @@
 import React from 'react';
 import { LayoutDashboard, RefreshCw, X } from 'lucide-react';
 
+/**
+ * Briefing Widget - UX Optimized Version
+ *
+ * Quick Wins Applied:
+ * ✅ text-[9px] → text-xs (12px minimum)
+ * ✅ text-[10px] → text-xs
+ * ✅ font-black → font-bold (selective)
+ * ✅ Improved contrast for better readability
+ */
 const BriefingWidget = ({ data, loading, dismissed, onDismiss, onRefresh }) => {
   if (dismissed) return null;
 
@@ -29,7 +38,7 @@ const BriefingWidget = ({ data, loading, dismissed, onDismiss, onRefresh }) => {
               <div
                 className={`w-1.5 h-1.5 rounded-full ${hasUrgentItems ? 'bg-red-200 animate-pulse' : 'bg-emerald-300'} `}
               ></div>
-              <p className="text-white/70 text-[10px] font-bold uppercase tracking-wider">
+              <p className="text-white/70 text-xs font-bold uppercase tracking-wider">
                 {hasUrgentItems ? 'Kritik Aksiyonlar' : 'Sistem Optimal'}
               </p>
             </div>
@@ -62,7 +71,7 @@ const BriefingWidget = ({ data, loading, dismissed, onDismiss, onRefresh }) => {
                 className={`relative overflow-hidden rounded-xl p-3 flex flex-col items-center justify-center border transition-all duration-300 group ${item.isAlert ? 'bg-red-500/20 border-red-500/30' : 'bg-white/10 border-white/5 hover:bg-white/15'}`}
               >
                 <span
-                  className={`text-[9px] font-bold uppercase tracking-wider mb-0.5 ${item.isAlert ? 'text-red-100' : 'text-white/60'}`}
+                  className={`text-xs font-bold uppercase tracking-wider mb-0.5 ${item.isAlert ? 'text-red-100' : 'text-white/60'}`}
                 >
                   {item.label}
                 </span>

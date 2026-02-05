@@ -1,13 +1,22 @@
 import React from 'react';
 import { AlertCircle, ChevronUp, ChevronDown, CheckCircle2 } from 'lucide-react';
 
+/**
+ * Risk Report Widget - UX Optimized Version
+ *
+ * Quick Wins Applied:
+ * ✅ All text-[9px] → text-xs (12px minimum for accessibility)
+ * ✅ All text-[10px] → text-xs
+ * ✅ font-black → font-bold (selective, maintains hierarchy)
+ * ✅ text-slate-400 → text-slate-600 (better contrast)
+ */
 const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
   if (loading) {
     return (
       <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center h-24 mb-6 animate-pulse">
         <div className="flex items-center gap-3">
           <div className="w-5 h-5 border-2 border-slate-100 border-t-indigo-600 rounded-full animate-spin"></div>
-          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-widest">
             Risk Analizi Gerçekleştiriliyor...
           </span>
         </div>
@@ -34,7 +43,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
             />
             {isHighRisk && (
               <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full flex items-center justify-center border-2 border-white animate-bounce">
-                <span className="text-[6px] text-white font-black">!</span>
+                <span className="text-[10px] text-white font-bold">!</span>
               </div>
             )}
           </div>
@@ -44,12 +53,12 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
                 Haftalık Risk Raporu
               </h3>
               <span
-                className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${isHighRisk ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'}`}
+                className={`px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${isHighRisk ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'}`}
               >
                 Skor: {report.risk_score}/100
               </span>
             </div>
-            <p className="text-slate-400 text-xs font-medium mt-0.5 tracking-tight">
+            <p className="text-slate-600 text-xs font-medium mt-0.5 tracking-tight">
               Operasyonel ve finansal tehlike analizi
             </p>
           </div>
@@ -75,7 +84,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
           {/* Left Column: Summary & Risks */}
           <div className="space-y-4">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">
                 Stratejik Özet
               </h4>
               <p className="text-slate-700 text-sm font-medium leading-relaxed">{report.summary}</p>
@@ -83,7 +92,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
 
             {report.critical_deadlines?.length > 0 && (
               <div>
-                <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-3">
+                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">
                   Kritik Riskler
                 </h4>
                 <div className="space-y-2">
@@ -97,7 +106,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
                       ></div>
                       <div>
                         <span className="text-xs font-bold text-slate-800 block">{item.name}</span>
-                        <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                        <span className="text-xs text-slate-600 uppercase font-bold tracking-wider">
                           {item.type}
                         </span>
                         <p className="text-xs text-slate-500 mt-1 leading-snug">{item.reason}</p>
@@ -113,17 +122,17 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
           <div className="space-y-4">
             <div className="bg-indigo-600 rounded-xl p-5 text-white shadow-lg shadow-indigo-200 relative overflow-hidden transition-all hover:shadow-indigo-300/50">
               <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
-              <h4 className="text-[9px] font-black text-indigo-200 uppercase tracking-widest mb-3 relative z-10">
+              <h4 className="text-xs font-bold text-indigo-200 uppercase tracking-widest mb-3 relative z-10">
                 Acil Aksiyon Planı
               </h4>
               <div className="space-y-3 relative z-10">
                 {report.action_items?.map((item, idx) => (
                   <div key={idx} className="flex gap-3 items-start">
-                    <span className="w-5 h-5 flex-shrink-0 bg-white/20 rounded flex items-center justify-center text-[10px] font-bold">
+                    <span className="w-5 h-5 flex-shrink-0 bg-white/20 rounded flex items-center justify-center text-xs font-bold">
                       {idx + 1}
                     </span>
                     <div>
-                      <p className="text-[9px] font-bold text-white/50 uppercase tracking-wider mb-0.5">
+                      <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-0.5">
                         {item.target}
                       </p>
                       <p className="text-sm font-bold text-white leading-tight">{item.action}</p>
@@ -138,7 +147,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
                 <CheckCircle2 size={18} />
               </div>
               <div>
-                <h4 className="text-[9px] font-black text-emerald-600/70 uppercase tracking-widest">
+                <h4 className="text-xs font-bold text-emerald-600/70 uppercase tracking-widest">
                   Stratejik Tavsiye
                 </h4>
                 <p className="text-xs text-emerald-900 font-bold mt-0.5 leading-snug">

@@ -1,16 +1,24 @@
 import React from 'react';
 import { Clock } from 'lucide-react';
 
+/**
+ * Recent Invoices Widget - UX Optimized Version
+ *
+ * Quick Wins Applied:
+ * ✅ text-[10px] → text-xs (12px minimum)
+ * ✅ font-black → font-bold (selective, maintains hierarchy)
+ * ✅ text-slate-400 → text-slate-600 (better contrast)
+ */
 const RecentInvoices = ({ invoices, loading }) => {
   return (
     <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 min-h-[400px] flex flex-col hover:shadow-md transition-shadow">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h3 className="font-black text-slate-800 flex items-center gap-2 text-xl tracking-tight">
+          <h3 className="font-bold text-slate-800 flex items-center gap-2 text-xl tracking-tight">
             <Clock size={24} className="text-violet-500" />
             Son İşlemler
           </h3>
-          <p className="text-slate-400 text-sm font-medium mt-1">
+          <p className="text-slate-600 text-sm font-medium mt-1">
             En son oluşturulan ve ödeme bekleyen faturalar
           </p>
         </div>
@@ -24,7 +32,7 @@ const RecentInvoices = ({ invoices, loading }) => {
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50/50 text-slate-400 font-black uppercase tracking-widest text-[10px]">
+          <thead className="bg-slate-50/50 text-slate-600 font-bold uppercase tracking-widest text-xs">
             <tr>
               <th className="p-4 rounded-l-2xl">Müşteri</th>
               <th className="p-4">Tutar</th>
@@ -56,17 +64,17 @@ const RecentInvoices = ({ invoices, loading }) => {
                   <td className="p-4 font-bold text-slate-700">
                     {inv.customer?.companyName || 'Bilinmiyor'}
                   </td>
-                  <td className="p-4 font-black text-slate-900 text-lg">
+                  <td className="p-4 font-bold text-slate-900 text-lg">
                     {inv.amount?.toLocaleString('tr-TR')} ₺
                   </td>
                   <td className="p-4">
                     <span
-                      className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${inv.isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}
+                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${inv.isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}
                     >
                       {inv.isPaid ? 'Ödendi' : 'Bekliyor'}
                     </span>
                   </td>
-                  <td className="p-4 text-slate-400 text-right font-bold">
+                  <td className="p-4 text-slate-600 text-right font-bold">
                     {new Date(inv.dueDate).toLocaleDateString('tr-TR')}
                   </td>
                 </tr>
@@ -75,7 +83,7 @@ const RecentInvoices = ({ invoices, loading }) => {
               <tr>
                 <td
                   colSpan="4"
-                  className="p-12 text-center text-slate-300 font-bold uppercase tracking-widest text-xs"
+                  className="p-12 text-center text-slate-500 font-bold uppercase tracking-widest text-xs"
                 >
                   İşlem bulunamadı.
                 </td>

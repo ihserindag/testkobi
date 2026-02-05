@@ -118,18 +118,18 @@ const Dashboard = () => {
         const revenueData =
           financeData?.monthlyStats?.length > 0
             ? financeData.monthlyStats.map((m) => ({
-                name: m.name,
-                sales: m.sales || 0,
-                collected: m.collected || 0
-              }))
+              name: m.name,
+              sales: m.sales || 0,
+              collected: m.collected || 0
+            }))
             : [
-                { name: 'Oca', sales: 0, collected: 0 },
-                { name: 'Şub', sales: 0, collected: 0 },
-                { name: 'Mar', sales: 0, collected: 0 },
-                { name: 'Nis', sales: 0, collected: 0 },
-                { name: 'May', sales: 0, collected: 0 },
-                { name: 'Haz', sales: 0, collected: 0 }
-              ];
+              { name: 'Oca', sales: 0, collected: 0 },
+              { name: 'Şub', sales: 0, collected: 0 },
+              { name: 'Mar', sales: 0, collected: 0 },
+              { name: 'Nis', sales: 0, collected: 0 },
+              { name: 'May', sales: 0, collected: 0 },
+              { name: 'Haz', sales: 0, collected: 0 }
+            ];
 
         setStats({
           projectCount: projectsData.length,
@@ -289,7 +289,7 @@ const Dashboard = () => {
 
           {/* Project Status Pie Chart */}
           <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col items-center hover:shadow-md transition-shadow">
-            <h3 className="font-black text-slate-400 mb-6 text-center uppercase tracking-[0.2em] text-[10px]">
+            <h3 className="font-bold text-slate-600 mb-6 text-center uppercase tracking-[0.2em] text-xs">
               PROJE DURUM DAĞILIMI
             </h3>
             <div className="h-64 w-full flex items-center justify-center -ml-4">
@@ -321,7 +321,7 @@ const Dashboard = () => {
                     height={36}
                     iconType="circle"
                     formatter={(value) => (
-                      <span className="text-slate-500 font-bold text-xs uppercase tracking-wider">
+                      <span className="text-slate-600 font-bold text-xs uppercase tracking-wider">
                         {value}
                       </span>
                     )}
