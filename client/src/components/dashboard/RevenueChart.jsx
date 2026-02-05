@@ -21,7 +21,7 @@ const RevenueChart = ({ data, chartType, setChartType }) => {
             <TrendingUp size={24} className="text-emerald-500" />
             Gelir Analizi & Performans
           </h3>
-          <p className="text-slate-400 text-sm font-medium mt-1">
+          <p className="text-slate-600 text-sm font-medium mt-1">
             Aylık bazda satış ve tahsilat trendleri
           </p>
         </div>
@@ -53,13 +53,13 @@ const RevenueChart = ({ data, chartType, setChartType }) => {
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#94a3b8', fontWeight: 600 }}
+                  tick={{ fontSize: 11, fill: '#475569', fontWeight: 500 }}
                   dy={10}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#94a3b8', fontWeight: 600 }}
+                  tick={{ fontSize: 11, fill: '#475569', fontWeight: 500 }}
                 />
                 <Tooltip
                   cursor={{ fill: '#f8fafc' }}
@@ -92,13 +92,13 @@ const RevenueChart = ({ data, chartType, setChartType }) => {
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#94a3b8', fontWeight: 600 }}
+                  tick={{ fontSize: 11, fill: '#475569', fontWeight: 500 }}
                   dy={10}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#94a3b8', fontWeight: 600 }}
+                  tick={{ fontSize: 11, fill: '#475569', fontWeight: 500 }}
                 />
                 <Tooltip
                   contentStyle={{

@@ -32,7 +32,7 @@ const RecentInvoices = ({ invoices, loading }) => {
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50/50 text-slate-600 font-bold uppercase tracking-widest text-xs">
+          <thead className="bg-slate-50/50 text-slate-600 font-semibold uppercase tracking-widest text-xs">
             <tr>
               <th className="p-4 rounded-l-2xl">Müşteri</th>
               <th className="p-4">Tutar</th>
@@ -69,7 +69,7 @@ const RecentInvoices = ({ invoices, loading }) => {
                   </td>
                   <td className="p-4">
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${inv.isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}
+                      className={`px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider ${inv.isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}
                     >
                       {inv.isPaid ? 'Ödendi' : 'Bekliyor'}
                     </span>

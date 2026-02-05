@@ -71,7 +71,7 @@ const BriefingWidget = ({ data, loading, dismissed, onDismiss, onRefresh }) => {
                 className={`relative overflow-hidden rounded-xl p-3 flex flex-col items-center justify-center border transition-all duration-300 group ${item.isAlert ? 'bg-red-500/20 border-red-500/30' : 'bg-white/10 border-white/5 hover:bg-white/15'}`}
               >
                 <span
-                  className={`text-xs font-bold uppercase tracking-wider mb-0.5 ${item.isAlert ? 'text-red-100' : 'text-white/60'}`}
+                  className={`text-xs font-medium uppercase tracking-wider mb-0.5 ${item.isAlert ? 'text-red-100' : 'text-white/80'}`}
                 >
                   {item.label}
                 </span>

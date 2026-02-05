@@ -84,7 +84,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
           {/* Left Column: Summary & Risks */}
           <div className="space-y-4">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">
+              <h4 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-2">
                 Stratejik Özet
               </h4>
               <p className="text-slate-700 text-sm font-medium leading-relaxed">{report.summary}</p>
@@ -92,7 +92,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
 
             {report.critical_deadlines?.length > 0 && (
               <div>
-                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">
+                <h4 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3">
                   Kritik Riskler
                 </h4>
                 <div className="space-y-2">
@@ -106,7 +106,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
                       ></div>
                       <div>
                         <span className="text-xs font-bold text-slate-800 block">{item.name}</span>
-                        <span className="text-xs text-slate-600 uppercase font-bold tracking-wider">
+                        <span className="text-xs text-slate-600 uppercase font-medium tracking-wider">
                           {item.type}
                         </span>
                         <p className="text-xs text-slate-500 mt-1 leading-snug">{item.reason}</p>
@@ -122,7 +122,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
           <div className="space-y-4">
             <div className="bg-indigo-600 rounded-xl p-5 text-white shadow-lg shadow-indigo-200 relative overflow-hidden transition-all hover:shadow-indigo-300/50">
               <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
-              <h4 className="text-xs font-bold text-indigo-200 uppercase tracking-widest mb-3 relative z-10">
+              <h4 className="text-xs font-semibold text-indigo-100 uppercase tracking-widest mb-3 relative z-10">
                 Acil Aksiyon Planı
               </h4>
               <div className="space-y-3 relative z-10">
@@ -132,7 +132,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
                       {idx + 1}
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-0.5">
+                      <p className="text-xs font-medium text-white/80 uppercase tracking-wider mb-0.5">
                         {item.target}
                       </p>
                       <p className="text-sm font-bold text-white leading-tight">{item.action}</p>
@@ -147,7 +147,7 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
                 <CheckCircle2 size={18} />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-emerald-600/70 uppercase tracking-widest">
+                <h4 className="text-xs font-semibold text-emerald-700 uppercase tracking-widest">
                   Stratejik Tavsiye
                 </h4>
                 <p className="text-xs text-emerald-900 font-bold mt-0.5 leading-snug">
