@@ -213,8 +213,18 @@ const start = (port = PORT) => {
 };
 
 if (require.main === module) {
-    autoBackup();
-    start();
+    const initDatabase = require('./lib/initDatabase');
+
+    // Initialize database schema (create missing tables in Turso)
+    initDatabase().then(() => {
+        autoBackup();
+        start();
+    }).catch(err => {
+        console.error('Database init failed:', err);
+        // Still start the server even if init fails
+        autoBackup();
+        start();
+    });
 }
 
 module.exports = { app, start };
