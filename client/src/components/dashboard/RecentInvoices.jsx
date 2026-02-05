@@ -23,7 +23,7 @@ const RecentInvoices = ({ invoices, loading }) => {
           </p>
         </div>
         <button
-          onClick={() => (window.location.href = '/finance')}
+          onClick={() => (window.location.href = '/finances')}
           className="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl font-bold text-xs hover:bg-slate-100 transition-colors uppercase tracking-wider"
         >
           Tümünü Gör

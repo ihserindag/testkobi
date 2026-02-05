@@ -34,9 +34,8 @@ const NavLink = ({ to, icon, text, isCollapsed, onClick }) => {
     <Link
       to={to}
       onClick={onClick}
-      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 ${
-        isActive ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-      } ${isCollapsed ? 'justify-center px-2' : ''}`}
+      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 ${isActive ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        } ${isCollapsed ? 'justify-center px-2' : ''}`}
       title={isCollapsed ? text : ''}
     >
       <div className="flex-shrink-0">{icon}</div>
@@ -68,9 +67,8 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }) => {
 
       {/* Sidebar Container */}
       <div
-        className={`fixed md:static inset-y-0 left-0 z-50 bg-slate-900 text-white flex flex-col transition-all duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-        } ${isCollapsed ? 'w-20' : 'w-64'}`}
+        className={`fixed md:static inset-y-0 left-0 z-50 bg-slate-900 text-white flex flex-col transition-all duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+          } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
         {/* Header/Logo */}
         <div className="p-6 flex items-center justify-between">
@@ -118,7 +116,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }) => {
             />
           ) : (
             <NavLink
-              to="/dashboard"
+              to="/"
               icon={<LayoutDashboard size={20} />}
               text="Panel"
               isCollapsed={isCollapsed}
