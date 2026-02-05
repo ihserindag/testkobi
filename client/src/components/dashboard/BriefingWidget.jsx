@@ -38,7 +38,7 @@ const BriefingWidget = ({ data, loading, dismissed, onDismiss, onRefresh }) => {
               <div
                 className={`w-1.5 h-1.5 rounded-full ${hasUrgentItems ? 'bg-red-200 animate-pulse' : 'bg-emerald-300'} `}
               ></div>
-              <p className="text-white/70 text-xs font-bold uppercase tracking-wider">
+              <p className="text-white/80 text-xs font-medium uppercase tracking-wider">
                 {hasUrgentItems ? 'Kritik Aksiyonlar' : 'Sistem Optimal'}
               </p>
             </div>
