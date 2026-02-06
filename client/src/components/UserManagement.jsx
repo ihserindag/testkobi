@@ -31,7 +31,8 @@ const UserManagement = () => {
     email: '',
     password: '',
     role: 'STAFF',
-    customerId: ''
+    customerId: '',
+    avatar: ''
   });
 
   const fetchCustomers = async () => {
@@ -90,7 +91,7 @@ const UserManagement = () => {
 
       setIsModalOpen(false);
       setEditingUser(null);
-      setFormData({ name: '', email: '', password: '', role: 'STAFF', customerId: '' });
+      setFormData({ name: '', email: '', password: '', role: 'STAFF', customerId: '', avatar: '' });
       fetchUsers();
     } catch (error) {
       console.error('Operation error:', error);
@@ -120,7 +121,8 @@ const UserManagement = () => {
       email: user.email,
       password: '', // Don't show password
       role: user.role,
-      customerId: user.customerId || ''
+      customerId: user.customerId || '',
+      avatar: user.avatar || ''
     });
     setShowPassword(false);
     setIsModalOpen(true);
@@ -157,7 +159,7 @@ const UserManagement = () => {
         <button
           onClick={() => {
             setEditingUser(null);
-            setFormData({ name: '', email: '', password: '', role: 'STAFF', customerId: '' });
+            setFormData({ name: '', email: '', password: '', role: 'STAFF', customerId: '', avatar: '' });
             setShowPassword(false);
             setIsModalOpen(true);
           }}
@@ -216,8 +218,12 @@ const UserManagement = () => {
                   <tr key={item.id} className="hover:bg-slate-50 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
-                          {item.name?.charAt(0) || 'U'}
+                        <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm overflow-hidden border border-slate-100">
+                          {item.avatar ? (
+                            <img src={item.avatar} alt={item.name} className="w-full h-full object-cover" />
+                          ) : (
+                            item.name?.charAt(0) || 'U'
+                          )}
                         </div>
                         <span className="font-medium text-slate-900">{item.name}</span>
                       </div>
@@ -231,13 +237,12 @@ const UserManagement = () => {
                     <td className="px-6 py-4">
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold
-                                                ${
-                                                  item.role?.toLowerCase() === 'admin'
-                                                    ? 'bg-purple-100 text-purple-700'
-                                                    : item.role?.toLowerCase() === 'customer'
-                                                      ? 'bg-green-100 text-green-700'
-                                                      : 'bg-blue-100 text-blue-700'
-                                                }`}
+                                                ${item.role?.toLowerCase() === 'admin'
+                            ? 'bg-purple-100 text-purple-700'
+                            : item.role?.toLowerCase() === 'customer'
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-blue-100 text-blue-700'
+                          }`}
                       >
                         {item.role?.toLowerCase() === 'admin' && <Shield size={12} />}
                         {item.role?.toLowerCase() === 'customer' && <User size={12} />}
@@ -302,6 +307,16 @@ const UserManagement = () => {
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Avatar URL</label>
+                <input
+                  type="text"
+                  placeholder="Seçenekli olması için profilim sayfasını kullanın veya URL girin"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                  value={formData.avatar}
+                  onChange={(e) => setFormData({ ...formData, avatar: e.target.value })}
                 />
               </div>
               <div>

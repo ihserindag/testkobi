@@ -19,7 +19,8 @@ exports.getUsers = async (req, res) => {
                 id: true,
                 name: true,
                 email: true,
-                role: true
+                role: true,
+                avatar: true
             }
         });
 
@@ -94,6 +95,7 @@ exports.updateUser = async (req, res) => {
         if (name) data.name = name;
         if (email) data.email = email;
         if (role) data.role = role;
+        if (avatar !== undefined) data.avatar = avatar;
         if (customerId !== undefined) data.customerId = customerId ? parseInt(customerId) : null;
         if (password) {
             data.password = await bcrypt.hash(password, 10);
@@ -107,6 +109,7 @@ exports.updateUser = async (req, res) => {
                 name: true,
                 email: true,
                 role: true,
+                avatar: true,
                 customerId: true
             }
         });
@@ -141,5 +144,37 @@ exports.deleteUser = async (req, res) => {
         res.json(success(null, 'Kullanıcı başarıyla silindi'));
     } catch (error) {
         next(error);
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const { name, avatar, password } = req.body;
+
+        const data = {};
+        if (name) data.name = name;
+        if (avatar !== undefined) data.avatar = avatar;
+        if (password) {
+            data.password = await bcrypt.hash(password, 10);
+        }
+
+        const user = await prisma.user.update({
+            where: { id: userId },
+            data,
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                avatar: true,
+                customerId: true
+            }
+        });
+
+        res.json(success(user, 'Profil başarıyla güncellendi'));
+    } catch (error) {
+        console.error('Update Profile Error:', error);
+        res.status(500).json({ error: 'Profil güncellenirken bir hata oluştu' });
     }
 };

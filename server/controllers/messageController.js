@@ -78,7 +78,7 @@ exports.getTicketDetails = async (req, res, next) => {
                 project: { select: { name: true } },
                 messages: {
                     include: {
-                        sender: { select: { name: true, role: true } }
+                        sender: { select: { name: true, role: true, avatar: true } }
                     },
                     orderBy: { createdAt: 'asc' }
                 }

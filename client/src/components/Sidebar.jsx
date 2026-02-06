@@ -35,8 +35,8 @@ const NavLink = ({ to, icon, text, isCollapsed, onClick }) => {
       to={to}
       onClick={onClick}
       className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 relative group ${isActive
-          ? 'bg-primary text-white shadow-lg shadow-primary/25'
-          : 'text-slate-400 hover:bg-slate-800/50 hover:text-white'
+        ? 'bg-primary text-white shadow-lg shadow-primary/25'
+        : 'text-slate-400 hover:bg-slate-800/50 hover:text-white'
         } ${isCollapsed ? 'justify-center px-0 w-12 mx-auto' : ''}`}
       title={isCollapsed ? text : ''}
     >
@@ -111,8 +111,12 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }) => {
           <div className="px-6 mb-8 mt-2">
             <div className="p-4 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl border border-white/5 shadow-inner group">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-primary font-bold border-2 border-primary/20 group-hover:border-primary/50 transition-all">
-                  {user?.name?.charAt(0).toUpperCase() || 'U'}
+                <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-primary font-bold border-2 border-primary/20 group-hover:border-primary/50 transition-all overflow-hidden">
+                  {user?.avatar ? (
+                    <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                  ) : (
+                    user?.name?.charAt(0).toUpperCase() || 'U'
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-white truncate leading-tight">{user?.name}</p>

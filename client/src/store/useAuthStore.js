@@ -46,6 +46,29 @@ const useAuthStore = create((set) => ({
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     set({ user: null, token: null, isAuthenticated: false });
+  },
+
+  updateProfile: async (data) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await api.put('/api/users/me', data);
+      const updatedUser = response.data.data;
+
+      // Normalize role to lowercase
+      if (updatedUser && updatedUser.role) {
+        updatedUser.role = updatedUser.role.toLowerCase();
+      }
+
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      set({ user: updatedUser, isLoading: false });
+      return { success: true, message: response.data.message };
+    } catch (error) {
+      set({
+        error: error.response?.data?.error || 'Profil güncellenemedi',
+        isLoading: false
+      });
+      return { success: false, error: error.response?.data?.error || 'Profil güncellenemedi' };
+    }
   }
 }));
 

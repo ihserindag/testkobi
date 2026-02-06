@@ -175,6 +175,7 @@ model User {
   activities    CustomerActivity[]
   messages      Message[]
   notifications Notification[]
+  avatar        String?
   assignedTasks Task[]
   customer      Customer?          @relation(fields: [customerId], references: [id])
 }
