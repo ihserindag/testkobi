@@ -27,16 +27,17 @@ const BriefingWidget = ({ data, loading, dismissed, onDismiss, onRefresh }) => {
 
   const bgGradient =
     alertLevel === 'critical'
-      ? 'bg-gradient-to-r from-red-600 to-orange-500 shadow-lg shadow-orange-500/20'
+      ? 'bg-gradient-to-br from-red-500 to-orange-600 shadow-xl shadow-red-500/10'
       : alertLevel === 'warning'
-        ? 'bg-gradient-to-r from-amber-500 to-orange-500 shadow-lg shadow-amber-500/20'
-        : 'bg-gradient-to-r from-indigo-600 to-purple-600 shadow-lg shadow-indigo-500/20';
+        ? 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-xl shadow-amber-500/10'
+        : 'bg-gradient-to-br from-primary to-indigo-600 shadow-xl shadow-primary/10';
 
   return (
     <div
-      className={`${bgGradient} rounded-2xl p-5 relative overflow-hidden mb-6 animate-in fade-in slide-in-from-top-4 duration-500 transition-all`}
+      className={`${bgGradient} rounded-radius-card p-6 relative overflow-hidden mb-8 animate-in fade-in slide-in-from-top-4 duration-700 transition-all group`}
     >
-      <div className="absolute inset-0 bg-white/5 pointer-events-none"></div>
+      <div className="absolute inset-0 bg-white/5 pointer-events-none group-hover:bg-white/10 transition-colors"></div>
+      <div className="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div className="relative z-10 flex flex-col xl:flex-row items-center justify-between gap-6">
         {/* Header */}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Sun, AlertCircle, CheckCircle2, TrendingUp, Calendar, ArrowRight } from 'lucide-react';
 import api from '../api/axios';
+import { Skeleton } from './ui/skeleton';
 
 const DailyBriefingModal = ({ onClose, userName }) => {
   const [data, setData] = useState(null);
@@ -93,28 +94,28 @@ const DailyBriefingModal = ({ onClose, userName }) => {
           <div className="p-8 space-y-8">
             <div className="flex gap-6">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex-1 bg-slate-50 rounded-2xl p-5 animate-pulse">
-                  <div className="h-6 w-6 bg-slate-200 rounded mb-3"></div>
-                  <div className="h-8 w-24 bg-slate-200 rounded mb-2"></div>
-                  <div className="h-4 w-16 bg-slate-200 rounded"></div>
+                <div key={i} className="flex-1 bg-slate-50 rounded-2xl p-5">
+                  <Skeleton className="h-6 w-6 rounded mb-3" />
+                  <Skeleton className="h-8 w-24 rounded mb-2" />
+                  <Skeleton className="h-4 w-16 rounded" />
                 </div>
               ))}
             </div>
             <div className="space-y-4">
-              <div className="h-4 w-32 bg-slate-100 rounded"></div>
+              <Skeleton className="h-4 w-32 rounded" />
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
                   className="flex items-center justify-between p-4 bg-slate-50 rounded-xl"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-2 h-2 bg-slate-200 rounded-full"></div>
+                    <Skeleton className="w-2 h-2 rounded-full" />
                     <div>
-                      <div className="h-4 w-40 bg-slate-200 rounded mb-2"></div>
-                      <div className="h-3 w-24 bg-slate-200 rounded"></div>
+                      <Skeleton className="h-4 w-40 rounded mb-2" />
+                      <Skeleton className="h-3 w-24 rounded" />
                     </div>
                   </div>
-                  <div className="h-4 w-20 bg-slate-200 rounded"></div>
+                  <Skeleton className="h-4 w-20 rounded" />
                 </div>
               ))}
             </div>

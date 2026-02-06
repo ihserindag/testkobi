@@ -15,71 +15,81 @@ const ProjectTasks = ({
 }) => {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex justify-between items-center">
-        <h3 className="font-bold text-lg text-slate-800">Proje Görevleri</h3>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h3 className="font-display font-black text-slate-800 text-2xl tracking-tighter uppercase">Proje Görevleri</h3>
+          <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">OPERASYONEL İŞ LİSTESİ VE SORUMLULUKLAR</p>
+        </div>
         {!isCustomer && (
           <button
             onClick={() => setShowTaskModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+            className="premium-button-primary shadow-primary/20"
           >
-            <Plus size={18} /> Yeni Görev
+            <Plus size={18} /> YENİ GÖREV
           </button>
         )}
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="premium-card overflow-hidden border-none shadow-premium/5">
         {project.tasks.length === 0 ? (
-          <div className="p-12 text-center text-slate-400">Henüz görev eklenmemiş.</div>
+          <div className="p-16 text-center">
+            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300">
+              <ListTodo size={32} />
+            </div>
+            <p className="text-slate-400 font-bold text-sm">Henüz görev eklenmemiş.</p>
+          </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-50">
             {project.tasks.map((task) => (
               <div
                 key={task.id}
-                className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors group"
+                className="p-6 flex items-center justify-between hover:bg-slate-50/50 transition-all duration-300 group"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-6">
                   <button
                     onClick={() =>
                       handleTaskStatusChange(task.id, task.status === 'DONE' ? 'TODO' : 'DONE')
                     }
-                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-                      task.status === 'DONE'
-                        ? 'bg-emerald-500 border-emerald-500 text-white'
-                        : 'border-slate-300 text-transparent hover:border-blue-500'
-                    }`}
+                    className={`w-7 h-7 rounded-radius-component border-2 flex items-center justify-center transition-all duration-300 ${task.status === 'DONE'
+                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg shadow-emerald-200'
+                        : 'bg-white border-slate-100 text-transparent hover:border-primary/50'
+                      }`}
                   >
                     <CheckCircle
-                      size={14}
+                      size={16}
                       fill={task.status === 'DONE' ? 'currentColor' : 'none'}
                     />
                   </button>
                   <div>
                     <p
-                      className={`font-medium ${task.status === 'DONE' ? 'text-slate-400 line-through' : 'text-slate-800'}`}
+                      className={`font-display font-black text-lg tracking-tight transition-colors ${task.status === 'DONE' ? 'text-slate-300 line-through decoration-emerald-500/30' : 'text-slate-800 group-hover:text-primary'}`}
                     >
                       {task.title}
                     </p>
-                    {task.dueDate && (
-                      <p className="text-xs text-slate-400 flex items-center gap-1 mt-1">
-                        <Calendar size={12} />
-                        {new Date(task.dueDate).toLocaleDateString('tr-TR')}
-                      </p>
-                    )}
+                    <div className="flex items-center gap-4 mt-1.5">
+                      {task.dueDate && (
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
+                          <Calendar size={12} className="text-slate-300" />
+                          {new Date(task.dueDate).toLocaleDateString('tr-TR')}
+                        </p>
+                      )}
 
-                    {task.assignee && (
-                      <p className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1">
-                        <User size={10} />
-                        {task.assignee.name}
-                      </p>
-                    )}
+                      {task.assignee && (
+                        <p className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/5 px-2 py-0.5 rounded-full border border-primary/10">
+                          <User size={12} />
+                          {task.assignee.name}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
                 {!isCustomer && (
                   <button
                     onClick={() => handleDeleteTask(task.id)}
-                    className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                    className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all duration-300 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0"
+                    title="Sil"
                   >
-                    <Trash2 size={18} />
+                    <Trash2 size={20} />
                   </button>
                 )}
               </div>

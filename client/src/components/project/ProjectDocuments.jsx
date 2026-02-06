@@ -17,14 +17,17 @@ const ProjectDocuments = ({
 }) => {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex justify-between items-center">
-        <h3 className="font-bold text-lg text-slate-800">Proje Dokümanları</h3>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h3 className="font-display font-black text-slate-800 text-2xl tracking-tighter uppercase">Proje Dokümanları</h3>
+          <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">DİJİTAL ARŞİV VE DOSYA YÖNETİMİ</p>
+        </div>
         {!isCustomer && (
           <button
             onClick={() => setShowDocModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+            className="premium-button-primary shadow-primary/20"
           >
-            <Plus size={18} /> Doküman Ekle
+            <Plus size={18} /> DOKÜMAN EKLE
           </button>
         )}
       </div>
@@ -34,18 +37,18 @@ const ProjectDocuments = ({
           project.documents.map((doc) => (
             <div
               key={doc.id}
-              className="bg-white p-4 rounded-xl border border-slate-200 hover:shadow-md transition-all group flex flex-col justify-between"
+              className="premium-card p-6 flex flex-col justify-between group hover:shadow-premium transition-all duration-300 border-none"
             >
-              <div className="flex items-start gap-4 mb-4">
-                <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500">
-                  {doc.type === 'LINK' ? <LinkIcon size={20} /> : <File size={20} />}
+              <div className="flex items-start gap-4 mb-6">
+                <div className="w-12 h-12 bg-primary/5 rounded-radius-component flex items-center justify-center text-primary shadow-inner group-hover:scale-110 transition-transform">
+                  {doc.type === 'LINK' ? <LinkIcon size={24} /> : <File size={24} />}
                 </div>
                 <div className="flex-1 overflow-hidden">
-                  <h4 className="font-bold text-slate-800 truncate" title={doc.name}>
+                  <h4 className="font-display font-black text-slate-800 truncate text-lg tracking-tight" title={doc.name}>
                     {doc.name}
                   </h4>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {new Date(doc.createdAt).toLocaleDateString()}
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
+                    {new Date(doc.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </p>
                 </div>
               </div>
@@ -54,24 +57,27 @@ const ProjectDocuments = ({
                   href={doc.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
+                  className="text-[10px] font-black text-primary hover:text-primary-dark uppercase tracking-widest flex items-center gap-2 group/link active:scale-95 transition-all"
                 >
-                  Görüntüle
+                  DOKÜMANI GÖR <File size={14} className="group-hover/link:translate-x-1 transition-transform" />
                 </a>
                 {!isCustomer && (
                   <button
                     onClick={() => handleDeleteDocument(doc.id)}
-                    className="text-slate-400 hover:text-red-500 transition-colors"
+                    className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all duration-300 opacity-0 group-hover:opacity-100"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={18} />
                   </button>
                 )}
               </div>
             </div>
           ))
         ) : (
-          <div className="col-span-full p-12 text-center text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">
-            Henüz doküman eklenmemiş.
+          <div className="col-span-full p-20 text-center premium-card border-none bg-slate-50/50 shadow-none">
+            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 text-slate-200 shadow-sm">
+              <File size={32} />
+            </div>
+            <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Henüz doküman eklenmemiş.</p>
           </div>
         )}
       </div>

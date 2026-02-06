@@ -16,89 +16,97 @@ const Settings = () => {
   });
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <h1 className="text-3xl font-bold text-slate-800 mb-8">Ayarlar</h1>
+    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-4xl font-display font-black text-slate-800 tracking-tighter">Sistem Ayarları</h1>
+          <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-1">PROFİL, GÜVENLİK VE SİSTEM YÖNETİMİ</p>
+        </div>
+      </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-4 min-h-[600px]">
+      <div className="premium-card overflow-hidden">
+        <div className="flex flex-col md:flex-row min-h-[600px]">
           {/* Sidebar */}
-          <div className="bg-slate-50 border-r border-slate-100 p-6 space-y-2 col-span-1">
-            <button
-              onClick={() => setActiveTab('profile')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'profile' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}
-            >
-              <User size={20} />
-              Profil
-            </button>
-            <button
-              onClick={() => setActiveTab('security')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'security' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}
-            >
-              <Lock size={20} />
-              Güvenlik
-            </button>
-            <button
-              onClick={() => setActiveTab('contracts')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'contracts' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}
-            >
-              <FileText size={20} />
-              Sözleşme Şablonları
-            </button>
+          <div className="w-full md:w-72 bg-slate-50/50 border-r border-slate-100 p-8 space-y-2">
+            {[
+              { id: 'profile', icon: User, label: 'PROFİL' },
+              { id: 'security', icon: Lock, label: 'GÜVENLİK' },
+              { id: 'contracts', icon: FileText, label: 'SÖZLEŞME ŞABLONLARI' },
+              { id: 'users', icon: User, label: 'KULLANICILAR', adminOnly: true }
+            ].map((tab) => {
+              if (tab.adminOnly && !isAdmin) return null;
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
 
-            {isAdmin && (
-              <button
-                onClick={() => setActiveTab('users')}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'users' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}
-              >
-                <User size={20} />
-                Kullanıcılar
-              </button>
-            )}
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full flex items-center gap-4 px-5 py-4 rounded-radius-component text-[11px] font-black tracking-widest transition-all ${isActive
+                      ? 'bg-white text-primary shadow-premium border border-slate-100'
+                      : 'text-slate-400 hover:text-slate-600 hover:bg-white/50'
+                    }`}
+                >
+                  <Icon size={18} className={isActive ? 'text-primary' : 'text-slate-300'} />
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Content */}
-          <div className="col-span-3 p-8">
+          <div className="flex-1 p-10 bg-white">
             {activeTab === 'profile' && (
-              <>
-                <h2 className="text-xl font-bold text-slate-800 mb-6">Profil Bilgileri</h2>
-                <div className="space-y-6">
-                  <div className="flex items-center gap-6 mb-8">
-                    <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-3xl font-bold">
-                      {user?.name?.charAt(0) || 'A'}
+              <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                <div className="mb-10">
+                  <h2 className="text-2xl font-display font-black text-slate-800 tracking-tighter">Profil Bilgileri</h2>
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-1">KİŞİSEL BİLGİLERİNİZİ GÜNCELLEYİN</p>
+                </div>
+
+                <div className="space-y-8">
+                  <div className="flex items-center gap-8 mb-12">
+                    <div className="relative group">
+                      <div className="w-28 h-28 rounded-radius-component bg-primary/5 border-2 border-primary/10 flex items-center justify-center text-primary text-4xl font-black shadow-inner overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                        {user?.name?.charAt(0) || 'A'}
+                      </div>
+                      <div className="absolute -bottom-2 -right-2 bg-white p-2 rounded-lg shadow-premium border border-slate-100 text-slate-400">
+                        <User size={16} />
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-black text-slate-800">{user?.name}</h4>
+                      <p className="text-sm text-slate-400 font-bold uppercase tracking-wider">{user?.role}</p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">
-                        Ad Soyad
-                      </label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-3">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">AD SOYAD</label>
                       <input
                         type="text"
-                        value={formData.name}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none"
+                        defaultValue={formData.name}
+                        className="w-full px-5 py-4 rounded-radius-component border-2 border-slate-100 focus:border-primary focus:bg-white bg-slate-50/50 outline-none font-bold text-slate-700 transition-all shadow-sm focus:shadow-premium"
                       />
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">
-                        E-posta
-                      </label>
+                    <div className="space-y-3">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">E-POSTA ADRESİ</label>
                       <input
                         type="email"
                         value={formData.email}
                         disabled
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-500"
+                        className="w-full px-5 py-4 rounded-radius-component border-2 border-slate-100 bg-slate-50 text-slate-400 font-bold outline-none cursor-not-allowed"
                       />
                     </div>
                   </div>
-                  <div className="pt-6 border-t border-slate-100 flex justify-end">
-                    <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-lg shadow-blue-200 flex items-center gap-2">
+
+                  <div className="pt-8 border-t border-slate-50 flex justify-end">
+                    <button className="premium-button-primary px-10 shadow-primary/20">
                       <Save size={20} />
-                      Değişiklikleri Kaydet
+                      DEĞİŞİKLİKLERİ KAYDET
                     </button>
                   </div>
                 </div>
-              </>
+              </div>
             )}
 
             {activeTab === 'contracts' && <ContractTemplateManager />}

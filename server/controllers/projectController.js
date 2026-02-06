@@ -162,24 +162,35 @@ exports.getProjectDetails = async (req, res, next) => {
             include: {
                 customer: true,
                 tasks: {
+                    take: 50, // Limit initial load
                     orderBy: { id: 'desc' },
                     include: {
                         assignee: { select: { id: true, name: true } }
                     }
                 },
                 steps: { orderBy: { order: 'asc' } },
-                timeline: { orderBy: { date: 'asc' } },
+                timeline: { take: 20, orderBy: { date: 'desc' } }, // Reverse order for recent activities
                 documents: { orderBy: { createdAt: 'desc' } },
                 comments: {
+                    take: 20,
                     include: { user: { select: { name: true } } },
                     orderBy: { createdAt: 'desc' }
                 },
                 logs: {
+                    take: 20,
                     include: { user: { select: { name: true } } },
                     orderBy: { createdAt: 'desc' }
                 },
                 milestones: {
                     orderBy: { order: 'asc' }
+                },
+                _count: {
+                    select: {
+                        tasks: true,
+                        steps: true,
+                        documents: true,
+                        comments: true
+                    }
                 }
             }
         });

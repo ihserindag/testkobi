@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import FeatureInfo from '../components/FeatureInfo';
 import useAuthStore from '../store/useAuthStore';
+import { Skeleton } from '../components/ui/skeleton';
 
 const CustomerMessages = () => {
   const { user } = useAuthStore();
@@ -119,7 +120,19 @@ const CustomerMessages = () => {
     }
   };
 
-  if (loading) return <div className="p-8 text-center text-slate-500">Yükleniyor...</div>;
+  if (loading) {
+    return (
+      <div className="max-w-6xl mx-auto space-y-6">
+        <Skeleton className="h-32 w-full rounded-[2rem]" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-[600px]">
+          <Skeleton className="h-full rounded-[2rem]" />
+          <div className="lg:col-span-2">
+            <Skeleton className="h-full rounded-[2rem]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-500">
@@ -166,13 +179,12 @@ const CustomerMessages = () => {
                 >
                   <div className="flex justify-between items-start">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase ${
-                        ticket.status === 'OPEN'
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase ${ticket.status === 'OPEN'
                           ? 'bg-emerald-100 text-emerald-700'
                           : ticket.status === 'CLOSED'
                             ? 'bg-slate-200 text-slate-600'
                             : 'bg-blue-100 text-blue-700'
-                      }`}
+                        }`}
                     >
                       {ticket.status}
                     </span>
@@ -232,11 +244,10 @@ const CustomerMessages = () => {
                     </div>
                   ) : (
                     <div
-                      className={`px-3 py-1 rounded-full text-[10px] font-bold ${
-                        selectedTicket.priority === 'HIGH' || selectedTicket.priority === 'URGENT'
+                      className={`px-3 py-1 rounded-full text-[10px] font-bold ${selectedTicket.priority === 'HIGH' || selectedTicket.priority === 'URGENT'
                           ? 'bg-red-100 text-red-700'
                           : 'bg-blue-100 text-blue-700'
-                      }`}
+                        }`}
                     >
                       ÖNCELİK: {selectedTicket.priority}
                     </div>
@@ -251,11 +262,10 @@ const CustomerMessages = () => {
                   return (
                     <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                       <div
-                        className={`max-w-[80%] p-4 rounded-3xl ${
-                          isMe
+                        className={`max-w-[80%] p-4 rounded-3xl ${isMe
                             ? 'bg-slate-900 text-white rounded-tr-none'
                             : 'bg-white text-slate-800 rounded-tl-none border border-slate-100 shadow-sm'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-[10px] font-bold opacity-70">

@@ -44,6 +44,7 @@ const syncCustomerUser = async (customer, password) => {
 
 exports.getCustomers = async (req, res, next) => {
     try {
+        const isAll = req.query.all === 'true';
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         const skip = (page - 1) * limit;
@@ -55,7 +56,16 @@ exports.getCustomers = async (req, res, next) => {
 
         if (req.user && req.user.role === 'customer' && req.user.customerId) {
             where.id = req.user.customerId;
-            if (where.isDeleted) return res.json(success({ customers: [], pagination: { total: 0, page, limit, totalPages: 0 } }));
+        }
+
+        // Lightweight fetch for dropdowns
+        if (isAll) {
+            const customers = await prisma.customer.findMany({
+                where,
+                select: { id: true, companyName: true, contactName: true },
+                orderBy: { companyName: 'asc' }
+            });
+            return res.json(success({ customers }));
         }
 
         const [customers, total] = await Promise.all([
@@ -90,7 +100,7 @@ exports.getCustomers = async (req, res, next) => {
     }
 };
 
-exports.createCustomer = async (req, res) => {
+exports.createCustomer = async (req, res, next) => {
     try {
         if (req.user.role === 'customer') {
             return res.status(403).json({ error: 'Yetkisiz işlem' });
@@ -101,8 +111,6 @@ exports.createCustomer = async (req, res) => {
             naceCode, foundationDate, employeeCount, annualRevenue, chamber,
             pastSupports, notes
         } = req.body;
-
-
 
         // Data is already sanitized and transformed by Zod middleware
         // Remove UI-only fields that don't exist in database schema
@@ -127,9 +135,6 @@ exports.createCustomer = async (req, res) => {
             pastSupports: rawData.pastSupports || null,
             notes: rawData.notes || null
         };
-
-        // Ensure authorizedPersonPassword is properly set for sync if coming from body
-        // (Zod transforms allow it through if valid)
 
         const newCustomer = await prisma.customer.create({
             data: customerData
@@ -195,7 +200,7 @@ exports.updateCustomer = async (req, res, next) => {
     }
 };
 
-exports.getCustomerDetails = async (req, res) => {
+exports.getCustomerDetails = async (req, res, next) => {
     try {
         const { id } = req.params;
         const customer = await prisma.customer.findUnique({
@@ -203,8 +208,7 @@ exports.getCustomerDetails = async (req, res) => {
             include: {
                 projects: {
                     include: {
-                        tasks: true,
-                        steps: true
+                        _count: { select: { tasks: true, steps: true } }
                     },
                     orderBy: {
                         updatedAt: 'desc'

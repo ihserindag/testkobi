@@ -9,6 +9,7 @@ import AiButton from '../components/AiButton';
 import AiAssistantModal from '../components/AiAssistantModal';
 import VisualFunnel from '../components/VisualFunnel';
 import PageHeader from '../components/PageHeader';
+import { Skeleton } from '../components/ui/skeleton';
 
 // Dashboard Modular Widgets
 import DashboardStats from '../components/dashboard/DashboardStats';
@@ -16,6 +17,7 @@ import RevenueChart from '../components/dashboard/RevenueChart';
 import BriefingWidget from '../components/dashboard/BriefingWidget';
 import RiskReportWidget from '../components/dashboard/RiskReportWidget';
 import RecentInvoices from '../components/dashboard/RecentInvoices';
+import SmartAlerts from '../components/dashboard/SmartAlerts';
 
 /**
  * Kobi CRM Ana Paneli (Dashboard) - Refactored Version
@@ -208,12 +210,27 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="bg-white p-4 rounded-full shadow-xl mb-4 inline-block">
-            <LayoutDashboard className="h-8 w-8 text-blue-600 animate-pulse" />
+      <div className="space-y-8 p-1">
+        <Skeleton className="h-[120px] w-full rounded-[2rem]" />
+        <Skeleton className="h-[100px] w-full rounded-[2rem]" />
+        <div className="flex justify-between items-center mb-6">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-10 w-48 rounded-[1rem]" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="h-32 rounded-[2rem]" />
+              ))}
+            </div>
+            <Skeleton className="h-[400px] rounded-[2rem]" />
+            <Skeleton className="h-[300px] rounded-[2rem]" />
           </div>
-          <h2 className="text-lg font-bold text-slate-800">Panel Yükleniyor...</h2>
+          <div className="space-y-8">
+            <Skeleton className="h-[500px] rounded-[2rem]" />
+            <Skeleton className="h-[300px] rounded-[2rem]" />
+          </div>
         </div>
       </div>
     );
@@ -237,22 +254,11 @@ const Dashboard = () => {
         onToggleExpand={() => setIsRiskExpanded(!isRiskExpanded)}
       />
 
-      {/* 2. Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div className="flex items-center gap-3">
           <PageHeader
             title="Sisteme Genel Bakış"
             subtitle="İşletmenizin performansını ve önemli metrikleri takip edin."
-          />
-          <FeatureInfo
-            title="Dashboard Rehberi"
-            description="Panelinizdeki verilerin ne anlama geldiğini öğrenin."
-            steps={[
-              'Üst kısımdaki kartlar temel metrikleri gösterir.',
-              'Gelir grafiği aylık tahsilat performansını yansıtır.',
-              'Proje Durumları pastası iş yükünüzü analiz eder.',
-              'Günlük brifing ile güne hazır başlayın.'
-            ]}
           />
         </div>
 
@@ -260,14 +266,12 @@ const Dashboard = () => {
           <AiButton
             onClick={handleAiAnalysis}
             label="AI Analizi Başlat"
-            className="shadow-xl shadow-indigo-200/50"
+            className="shadow-xl shadow-indigo-200/50 rounded-radius-component"
           />
-          <button className="bg-white text-slate-600 px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 border border-slate-200 hover:bg-slate-50 transition-all">
-            <Filter size={18} />
-            <span className="hidden sm:inline">Filtrele</span>
-          </button>
         </div>
       </div>
+
+      <SmartAlerts stats={stats} loading={loading} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column (Stats & Charts) */}

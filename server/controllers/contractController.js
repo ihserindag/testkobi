@@ -38,16 +38,40 @@ exports.deleteTemplate = async (req, res) => {
 };
 
 // --- CONTRACTS ---
-exports.getContracts = async (req, res) => {
+exports.getContracts = async (req, res, next) => {
     try {
-        const contracts = await prisma.contract.findMany({
-            include: {
-                customer: { select: { companyName: true, contactName: true } },
-                project: { select: { name: true } }
-            },
-            orderBy: { createdAt: 'desc' }
-        });
-        res.json(success(contracts));
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const where = {};
+        if (req.user.role === 'customer' && req.user.customerId) {
+            where.customerId = req.user.customerId;
+        }
+
+        const [contracts, total] = await Promise.all([
+            prisma.contract.findMany({
+                where,
+                include: {
+                    customer: { select: { companyName: true, contactName: true } },
+                    project: { select: { name: true } }
+                },
+                orderBy: { createdAt: 'desc' },
+                skip,
+                take: limit
+            }),
+            prisma.contract.count({ where })
+        ]);
+
+        res.json(success({
+            contracts,
+            pagination: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit)
+            }
+        }));
     } catch (error) {
         next(error);
     }

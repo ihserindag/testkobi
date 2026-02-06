@@ -78,8 +78,8 @@ const Projects = () => {
 
   const fetchCustomers = async () => {
     try {
-      const res = await api.get('/api/customers');
-      setCustomers(res.data.data || res.data);
+      const res = await api.get('/api/customers?all=true');
+      setCustomers(res.data.data?.customers || res.data.customers || res.data);
     } catch (error) {
       console.error(error);
     }
@@ -170,98 +170,78 @@ const Projects = () => {
 
   return (
     <div>
-      <div className="flex items-center gap-3 mb-8">
-        <PageHeader title="Projeler" subtitle="Tüm projelerinizi buradan yönetin ve takip edin." />
-        <FeatureInfo
-          title="Proje Yönetimi"
-          description="Projelerinizin durumunu, görevlerini ve dokümanlarını buradan organize edebilirsiniz."
-          steps={[
-            "Yeni proje oluşturmak için 'Yeni Proje' butonunu kullanın.",
-            'Durum filtrelerini (Aktif, Planlanan) kullanarak listenizi sadeleştirin.',
-            'Proje kartına tıklayarak detaylı timeline ve görevlere ulaşın.'
-          ]}
-        />
-      </div>
-
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-        <div className="flex gap-2 p-1 bg-slate-100 rounded-xl">
-          <button
-            onClick={() => setFilterStatus('ALL')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filterStatus === 'ALL' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            Tümü
-          </button>
-          <button
-            onClick={() => setFilterStatus('ACTIVE')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filterStatus === 'ACTIVE' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            Aktif
-          </button>
-          <button
-            onClick={() => setFilterStatus('PLANNED')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filterStatus === 'PLANNED' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            Planlanan
-          </button>
-          <button
-            onClick={() => setFilterStatus('PASSIVE')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filterStatus === 'PASSIVE' ? 'bg-white text-slate-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            Pasif
-          </button>
-          <button
-            onClick={() => setFilterStatus('COMPLETED')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filterStatus === 'COMPLETED' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            Tamamlanan
-          </button>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="bg-slate-100 p-1 rounded-lg flex items-center">
-            <button
-              onClick={() => setView('grid')}
-              className={`p-2 rounded-md transition-all ${view === 'grid' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
-              title="Liste Görünümü"
-            >
-              <Grid size={18} />
-            </button>
-            <button
-              onClick={() => setView('calendar')}
-              className={`p-2 rounded-md transition-all ${view === 'calendar' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
-              title="Takvim Görünümü"
-            >
-              <CalendarDays size={18} />
-            </button>
-          </div>
+      <div className="flex items-center justify-between mb-10">
+        <PageHeader title="Projeler" />
+        <div className="flex items-center gap-4">
           <button
             onClick={() => setShowTemplateManager(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-slate-200 text-slate-700 rounded-xl hover:border-slate-300 hover:bg-slate-50 transition-all font-bold text-sm"
+            className="premium-button-secondary py-2.5 text-xs border-slate-200"
           >
-            <LayoutTemplate size={18} /> Şablonlar
+            <LayoutTemplate size={18} /> ŞABLONLAR
           </button>
           {user?.role !== 'customer' && (
             <button
               onClick={() => setShowModal(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-blue-100 transition-all"
+              className="premium-button-primary shadow-primary/20"
             >
-              <Briefcase size={18} /> Yeni Proje
+              <Plus size={20} /> YENİ PROJE
             </button>
           )}
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-10">
+        <div className="flex gap-2 p-1.5 bg-slate-100 rounded-radius-component border border-slate-200/50">
+          {[
+            { id: 'ALL', label: 'TÜMÜ', color: 'text-primary' },
+            { id: 'ACTIVE', label: 'AKTİF', color: 'text-emerald-600' },
+            { id: 'PLANNED', label: 'PLANLANAN', color: 'text-amber-600' },
+            { id: 'PASSIVE', label: 'PASİF', color: 'text-slate-500' },
+            { id: 'COMPLETED', label: 'TAMAMLANDI', color: 'text-blue-600' }
+          ].map((status) => (
+            <button
+              key={status.id}
+              onClick={() => setFilterStatus(status.id)}
+              className={`px-5 py-2 rounded-radius-component text-[11px] font-black tracking-widest transition-all ${filterStatus === status.id
+                  ? `bg-white shadow-premium ${status.color}`
+                  : 'text-slate-400 hover:text-slate-600'
+                }`}
+            >
+              {status.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div className="bg-slate-100 p-1 rounded-radius-component flex items-center border border-slate-200/50">
+            <button
+              onClick={() => setView('grid')}
+              className={`p-2.5 rounded-lg transition-all ${view === 'grid' ? 'bg-white shadow-premium text-primary' : 'text-slate-400 hover:text-slate-600'}`}
+              title="Liste Görünümü"
+            >
+              <Grid size={20} />
+            </button>
+            <button
+              onClick={() => setView('calendar')}
+              className={`p-2.5 rounded-lg transition-all ${view === 'calendar' ? 'bg-white shadow-premium text-primary' : 'text-slate-400 hover:text-slate-600'}`}
+              title="Takvim Görünümü"
+            >
+              <CalendarDays size={20} />
+            </button>
+          </div>
         </div>
       </div>
 
       {view === 'grid' ? (
         filteredProjects.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}
-                  className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative"
+                  className="premium-card p-8 group relative"
                 >
-                  {/* Action Buttons */}
-                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                  <div className="absolute top-6 right-6 flex gap-1 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
                     <button
                       onClick={(e) => {
                         e.preventDefault();
@@ -272,7 +252,7 @@ const Projects = () => {
                           projectName: project.name
                         });
                       }}
-                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors bg-white shadow-sm border border-slate-100"
+                      className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors bg-white shadow-sm border border-slate-100"
                       title="Sil"
                     >
                       <Trash2 size={16} />
@@ -286,17 +266,16 @@ const Projects = () => {
                     }}
                     className="cursor-pointer"
                   >
-                    <div className="flex justify-between items-start mb-4">
+                    <div className="flex justify-between items-start mb-6">
                       <div
-                        className={`p-3 rounded-2xl ${
-                          project.status === 'COMPLETED'
-                            ? 'bg-emerald-100 text-emerald-600'
+                        className={`p-4 rounded-radius-component border transition-all duration-300 group-hover:scale-110 ${project.status === 'COMPLETED'
+                            ? 'bg-emerald-50 border-emerald-100 text-emerald-500'
                             : project.status === 'ACTIVE'
-                              ? 'bg-blue-100 text-blue-600'
+                              ? 'bg-primary/5 border-primary/10 text-primary'
                               : project.status === 'PASSIVE'
-                                ? 'bg-slate-100 text-slate-400'
-                                : 'bg-amber-100 text-amber-600'
-                        }`}
+                                ? 'bg-slate-50 border-slate-100 text-slate-400'
+                                : 'bg-amber-50 border-amber-100 text-amber-500'
+                          }`}
                       >
                         {project.status === 'COMPLETED' ? (
                           <CheckCircle2 size={24} />
@@ -307,43 +286,46 @@ const Projects = () => {
                         )}
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${
-                          project.status === 'COMPLETED'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                        className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest ${project.status === 'COMPLETED'
+                            ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
                             : project.status === 'ACTIVE'
-                              ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                              ? 'bg-primary text-white shadow-lg shadow-primary/20'
                               : project.status === 'PASSIVE'
-                                ? 'bg-slate-50 text-slate-500 border border-slate-200'
-                                : 'bg-amber-50 text-amber-700 border border-amber-100'
-                        }`}
+                                ? 'bg-slate-100 text-slate-500'
+                                : 'bg-amber-500 text-white shadow-lg shadow-amber-500/20'
+                          }`}
                       >
                         {project.status === 'COMPLETED'
                           ? 'TAMAMLANDI'
                           : project.status === 'ACTIVE'
-                            ? 'DEVAM EDİYOR'
+                            ? 'AKTİF'
                             : project.status === 'PASSIVE'
                               ? 'PASİF'
-                              : 'PLANLANIYOR'}
+                              : 'PLANLANAN'}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">
+                    <h3 className="text-xl font-display font-black text-slate-800 mb-2 truncate group-hover:text-primary transition-colors leading-tight">
                       {project.name}
                     </h3>
-                    <p className="text-slate-500 text-sm mb-6 line-clamp-2 h-10">
-                      {project.description || 'Açıklama girilmemiş.'}
+                    <p className="text-slate-500 text-xs font-medium mb-8 line-clamp-2 leading-relaxed">
+                      {project.description || 'Proje açıklaması henüz girilmemiş.'}
                     </p>
 
-                    <div className="space-y-3 pt-4 border-t border-slate-50">
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Briefcase size={16} className="mr-2 text-slate-400" />
-                        <span className="font-medium line-clamp-1">
-                          {project.customer?.companyName || 'Müşteri Belirtilmemiş'}
+                    <div className="space-y-4 pt-6 border-t border-slate-50">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-radius-component bg-slate-50 flex items-center justify-center text-slate-300">
+                          <Briefcase size={18} />
+                        </div>
+                        <span className="text-sm font-bold text-slate-600 truncate">
+                          {project.customer?.companyName || 'MÜŞTERİ BELİRTİLMEMİŞ'}
                         </span>
                       </div>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Calendar size={16} className="mr-2 text-slate-400" />
-                        <span className="font-medium">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-radius-component bg-slate-50 flex items-center justify-center text-slate-300">
+                          <Calendar size={18} />
+                        </div>
+                        <span className="text-sm font-bold text-slate-600">
                           {project.startDate
                             ? new Date(project.startDate).toLocaleDateString('tr-TR')
                             : '-'}
@@ -358,9 +340,9 @@ const Projects = () => {
                           e.stopPropagation();
                           handleActivateProject(project.id);
                         }}
-                        className="mt-6 w-full py-3 bg-emerald-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100"
+                        className="mt-8 w-full premium-button-primary py-3 active:scale-95 shadow-emerald-500/20 bg-emerald-600 hover:bg-emerald-700"
                       >
-                        <Plus size={18} /> Projeyi Başlat
+                        <Plus size={18} /> PROJEYİ BAŞLAT
                       </button>
                     )}
                   </div>

@@ -1,7 +1,13 @@
-import { cn } from '../../lib/utils';
+import React from 'react';
 
-function Skeleton({ className, ...props }) {
-  return <div className={cn('animate-pulse rounded-md bg-muted/50', className)} {...props} />;
-}
-
-export { Skeleton };
+export const Skeleton = ({ className, width, height, circle }) => {
+  return (
+    <div
+      className={`skeleton ${className} ${circle ? 'rounded-full' : ''}`}
+      style={{
+        width: width || '100%',
+        height: height || '1rem',
+      }}
+    />
+  );
+};

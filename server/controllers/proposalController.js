@@ -8,21 +8,38 @@ const logger = require('../utils/logger');
  */
 exports.getProposals = async (req, res, next) => {
     try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
         const where = {};
         if (req.user.role === 'customer' && req.user.customerId) {
             where.customerId = req.user.customerId;
         }
 
-        const proposals = await prisma.proposal.findMany({
-            where,
-            include: {
-                customer: { select: { companyName: true, contactName: true } },
-                project: { select: { id: true, name: true, status: true } }
-            },
-            orderBy: { updatedAt: 'desc' }
-        });
+        const [proposals, total] = await Promise.all([
+            prisma.proposal.findMany({
+                where,
+                include: {
+                    customer: { select: { companyName: true, contactName: true } },
+                    project: { select: { id: true, name: true, status: true } }
+                },
+                orderBy: { updatedAt: 'desc' },
+                skip,
+                take: limit
+            }),
+            prisma.proposal.count({ where })
+        ]);
 
-        res.json(success(proposals));
+        res.json(success({
+            proposals,
+            pagination: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit)
+            }
+        }));
     } catch (error) {
         logger.error('Teklif listeleme hatası: %s', error.message);
         next(error);

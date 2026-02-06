@@ -92,43 +92,45 @@ const ProjectPaymentPlan = ({ project, isCustomer, onRefresh }) => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <div className="text-slate-500 text-xs font-medium uppercase tracking-wider mb-1">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="premium-card p-6 border-none shadow-premium/5 group hover:shadow-premium transition-all duration-500">
+          <div className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1.5 leading-none">
             Toplam Sözleşme
           </div>
-          <div className="text-2xl font-bold text-slate-800">
+          <div className="text-3xl font-display font-black text-slate-800 tracking-tighter group-hover:text-primary transition-colors">
             {contractAmount.toLocaleString('tr-TR')} ₺
           </div>
         </div>
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <div className="text-slate-500 text-xs font-medium uppercase tracking-wider mb-1">
+        <div className="premium-card p-6 border-none shadow-premium/5 group hover:shadow-premium transition-all duration-500">
+          <div className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1.5 leading-none">
             Planlanan Toplam
           </div>
           <div
-            className={`text-2xl font-bold ${totalPlanned > contractAmount ? 'text-red-600' : 'text-blue-600'}`}
+            className={`text-3xl font-display font-black tracking-tighter ${totalPlanned > contractAmount ? 'text-red-500' : 'text-blue-500'}`}
           >
             {totalPlanned.toLocaleString('tr-TR')} ₺
           </div>
           {contractAmount > 0 && (
-            <div className="text-xs mt-1 text-slate-400">
+            <div className="text-[10px] mt-2 font-black uppercase tracking-widest text-slate-300">
               {remainingBudget > 0
-                ? `${remainingBudget.toLocaleString('tr-TR')} ₺ daha planlanabilir`
+                ? `${remainingBudget.toLocaleString('tr-TR')} ₺ BAKİYE PLANLANABİLİR`
                 : totalPlanned > contractAmount
-                  ? 'Bütçe aşıldı!'
-                  : 'Tamamı planlandı'}
+                  ? 'BÜTÇE AŞILDI!'
+                  : 'TAMAMI PLANLANDI'}
             </div>
           )}
         </div>
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <div className="text-slate-500 text-xs font-medium uppercase tracking-wider mb-1">
+        <div className="premium-card p-6 border-none shadow-premium/5 group hover:shadow-premium transition-all duration-500">
+          <div className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1.5 leading-none">
             Gerçekleşen Tahsilat
           </div>
-          <div className="text-2xl font-bold text-emerald-600">
+          <div className="text-3xl font-display font-black text-emerald-500 tracking-tighter">
             {totalPaid.toLocaleString('tr-TR')} ₺
           </div>
-          <div className="text-xs mt-1 text-slate-400">
-            Planın %{totalPlanned > 0 ? Math.round((totalPaid / totalPlanned) * 100) : 0} tamamlandı
+          <div className="text-[10px] mt-2 font-black uppercase tracking-widest text-emerald-600/60 flex items-center gap-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+            PLANIN %{totalPlanned > 0 ? Math.round((totalPaid / totalPlanned) * 100) : 0} TAMAMLANDI
           </div>
         </div>
       </div>
@@ -144,89 +146,98 @@ const ProjectPaymentPlan = ({ project, isCustomer, onRefresh }) => {
       )}
 
       {/* Milestones List */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-          <h3 className="font-bold text-slate-800 flex items-center gap-2">
-            <Calendar size={18} className="text-blue-500" />
-            Ödeme Takvimi
-          </h3>
+      <div className="premium-card overflow-hidden border-none shadow-premium/5">
+        <div className="px-10 py-6 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
+          <div>
+            <h3 className="font-display font-black text-slate-800 text-xl tracking-tighter uppercase flex items-center gap-3">
+              <Calendar size={20} className="text-primary" />
+              Ödeme Takvimi
+            </h3>
+            <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">TAHSİLAT DÖNGÜSÜ VE MİLESTONELAR</p>
+          </div>
           {!isCustomer && (
             <button
               onClick={() => handleOpenModal()}
-              className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1 font-medium shadow-sm hover:shadow"
+              className="premium-button-primary shadow-primary/20 py-2.5"
             >
-              <Plus size={16} /> Yeni Plan Ekle
+              <Plus size={18} /> YENİ PLAN EKLE
             </button>
           )}
         </div>
 
         {milestones.length > 0 ? (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-50">
             {milestones.map((milestone) => (
               <div
                 key={milestone.id}
-                className={`p-4 hover:bg-slate-50 transition-colors flex items-center justify-between ${milestone.isPaid ? 'bg-emerald-50/30' : ''}`}
+                className={`p-8 hover:bg-slate-50/50 transition-all duration-300 flex items-center justify-between group ${milestone.isPaid ? 'bg-emerald-50/20' : ''}`}
               >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-8">
                   <div
                     onClick={() => !isCustomer && handleToggleStatus(milestone)}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all ${
-                      milestone.isPaid
-                        ? 'bg-emerald-100 text-emerald-600 shadow-sm'
-                        : 'bg-white border-2 border-slate-200 text-slate-300 hover:border-slate-300'
-                    }`}
+                    className={`w-14 h-14 rounded-radius-component flex items-center justify-center cursor-pointer transition-all duration-500 shadow-inner group/status ${milestone.isPaid
+                      ? 'bg-emerald-500 text-white shadow-emerald-200'
+                      : 'bg-white border-2 border-slate-100 text-slate-200 hover:border-primary/30 hover:text-primary/30'
+                      }`}
                   >
                     <CheckCircle
-                      size={20}
-                      className={milestone.isPaid ? 'opacity-100' : 'opacity-0 hover:opacity-100'}
+                      size={28}
+                      className={`transition-all duration-500 ${milestone.isPaid ? 'scale-110 rotate-0' : 'scale-75 -rotate-12 group-hover/status:scale-100 group-hover/status:rotate-0'}`}
                     />
                   </div>
                   <div>
-                    <div className="font-bold text-slate-800 flex items-center gap-2">
+                    <div className="font-display font-black text-slate-800 text-xl tracking-tight flex items-center gap-4">
                       {milestone.title}
                       {milestone.isPaid && (
-                        <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-black bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
                           ÖDENDİ
                         </span>
                       )}
                     </div>
-                    <div className="text-sm text-slate-500 flex items-center gap-3 mt-0.5">
-                      <span className="flex items-center gap-1">
-                        <Calendar size={12} />
-                        {milestone.dueDate
-                          ? new Date(milestone.dueDate).toLocaleDateString('tr-TR')
-                          : 'Tarih Yok'}
-                      </span>
-                      {milestone.description && <span>• {milestone.description}</span>}
+                    <div className="flex items-center gap-6 mt-2">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
+                        <Calendar size={12} className="text-slate-300" />
+                        VADE: {milestone.dueDate
+                          ? new Date(milestone.dueDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+                          : 'BELİRTİLMEDİ'}
+                      </p>
+                      {milestone.description && (
+                        <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest italic flex items-center gap-2">
+                          <AlertCircle size={12} />
+                          {milestone.description}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-10">
                   <div className="text-right">
-                    <div className="font-bold text-slate-800 text-lg">
+                    <div className="font-display font-black text-slate-800 text-2xl tracking-tighter group-hover:text-primary transition-colors">
                       {milestone.amount.toLocaleString('tr-TR')} ₺
                     </div>
                     {milestone.isPaid && milestone.paidDate && (
-                      <div className="text-xs text-emerald-600 font-medium">
-                        Tahsilat: {new Date(milestone.paidDate).toLocaleDateString('tr-TR')}
+                      <div className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mt-1">
+                        TAHSİLAT: {new Date(milestone.paidDate).toLocaleDateString('tr-TR')}
                       </div>
                     )}
                   </div>
 
                   {!isCustomer && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0">
                       <button
                         onClick={() => handleOpenModal(milestone)}
-                        className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        className="p-2 text-slate-300 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                        title="Düzenle"
                       >
-                        <Edit2 size={16} />
+                        <Edit2 size={20} />
                       </button>
                       <button
                         onClick={() => handleDelete(milestone.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                        title="Sil"
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={20} />
                       </button>
                     </div>
                   )}
@@ -235,17 +246,17 @@ const ProjectPaymentPlan = ({ project, isCustomer, onRefresh }) => {
             ))}
           </div>
         ) : (
-          <div className="p-12 text-center text-slate-400">
-            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300">
+          <div className="p-20 text-center">
+            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-200">
               <Banknote size={32} />
             </div>
-            <p>Henüz bir ödeme planı oluşturulmamış.</p>
+            <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Henüz bir ödeme planı oluşturulmamış.</p>
             {!isCustomer && (
               <button
                 onClick={() => handleOpenModal()}
-                className="text-blue-600 font-medium hover:underline mt-2"
+                className="text-primary font-black uppercase tracking-widest text-[10px] mt-4 hover:underline"
               >
-                İlk kalemi ekle
+                İLK KALEMİ EKLE
               </button>
             )}
           </div>

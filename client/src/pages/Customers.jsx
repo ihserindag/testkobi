@@ -292,15 +292,14 @@ const Customers = () => {
     <div>
       <PageHeader
         title="Müşteriler"
-        description="Tüm müşteri listesi ve yönetimi"
         icon={Users}
         actions={
           <button
             onClick={() => handleOpenModal()}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-medium transition-colors flex items-center gap-2 shadow-lg shadow-blue-200"
+            className="premium-button-primary shadow-primary/20"
           >
             <Plus size={20} />
-            Yeni Müşteri
+            Yenİ Müşterİ
           </button>
         }
       />
@@ -323,25 +322,26 @@ const Customers = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2 overflow-x-auto pb-4 mb-2">
+      <div className="flex gap-3 overflow-x-auto pb-6 mb-4 custom-scrollbar">
         {['ALL', 'POTENTIAL', 'CONTACTED', 'PROPOSAL', 'CLOSED'].map((status) => {
           const count =
             status === 'ALL'
               ? customers.length
               : customers.filter((c) => c.leadStatus === status).length;
+          const statusDetail = getStatusInfo(status);
+          const isActive = filterStatus === status;
           return (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex items-center gap-2 ${
-                filterStatus === status
-                  ? 'bg-slate-800 text-white shadow-md'
-                  : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
-              }`}
+              className={`px-5 py-2.5 rounded-radius-component text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap flex items-center gap-2.5 border ${isActive
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xl shadow-slate-900/10'
+                  : 'bg-white text-slate-400 hover:text-slate-600 border-slate-100 hover:border-slate-200'
+                }`}
             >
-              {status === 'ALL' ? 'Tümü' : getStatusInfo(status).label}
+              {status === 'ALL' ? 'TÜMÜ' : statusDetail.label.toUpperCase()}
               <span
-                className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${filterStatus === status ? 'bg-slate-600 text-white' : 'bg-slate-100 text-slate-500'}`}
+                className={`px-2 py-0.5 rounded-md text-[10px] font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-50 text-slate-400'}`}
               >
                 {count}
               </span>
@@ -350,16 +350,16 @@ const Customers = () => {
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {filteredCustomers.map((customer) => {
           const statusInfo = getStatusInfo(customer.leadStatus);
           return (
             <div
               key={customer.id}
               onClick={() => navigate(`/customers/${customer.id}`)}
-              className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all group relative cursor-pointer"
+              className="premium-card p-8 group relative cursor-pointer"
             >
-              <div className="absolute top-4 right-4 flex gap-2">
+              <div className="absolute top-6 right-6 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 {!showTrash ? (
                   <>
                     <button
@@ -367,14 +367,14 @@ const Customers = () => {
                         e.stopPropagation();
                         handleOpenModal(customer);
                       }}
-                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
                       title="Düzenle"
                     >
                       <Edit size={16} />
                     </button>
                     <button
                       onClick={(e) => openDeleteModal(customer.id, 'SOFT', e)}
-                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                       title="Sil (Çöp Kutusu)"
                     >
                       <Trash2 size={16} />
@@ -400,47 +400,51 @@ const Customers = () => {
                 )}
               </div>
 
-              <div className="flex items-start justify-between mb-4 mt-2">
-                <div className="flex-1 min-w-0 pr-8">
-                  <h3 className="font-bold text-lg text-slate-800 truncate group-hover:text-blue-600 transition-colors">
+              <div className="flex items-start justify-between mb-6">
+                <div className="flex-1 min-w-0 pr-12">
+                  <h3 className="font-display font-black text-xl text-slate-800 leading-tight group-hover:text-primary transition-colors">
                     {customer.companyName}
                   </h3>
-                  <p className="text-slate-500 text-sm truncate">
-                    {customer.contactName || 'Yetkili belirtilmemiş'}
-                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <User size={14} className="text-slate-300" />
+                    <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">
+                      {customer.contactName || 'YETKİLİ BELİRTİLMEMİŞ'}
+                    </p>
+                  </div>
                 </div>
               </div>
-              <div className="mb-4">
+
+              <div className="mb-8">
                 <span
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${statusInfo.color}`}
+                  className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.15em] border ${statusInfo.color} shadow-sm`}
                 >
                   {statusInfo.label}
                 </span>
               </div>
 
-              <div className="space-y-3 text-sm text-slate-600 pt-4 border-t border-slate-50">
+              <div className="space-y-4 pt-6 border-t border-slate-50">
                 {customer.email && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
-                      <Mail size={16} />
+                  <div className="flex items-center gap-3 group/item">
+                    <div className="w-9 h-9 rounded-radius-component bg-slate-50 group-hover/item:bg-primary/5 flex items-center justify-center text-slate-300 group-hover/item:text-primary transition-colors">
+                      <Mail size={18} />
                     </div>
-                    <span className="truncate">{customer.email}</span>
+                    <span className="text-sm font-medium text-slate-600 truncate">{customer.email}</span>
                   </div>
                 )}
                 {customer.phone && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
-                      <Phone size={16} />
+                  <div className="flex items-center gap-3 group/item">
+                    <div className="w-9 h-9 rounded-radius-component bg-slate-50 group-hover/item:bg-primary/5 flex items-center justify-center text-slate-300 group-hover/item:text-primary transition-colors">
+                      <Phone size={18} />
                     </div>
-                    <span>{customer.phone}</span>
+                    <span className="text-sm font-medium text-slate-600">{customer.phone}</span>
                   </div>
                 )}
                 {customer.address && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
-                      <MapPin size={16} />
+                  <div className="flex items-center gap-3 group/item">
+                    <div className="w-9 h-9 rounded-radius-component bg-slate-50 group-hover/item:bg-primary/5 flex items-center justify-center text-slate-300 group-hover/item:text-primary transition-colors">
+                      <MapPin size={18} />
                     </div>
-                    <span className="truncate">{customer.address}</span>
+                    <span className="text-sm font-medium text-slate-600 truncate">{customer.address}</span>
                   </div>
                 )}
               </div>
@@ -471,11 +475,10 @@ const Customers = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors ${
-                    activeTab === tab.id
+                  className={`py-4 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors ${activeTab === tab.id
                       ? 'border-blue-600 text-blue-600'
                       : 'border-transparent text-slate-500 hover:text-slate-700'
-                  }`}
+                    }`}
                 >
                   {tab.icon}
                   {tab.label}

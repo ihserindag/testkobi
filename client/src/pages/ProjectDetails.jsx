@@ -37,6 +37,7 @@ import ProjectDocuments from '../components/project/ProjectDocuments';
 import ProjectCommunication from '../components/project/ProjectCommunication';
 import ProjectPaymentPlan from '../components/project/ProjectPaymentPlan';
 import useAuthStore from '../store/useAuthStore';
+import { Skeleton } from '../components/ui/skeleton';
 
 const ProjectDetails = () => {
   const { id } = useParams();
@@ -89,7 +90,6 @@ const ProjectDetails = () => {
   const handleSendComment = async () => {
     if (!newComment.trim()) return;
     try {
-      const token = localStorage.getItem('token');
       await api.post(`/api/projects/${id}/comments`, { content: newComment });
       setNewComment('');
       fetchProjectDetails();
@@ -101,7 +101,6 @@ const ProjectDetails = () => {
 
   const handleStatusUpdate = async (newStatus) => {
     try {
-      const token = localStorage.getItem('token');
       await api.patch(`/api/projects/${id}`, { status: newStatus });
       setIsEditingStatus(false);
       fetchProjectDetails();
@@ -155,7 +154,7 @@ const ProjectDetails = () => {
     fetchProjectDetails();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUsers();
-  }, [id]);
+  }, [id, fetchProjectDetails]);
 
   const handleUpdateDescription = async () => {
     try {
@@ -339,7 +338,40 @@ const ProjectDetails = () => {
     }
   };
 
-  if (loading) return <div className="p-8 text-center text-slate-500">Yükleniyor...</div>;
+  if (loading) {
+    return (
+      <div className="flex flex-col h-full bg-slate-50/50">
+        <div className="bg-white border-b border-slate-100 px-10 py-8 shadow-sm">
+          <Skeleton className="h-4 w-32 mb-6" />
+          <div className="flex justify-between items-end">
+            <div className="space-y-4">
+              <Skeleton className="h-12 w-[400px]" />
+              <div className="flex gap-6">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            </div>
+            <Skeleton className="h-10 w-48 rounded-full" />
+          </div>
+          <div className="flex gap-10 mt-10">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-4 w-24" />
+            ))}
+          </div>
+        </div>
+        <div className="p-8 max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="md:col-span-2 space-y-8">
+            <Skeleton className="h-[300px] rounded-[2rem]" />
+            <Skeleton className="h-[200px] rounded-[2rem]" />
+          </div>
+          <div className="space-y-8">
+            <Skeleton className="h-[150px] rounded-[2rem]" />
+            <Skeleton className="h-[400px] rounded-[2rem]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (error || !project)
     return (
       <div className="p-8 text-center flex flex-col items-center gap-4">
@@ -373,149 +405,144 @@ const ProjectDetails = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-50">
+    <div className="flex flex-col h-full bg-slate-50/50 animate-in fade-in duration-700">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 px-8 py-6">
+      <div className="bg-white border-b border-slate-100 px-10 py-8 shadow-sm relative z-10">
         <button
           onClick={() => navigate('/projects')}
-          className="flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-4 transition-colors"
+          className="group flex items-center gap-2 text-slate-400 hover:text-primary mb-6 transition-all font-bold text-xs tracking-widest"
         >
-          <ArrowLeft size={18} /> Projelere Dön
+          <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+          PROJELERE DÖN
         </button>
-        <div className="flex justify-between items-start">
+        <div className="flex justify-between items-end">
           <div>
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center gap-4 mb-3">
               {isEditingName && !isCustomer ? (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <input
                     type="text"
                     value={nameText}
                     onChange={(e) => setNameText(e.target.value)}
-                    className="text-3xl font-bold text-slate-800 border-b-2 border-blue-500 outline-none bg-transparent"
+                    className="text-4xl font-display font-black text-slate-800 border-b-4 border-primary/20 focus:border-primary outline-none bg-transparent py-1 tracking-tighter"
                     autoFocus
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleUpdateName();
-                      if (e.key === 'Escape') {
+                  />
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={handleUpdateName}
+                      className="p-2 bg-primary text-white rounded-lg shadow-primary/20 transition-all hover:scale-110 active:scale-95"
+                    >
+                      <CheckCircle size={18} />
+                    </button>
+                    <button
+                      onClick={() => {
                         setIsEditingName(false);
                         setNameText(project.name);
-                      }
-                    }}
-                  />
-                  <button
-                    onClick={handleUpdateName}
-                    className="p-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                    title="Kaydet"
-                  >
-                    <CheckCircle size={18} />
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsEditingName(false);
-                      setNameText(project.name);
-                    }}
-                    className="p-1.5 bg-slate-200 text-slate-600 rounded-lg hover:bg-slate-300 transition-colors"
-                    title="İptal"
-                  >
-                    <X size={18} />
-                  </button>
+                      }}
+                      className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-slate-200 transition-all hover:scale-110 active:scale-95"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <h1
-                  className={`text-3xl font-bold text-slate-800 ${!isCustomer ? 'cursor-pointer hover:text-blue-600 transition-colors' : ''}`}
+                  className={`text-4xl font-display font-black text-slate-800 tracking-tighter group flex items-center gap-3 ${!isCustomer ? 'cursor-pointer' : ''}`}
                   onClick={() => !isCustomer && setIsEditingName(true)}
-                  title={!isCustomer ? 'Düzenlemek için tıklayın' : ''}
                 >
                   {project.name}
                   {!isCustomer && (
                     <Edit2
-                      size={16}
-                      className="inline-block ml-2 opacity-0 group-hover:opacity-50"
+                      size={18}
+                      className="text-slate-300 opacity-0 group-hover:opacity-100 transition-all hover:text-primary"
                     />
                   )}
                 </h1>
               )}
-              <div className="relative group">
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer
-                                    ${
-                                      project.status === 'ACTIVE'
-                                        ? 'bg-blue-100 text-blue-700'
-                                        : project.status === 'COMPLETED'
-                                          ? 'bg-emerald-100 text-emerald-700'
-                                          : project.status === 'CANCELLED'
-                                            ? 'bg-red-100 text-red-700'
-                                            : 'bg-slate-100 text-slate-600'
-                                    }`}
-                  onClick={() => setIsEditingStatus(!isEditingStatus)}
+
+              <div className="relative">
+                <button
+                  onClick={() => !isCustomer && setIsEditingStatus(!isEditingStatus)}
+                  className={`px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest flex items-center gap-2.5 transition-all shadow-sm border
+                    ${project.status === 'ACTIVE'
+                      ? 'bg-blue-50 text-blue-600 border-blue-100 hover:bg-blue-100'
+                      : project.status === 'COMPLETED'
+                        ? 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-100'
+                        : project.status === 'CANCELLED'
+                          ? 'bg-red-50 text-red-600 border-red-100 hover:bg-red-100'
+                          : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
+                    }`}
                 >
+                  <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${project.status === 'ACTIVE' ? 'bg-blue-600' :
+                    project.status === 'COMPLETED' ? 'bg-emerald-600' :
+                      project.status === 'CANCELLED' ? 'bg-red-600' : 'bg-slate-400'
+                    }`} />
                   {project.status === 'ACTIVE'
-                    ? 'AKTİF'
+                    ? 'AKTİF PROJE'
                     : project.status === 'COMPLETED'
                       ? 'TAMAMLANDI'
                       : project.status === 'CANCELLED'
-                        ? 'İPTAL'
+                        ? 'İPTAL EDİLDİ'
                         : project.status === 'PLANNED'
                           ? 'PLANLANAN'
                           : project.status}
-                  <Edit2
-                    size={12}
-                    className="opacity-50 group-hover:opacity-100 transition-opacity"
-                  />
-                </span>
+                </button>
 
                 {isEditingStatus && !isCustomer && (
-                  <div className="absolute top-full left-0 mt-2 w-40 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in duration-200">
-                    <button
-                      onClick={() => handleStatusUpdate('PLANNED')}
-                      className="w-full text-left px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                    >
-                      Planlanan
-                    </button>
-                    <button
-                      onClick={() => handleStatusUpdate('ACTIVE')}
-                      className="w-full text-left px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
-                    >
-                      Aktif
-                    </button>
-                    <button
-                      onClick={() => handleStatusUpdate('COMPLETED')}
-                      className="w-full text-left px-4 py-2 text-sm text-emerald-600 hover:bg-emerald-50"
-                    >
-                      Tamamlandı
-                    </button>
-                    <button
-                      onClick={() => handleStatusUpdate('CANCELLED')}
-                      className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                    >
-                      İptal
-                    </button>
+                  <div className="absolute top-full left-0 mt-3 w-48 bg-white rounded-2xl shadow-premium border border-slate-100 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-300">
+                    {[
+                      { id: 'PLANNED', label: 'Planlanan', color: 'text-slate-600' },
+                      { id: 'ACTIVE', label: 'Aktif', color: 'text-blue-600' },
+                      { id: 'COMPLETED', label: 'Tamamlandı', color: 'text-emerald-600' },
+                      { id: 'CANCELLED', label: 'İptal', color: 'text-red-600' }
+                    ].map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => handleStatusUpdate(s.id)}
+                        className={`w-full text-left px-5 py-3 text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-colors ${s.color}`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
             </div>
-            <p className="text-slate-500 flex items-center gap-2">
-              <Briefcase size={16} />
-              {project.customer.companyName}
-            </p>
+            <div className="flex items-center gap-6">
+              <p className="text-slate-400 font-bold text-xs tracking-wide flex items-center gap-2">
+                <Briefcase size={14} className="text-slate-300" />
+                {project.customer.companyName.toUpperCase()}
+              </p>
+              <div className="w-1 h-1 rounded-full bg-slate-200" />
+              <p className="text-slate-400 font-bold text-xs tracking-wide flex items-center gap-2">
+                <Calendar size={14} className="text-slate-300" />
+                {new Date(project.createdAt).toLocaleDateString('tr-TR')}
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-8 mt-8 border-b border-slate-100">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-all ${
-                activeTab === tab.id
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
-          ))}
+        <div className="flex gap-10 mt-10 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`pb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.2em] relative transition-all whitespace-nowrap
+                  ${isActive ? 'text-primary' : 'text-slate-400 hover:text-slate-600'}`}
+              >
+                <span className={`transition-all duration-300 ${isActive ? 'scale-110' : 'scale-100'}`}>
+                  {tab.icon}
+                </span>
+                {tab.label}
+                {isActive && (
+                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-primary rounded-full animate-in slide-in-from-left duration-300" />
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 

@@ -11,22 +11,24 @@ import { Clock } from 'lucide-react';
  */
 const RecentInvoices = ({ invoices, loading }) => {
   return (
-    <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 min-h-[400px] flex flex-col hover:shadow-md transition-shadow">
-      <div className="flex justify-between items-center mb-8">
+    <div className="premium-card p-10 min-h-[420px] flex flex-col group">
+      <div className="flex justify-between items-start mb-10">
         <div>
-          <h3 className="font-bold text-slate-800 flex items-center gap-2 text-xl tracking-tight">
-            <Clock size={24} className="text-violet-500" />
+          <h3 className="font-display font-black text-slate-800 flex items-center gap-2.5 text-2xl tracking-tighter">
+            <div className="p-2 bg-violet-50 rounded-lg">
+              <Clock size={24} className="text-violet-500" />
+            </div>
             Son İşlemler
           </h3>
-          <p className="text-slate-600 text-sm font-medium mt-1">
-            En son oluşturulan ve ödeme bekleyen faturalar
+          <p className="text-slate-500 text-xs font-black uppercase tracking-[0.1em] mt-2">
+            BEKLEYEN ÖDEME VE FATURALAR
           </p>
         </div>
         <button
           onClick={() => (window.location.href = '/finances')}
-          className="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl font-bold text-xs hover:bg-slate-100 transition-colors uppercase tracking-wider"
+          className="premium-button-secondary py-2 text-xs uppercase tracking-widest border-slate-100"
         >
-          Tümünü Gör
+          TÜMÜ
         </button>
       </div>
 

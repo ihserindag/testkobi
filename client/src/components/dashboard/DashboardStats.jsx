@@ -12,8 +12,8 @@ import { DollarSign, Briefcase, Users } from 'lucide-react';
 const StatCard = ({ icon: Icon, value, label, colorClass, loading }) => {
   if (loading) {
     return (
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-center items-center text-center animate-pulse">
-        <div className="w-12 h-12 bg-slate-100 rounded-xl mb-3"></div>
+      <div className="premium-card p-8 flex flex-col items-center animate-pulse">
+        <div className="w-12 h-12 bg-slate-100 rounded-component mb-3"></div>
         <div className="w-24 h-8 bg-slate-100 rounded-lg mb-2"></div>
         <div className="w-16 h-4 bg-slate-100 rounded-lg"></div>
       </div>
@@ -21,12 +21,12 @@ const StatCard = ({ icon: Icon, value, label, colorClass, loading }) => {
   }
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-center items-center text-center hover:shadow-md transition-shadow group">
-      <span className={`p-3 mb-3 rounded-xl transition-colors ${colorClass}`}>
+    <div className="premium-card p-8 flex flex-col items-center group">
+      <span className={`p-3.5 mb-4 rounded-radius-component transition-all duration-300 group-hover:scale-110 ${colorClass}`}>
         <Icon size={24} />
       </span>
-      <span className="text-3xl font-bold text-slate-800 tracking-tight">{value}</span>
-      <span className="text-sm text-slate-600 font-semibold uppercase tracking-wider mt-1 group-hover:text-slate-700 transition-colors">
+      <span className="text-3xl font-display font-black text-slate-800 tracking-tighter">{value}</span>
+      <span className="text-[11px] text-slate-400 font-black uppercase tracking-[0.2em] mt-2 group-hover:text-primary transition-colors">
         {label}
       </span>
     </div>

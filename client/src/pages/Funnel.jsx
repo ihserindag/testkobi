@@ -5,6 +5,7 @@ import { LayoutGrid, BarChart3, Plus, X, User, Phone, Mail, Building2, Filter } 
 import api from '../api/axios';
 import PageHeader from '../components/PageHeader';
 import ProposalModal from '../components/ProposalModal';
+import { Skeleton } from '../components/ui/skeleton';
 
 const Funnel = () => {
   const [view, setView] = useState('board');
@@ -22,7 +23,6 @@ const Funnel = () => {
 
   const fetchData = async () => {
     try {
-      const token = localStorage.getItem('token');
       const res = await api.get('/api/funnel');
       setData(res.data.data || res.data);
     } catch (error) {
@@ -33,7 +33,6 @@ const Funnel = () => {
   const handleCreateCandidate = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
       await api.post('/api/customers', formData);
       setShowModal(false);
       setFormData({
@@ -100,7 +99,10 @@ const Funnel = () => {
             {data ? (
               <VisualFunnel data={data} />
             ) : (
-              <div className="text-center text-slate-400 mt-12">Veriler Yükleniyor...</div>
+              <div className="space-y-6">
+                <Skeleton className="h-40 w-full rounded-[2rem]" />
+                <Skeleton className="h-64 w-full rounded-[2rem]" />
+              </div>
             )}
           </div>
         )}

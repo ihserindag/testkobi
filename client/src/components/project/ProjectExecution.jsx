@@ -29,8 +29,11 @@ const ProjectExecution = ({
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Timeline View */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-        <h3 className="font-bold text-slate-800 mb-6">Proje İlerlemesi</h3>
+      <div className="premium-card p-10">
+        <div className="mb-8">
+          <h3 className="font-display font-black text-slate-800 text-xl tracking-tighter uppercase">Proje İlerlemesi</h3>
+          <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">SÜREÇ TAKİBİ VE GÖRSELLEŞTİRME</p>
+        </div>
         <TimelineView steps={project.steps} />
       </div>
 
@@ -38,15 +41,15 @@ const ProjectExecution = ({
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <div>
-            <h3 className="font-bold text-lg text-slate-800">Yürütme Aşamaları</h3>
-            <p className="text-slate-500 text-sm">Bu proje için tanımlanmış süreç adımları</p>
+            <h3 className="font-display font-black text-slate-800 text-2xl tracking-tighter uppercase">Yürütme Aşamaları</h3>
+            <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">SİSTEMATİK PROJE YÖNETİM SÜRECİ ADIMLARI</p>
           </div>
           {!isCustomer && (
             <button
               onClick={() => openStepModal()}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+              className="premium-button-primary shadow-primary/20"
             >
-              <Plus size={18} /> Yeni Aşama
+              <Plus size={18} /> YENİ AŞAMA
             </button>
           )}
         </div>
@@ -60,7 +63,7 @@ const ProjectExecution = ({
             project.steps.map((step, index) => (
               <div
                 key={step.id}
-                className="p-6 bg-white first:rounded-t-2xl last:rounded-b-2xl border-x first:border-t last:border-b border-slate-200 flex items-start gap-6 hover:bg-slate-50 transition-colors group"
+                className="p-8 bg-white premium-card mb-4 flex items-start gap-8 hover:shadow-premium transition-all duration-300 group relative border-none"
               >
                 {/* Status Indicator */}
                 <div className="mt-1">
@@ -71,18 +74,17 @@ const ProjectExecution = ({
                         step.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED'
                       )
                     }
-                    className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${
-                      step.status === 'COMPLETED'
-                        ? 'bg-emerald-500 border-emerald-500 text-white'
+                    className={`w-10 h-10 rounded-radius-component flex items-center justify-center border-2 transition-all duration-300 ${step.status === 'COMPLETED'
+                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg shadow-emerald-200 group-hover:scale-110'
                         : step.status === 'IN_PROGRESS'
-                          ? 'bg-white border-blue-500 text-blue-500'
-                          : 'bg-white border-slate-300 text-slate-300 hover:border-blue-400'
-                    }`}
+                          ? 'bg-primary border-primary text-white shadow-lg shadow-primary/20 animate-pulse'
+                          : 'bg-white border-slate-100 text-slate-300 group-hover:border-primary/30 group-hover:text-primary/30'
+                      }`}
                   >
                     {step.status === 'COMPLETED' ? (
-                      <CheckCircle size={18} />
+                      <CheckCircle size={20} />
                     ) : (
-                      <span className="text-xs font-bold">{index + 1}</span>
+                      <span className="text-sm font-black italic">{index + 1}</span>
                     )}
                   </button>
                 </div>
@@ -91,33 +93,40 @@ const ProjectExecution = ({
                 <div className="flex-1">
                   <div className="flex justify-between items-start mb-2">
                     <h4
-                      className={`font-bold text-lg ${step.status === 'COMPLETED' ? 'text-slate-400 line-through' : 'text-slate-800'}`}
+                      className={`font-display font-black text-xl tracking-tight transition-colors ${step.status === 'COMPLETED' ? 'text-slate-300 line-through decoration-emerald-500/50' : 'text-slate-800 group-hover:text-primary'}`}
                     >
                       {step.title}
                     </h4>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold border ${getStepStatusColor(step.status)}`}
+                        className={`px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest border transition-all ${step.status === 'PENDING'
+                            ? 'bg-slate-50 text-slate-400 border-slate-100'
+                            : step.status === 'IN_PROGRESS'
+                              ? 'bg-primary/5 text-primary border-primary/10'
+                              : 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                          }`}
                       >
                         {step.status === 'PENDING'
-                          ? 'BEKLİYOR'
+                          ? 'BEKLEMEDE'
                           : step.status === 'IN_PROGRESS'
-                            ? 'SÜRECİNDE'
+                            ? 'DEVAM EDİYOR'
                             : 'TAMAMLANDI'}
                       </span>
                       {!isCustomer && (
-                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
                           <button
                             onClick={() => openStepModal(step)}
-                            className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+                            title="Düzenle"
                           >
-                            <FileText size={16} />
+                            <FileText size={18} />
                           </button>
                           <button
                             onClick={() => handleDeleteStep(step.id)}
-                            className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                            className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Sil"
                           >
-                            <Trash2 size={16} />
+                            <Trash2 size={18} />
                           </button>
                         </div>
                       )}
@@ -125,29 +134,31 @@ const ProjectExecution = ({
                   </div>
 
                   {step.description && (
-                    <p className="text-slate-600 text-sm mb-3">{step.description}</p>
+                    <p className="text-slate-500 text-sm font-bold border-l-2 border-slate-100 pl-4 mb-4 mt-2 italic">
+                      {step.description}
+                    </p>
                   )}
 
-                  <div className="flex items-center gap-4 text-xs text-slate-500">
+                  <div className="flex items-center gap-6">
                     {(step.startDate || step.endDate) && (
-                      <div className="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded border border-slate-100">
-                        <Calendar size={14} />
+                      <div className="flex items-center gap-2.5 text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                        <Calendar size={14} className="text-slate-300" />
                         {step.startDate
                           ? new Date(step.startDate).toLocaleDateString('tr-TR')
-                          : '...'}
-                        {' - '}
-                        {step.endDate ? new Date(step.endDate).toLocaleDateString('tr-TR') : '...'}
+                          : 'TBD'}
+                        <span className="text-slate-300">/</span>
+                        {step.endDate ? new Date(step.endDate).toLocaleDateString('tr-TR') : 'TBD'}
                       </div>
                     )}
                   </div>
 
                   {step.status !== 'COMPLETED' && step.status !== 'IN_PROGRESS' && (
-                    <div className="mt-4">
+                    <div className="mt-5">
                       <button
                         onClick={() => handleStepStatusChange(step.id, 'IN_PROGRESS')}
-                        className="text-blue-600 text-xs font-bold hover:underline"
+                        className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-primary-dark transition-colors flex items-center gap-2"
                       >
-                        Başlat
+                        SÜRECİ BAŞLAT <Plus size={14} />
                       </button>
                     </div>
                   )}

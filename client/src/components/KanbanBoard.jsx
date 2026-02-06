@@ -17,6 +17,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import api from '../api/axios';
 import { GripVertical, Trash2 } from 'lucide-react';
+import { Skeleton } from './ui/skeleton';
 
 const SortableItem = ({ id, customer, onDelete }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -249,12 +250,27 @@ const KanbanBoard = () => {
     }
   };
 
-  if (isLoading) return <div>Yükleniyor...</div>;
+  if (isLoading) {
+    return (
+      <div className="flex h-[calc(100vh-100px)] gap-6 overflow-x-auto pb-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex-1 min-w-[300px] space-y-4">
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <div className="space-y-3">
+              {[1, 2, 3].map((j) => (
+                <Skeleton key={j} className="h-24 w-full rounded-lg" />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   const activeItem = activeId
     ? Object.values(columns)
-        .flatMap((col) => col.items)
-        .find((i) => i.id === activeId)
+      .flatMap((col) => col.items)
+      .find((i) => i.id === activeId)
     : null;
 
   return (
@@ -278,7 +294,7 @@ const KanbanBoard = () => {
 
       <DragOverlay>
         {activeItem ? (
-          <SortableItem id={activeItem.id} customer={activeItem} onDelete={() => {}} />
+          <SortableItem id={activeItem.id} customer={activeItem} onDelete={() => { }} />
         ) : null}
       </DragOverlay>
     </DndContext>

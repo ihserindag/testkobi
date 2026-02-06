@@ -24,12 +24,19 @@ const ProjectOverview = ({
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="lg:col-span-2 space-y-6">
         {/* Description Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-slate-800 flex items-center gap-2">
-              <FileText size={18} className="text-blue-600" />
-              Proje Açıklaması
-            </h3>
+        <div className="premium-card p-10">
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h3 className="font-display font-black text-slate-800 flex items-center gap-3 text-xl tracking-tighter">
+                <div className="p-2 bg-primary/5 rounded-lg">
+                  <FileText size={20} className="text-primary" />
+                </div>
+                Proje Açıklaması
+              </h3>
+              <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1 ml-11">
+                KAPSAM VE STRATEJİK HEDEFLER
+              </p>
+            </div>
             {!isCustomer && (
               <button
                 onClick={() => {
@@ -39,24 +46,24 @@ const ProjectOverview = ({
                     setIsEditingDesc(true);
                   }
                 }}
-                className="text-blue-600 hover:text-blue-700 text-sm font-bold flex items-center gap-1 hover:underline transition-all"
+                className="premium-button-secondary py-2 px-6"
               >
-                {isEditingDesc ? <CheckCircle size={14} /> : <Edit2 size={14} />}
-                {isEditingDesc ? 'Kaydet' : 'Düzenle'}
+                {isEditingDesc ? <CheckCircle size={16} /> : <Edit2 size={16} />}
+                {isEditingDesc ? 'KAYDET' : 'DÜZENLE'}
               </button>
             )}
           </div>
 
           {isEditingDesc ? (
             <textarea
-              className="w-full p-4 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all min-h-[200px] text-slate-700 bg-slate-50"
+              className="w-full p-6 border-2 border-slate-100 rounded-radius-component focus:border-primary focus:bg-white bg-slate-50 outline-none transition-all min-h-[300px] font-bold text-slate-700 shadow-inner"
               value={descText}
               onChange={(e) => setDescText(e.target.value)}
               placeholder="Proje hedeflerini, kapsamını ve detaylarını buraya ekleyin..."
             />
           ) : (
-            <div className="prose prose-slate max-w-none">
-              <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
+            <div className="prose prose-slate max-w-none ml-11">
+              <p className="text-slate-500 font-bold leading-loose whitespace-pre-wrap text-sm italic border-l-4 border-slate-100 pl-6">
                 {project.description || 'Bu proje için henüz bir açıklama eklenmemiş.'}
               </p>
             </div>
@@ -66,44 +73,48 @@ const ProjectOverview = ({
 
       <div className="space-y-6">
         {/* Project Timeline Stats */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h3 className="font-bold text-slate-800 mb-6">Proje Takvimi</h3>
-          <div className="space-y-6">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shadow-sm">
-                <Calendar size={20} />
+        <div className="premium-card p-10">
+          <div className="mb-8">
+            <h3 className="font-display font-black text-slate-800 text-xl tracking-tighter uppercase">Proje Takvimi</h3>
+            <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">ZAMAN ÇİZELGESİ VE TERMİNLER</p>
+          </div>
+
+          <div className="space-y-10">
+            <div className="flex items-center gap-6 group">
+              <div className="w-14 h-14 rounded-radius-component bg-primary/5 flex items-center justify-center text-primary shadow-inner transition-transform group-hover:scale-110">
+                <Calendar size={24} />
               </div>
               <div>
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">
+                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1.5">
                   Başlangıç Tarihi
                 </p>
-                <p className="font-bold text-slate-800 text-lg">
+                <p className="font-display font-black text-slate-800 text-lg">
                   {project.startDate
                     ? new Date(project.startDate).toLocaleDateString('tr-TR', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      })
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })
                     : '-'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-sm">
-                <Clock size={20} />
+            <div className="flex items-center gap-6 group">
+              <div className="w-14 h-14 rounded-radius-component bg-amber-50 flex items-center justify-center text-amber-500 shadow-inner transition-transform group-hover:scale-110">
+                <Clock size={24} />
               </div>
               <div>
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">
+                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1.5">
                   Hedef Bitiş
                 </p>
-                <p className="font-bold text-slate-800 text-lg">
+                <p className="font-display font-black text-slate-800 text-lg">
                   {project.endDate
                     ? new Date(project.endDate).toLocaleDateString('tr-TR', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      })
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })
                     : '-'}
                 </p>
               </div>

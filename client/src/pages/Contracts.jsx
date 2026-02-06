@@ -16,7 +16,7 @@ import {
 import PageHeader from '../components/PageHeader';
 import ContractTemplateManager from '../components/ContractTemplateManager';
 import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { Skeleton } from '../components/ui/skeleton';
 
 const Contracts = () => {
   const navigate = useNavigate();
@@ -35,11 +35,15 @@ const Contracts = () => {
     content: ''
   });
 
-  const fetchContracts = async () => {
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
+
+  const fetchContracts = async (page = 1) => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await api.get('/api/contracts');
-      setContracts(res.data.data || res.data);
+      setLoading(true);
+      const res = await api.get(`/api/contracts?page=${page}&limit=10`);
+      const { contracts: data, pagination: pag } = res.data.data || res.data;
+      setContracts(data);
+      setPagination(pag);
       setLoading(false);
     } catch (error) {
       console.error('Error fetching contracts:', error);
@@ -49,13 +53,12 @@ const Contracts = () => {
 
   const fetchFormData = async () => {
     try {
-      const token = localStorage.getItem('token');
       const [custRes, projRes, tempRes] = await Promise.all([
-        api.get('/api/customers'),
+        api.get('/api/customers?all=true'),
         api.get('/api/projects'),
         api.get('/api/contracts/templates')
       ]);
-      setCustomers(custRes.data.data || custRes.data);
+      setCustomers(custRes.data.data?.customers || custRes.data.customers || custRes.data);
       setProjects(projRes.data.data || projRes.data);
       setTemplates(tempRes.data.data || tempRes.data);
     } catch (error) {
@@ -64,16 +67,13 @@ const Contracts = () => {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchContracts();
-
+    fetchContracts(1);
     fetchFormData();
   }, []);
 
   const handleCreateContract = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
       await api.post('/api/contracts', formData);
       setShowCreateModal(false);
       setFormData({
@@ -92,7 +92,6 @@ const Contracts = () => {
 
   const handleStatusChange = async (contractId, newStatus) => {
     try {
-      const token = localStorage.getItem('token');
       await api.patch(`/api/contracts/${contractId}/status`, { status: newStatus });
       fetchContracts();
     } catch (error) {
@@ -104,7 +103,6 @@ const Contracts = () => {
   const handleTemplateChange = async (templateId) => {
     if (!templateId) return;
     try {
-      const token = localStorage.getItem('token');
       const res = await api.get(`/api/contracts/templates/${templateId}`);
       const templateData = res.data.data || res.data;
       setFormData((prev) => ({
@@ -231,29 +229,37 @@ const Contracts = () => {
     ? projects.filter((p) => p.customerId === parseInt(formData.customerId))
     : [];
 
-  if (loading) return <div className="p-8 text-center text-slate-500">Yükleniyor...</div>;
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-12 w-64 mb-10" />
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-32 w-full rounded-[2rem]" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
       <PageHeader
         title="Sözleşmeler"
-        description="Tüm müşteri sözleşmelerini yönetin"
         icon={FileText}
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <button
               onClick={() => setShowTemplateManager(true)}
-              className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+              className="premium-button-secondary py-2.5 text-xs border-slate-200"
             >
-              <FileText size={20} />
-              <span className="hidden md:inline">Şablonlar</span>
+              <FileText size={18} /> ŞABLONLAR
             </button>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+              className="premium-button-primary shadow-primary/20"
             >
-              <Plus size={20} />
-              Yeni Sözleşme
+              <Plus size={20} /> YENİ SÖZLEŞME
             </button>
           </div>
         }
@@ -262,16 +268,17 @@ const Contracts = () => {
       {/* Contracts List */}
       <div className="space-y-4">
         {contracts.length === 0 ? (
-          <div className="bg-white border-2 border-dashed border-slate-200 rounded-xl p-12 text-center">
-            <FileText size={48} className="mx-auto mb-4 text-slate-300" />
-            <h3 className="text-lg font-semibold text-slate-800 mb-2">Henüz sözleşme yok</h3>
-            <p className="text-slate-500 mb-4">İlk sözleşmenizi oluşturarak başlayın</p>
+          <div className="premium-card p-16 text-center border-2 border-dashed border-slate-200/50 bg-slate-50/30">
+            <div className="w-20 h-20 bg-white rounded-radius-component shadow-premium flex items-center justify-center mx-auto mb-6 text-slate-200">
+              <FileText size={40} />
+            </div>
+            <h3 className="text-xl font-display font-black text-slate-800 mb-2 tracking-tighter">Henüz sözleşme yok</h3>
+            <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-8">İlk sözleşmenizi oluşturarak başlayın</p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
+              className="premium-button-primary px-8"
             >
-              <Plus size={18} />
-              Sözleşme Oluştur
+              <Plus size={18} /> SÖZLEŞME OLUŞTUR
             </button>
           </div>
         ) : (
@@ -280,65 +287,79 @@ const Contracts = () => {
             return (
               <div
                 key={contract.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 hover:shadow-md transition-all"
+                className="premium-card p-8 group relative"
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
-                      <FileText size={20} />
+                <div className="flex items-start justify-between mb-8">
+                  <div className="flex items-center gap-4">
+                    <div className="p-4 bg-primary/5 rounded-radius-component border border-primary/10 text-primary transition-all duration-300 group-hover:scale-110">
+                      <FileText size={24} />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-slate-800">{contract.name}</h3>
-                      <p className="text-sm text-slate-500">
-                        {contract.customer?.companyName} ·{' '}
-                        {contract.project?.name || 'Proje belirtilmedi'}
-                      </p>
+                      <h3 className="text-xl font-display font-black text-slate-800 tracking-tighter group-hover:text-primary transition-colors leading-tight">
+                        {contract.name}
+                      </h3>
+                      <div className="flex items-center gap-2 mt-2">
+                        <span className="text-slate-500 text-[10px] font-black uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded">
+                          {contract.customer?.companyName}
+                        </span>
+                        {contract.project?.name && (
+                          <>
+                            <span className="text-slate-300 text-xs">/</span>
+                            <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                              {contract.project.name}
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
                     <button
                       onClick={() => navigate(`/contracts/${contract.id}`)}
-                      className="text-slate-400 hover:text-blue-600 p-2 transition-colors"
+                      className="p-2.5 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors bg-white shadow-sm border border-slate-100"
                       title="Detayları görüntüle"
                     >
                       <Eye size={18} />
                     </button>
                     <button
                       onClick={() => handleDownloadPDF(contract)}
-                      className="text-slate-400 hover:text-blue-600 p-2 transition-colors"
+                      className="p-2.5 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors bg-white shadow-sm border border-slate-100"
                       title="PDF indir"
                     >
                       <FileDown size={18} />
                     </button>
                     <button
                       onClick={() => handleStatusChange(contract.id, 'SIGNED')}
-                      className="text-slate-400 hover:text-emerald-600 p-2 transition-colors"
-                      title="İmzalanmış olarak işaretle"
+                      className="p-2.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors bg-white shadow-sm border border-slate-100"
+                      title="İmzalandı olarak işaretle"
                     >
                       <CheckCircle size={18} />
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 pt-4 border-t border-slate-100">
+                <div className="flex items-center gap-6 pt-6 border-t border-slate-50 mt-4">
                   <span
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 border ${statusInfo.color}`}
+                    className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.15em] border ${statusInfo.color} shadow-sm flex items-center gap-2`}
                   >
                     {statusInfo.icon}
                     {statusInfo.label}
                   </span>
-                  <span className="text-xs text-slate-400">
-                    Oluşturuldu: {formatDate(contract.createdAt)}
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.1em]">OLUŞTURULDU</span>
+                    <span className="text-xs text-slate-600 font-bold">{formatDate(contract.createdAt)}</span>
+                  </div>
                   {contract.signedAt && (
-                    <span className="text-xs text-slate-400">
-                      İmzalandı: {formatDate(contract.signedAt)}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.1em]">İMZALANDI</span>
+                      <span className="text-xs text-emerald-600 font-bold">{formatDate(contract.signedAt)}</span>
+                    </div>
                   )}
                   {contract.validUntil && (
-                    <span className="text-xs text-slate-400">
-                      Geçerlilik: {formatDate(contract.validUntil)}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.1em]">GEÇERLİLİK</span>
+                      <span className="text-xs text-slate-600 font-bold">{formatDate(contract.validUntil)}</span>
+                    </div>
                   )}
                 </div>
               </div>
@@ -346,6 +367,29 @@ const Contracts = () => {
           })
         )}
       </div>
+
+      {/* Pagination UI */}
+      {!loading && pagination.totalPages > 1 && (
+        <div className="flex justify-center items-center gap-4 pt-8">
+          <button
+            disabled={pagination.page === 1}
+            onClick={() => fetchContracts(pagination.page - 1)}
+            className="px-4 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-600 disabled:opacity-50 hover:bg-slate-50 transition-all"
+          >
+            Geri
+          </button>
+          <span className="text-sm font-black text-slate-400 uppercase tracking-widest">
+            Sayfa {pagination.page} / {pagination.totalPages}
+          </span>
+          <button
+            disabled={pagination.page === pagination.totalPages}
+            onClick={() => fetchContracts(pagination.page + 1)}
+            className="px-4 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-600 disabled:opacity-50 hover:bg-slate-50 transition-all"
+          >
+            İleri
+          </button>
+        </div>
+      )}
 
       {/* Create Contract Modal */}
       {showCreateModal && (

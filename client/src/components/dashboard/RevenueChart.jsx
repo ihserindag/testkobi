@@ -14,31 +14,33 @@ import { TrendingUp, BarChart as BarChartIcon, LineChart as LineChartIcon } from
 
 const RevenueChart = ({ data, chartType, setChartType }) => {
   return (
-    <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 min-h-[450px] flex flex-col hover:shadow-md transition-shadow">
-      <div className="flex justify-between items-center mb-8">
+    <div className="premium-card p-10 min-h-[480px] flex flex-col group">
+      <div className="flex justify-between items-start mb-10">
         <div>
-          <h3 className="font-black text-slate-800 flex items-center gap-2 text-xl tracking-tight">
-            <TrendingUp size={24} className="text-emerald-500" />
-            Gelir Analizi & Performans
+          <h3 className="font-display font-black text-slate-800 flex items-center gap-2.5 text-2xl tracking-tighter">
+            <div className="p-2 bg-emerald-50 rounded-lg">
+              <TrendingUp size={24} className="text-emerald-500" />
+            </div>
+            Gelir Analizi
           </h3>
-          <p className="text-slate-600 text-sm font-medium mt-1">
-            Aylık bazda satış ve tahsilat trendleri
+          <p className="text-slate-500 text-xs font-black uppercase tracking-[0.1em] mt-2">
+            AYLIK SATIŞ VE TAHSİLAT TRENDLERİ
           </p>
         </div>
-        <div className="flex bg-slate-100/50 rounded-xl p-1 border border-slate-200/50">
+        <div className="flex bg-slate-50 rounded-radius-component p-1.5 border border-slate-100">
           <button
             onClick={() => setChartType('bar')}
-            className={`p-2 rounded-lg transition-all ${chartType === 'bar' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`p-2.5 rounded-lg transition-all ${chartType === 'bar' ? 'bg-white shadow-premium text-primary' : 'text-slate-400 hover:text-slate-600'}`}
             title="Sütun Grafik"
           >
-            <BarChartIcon size={18} />
+            <BarChartIcon size={20} />
           </button>
           <button
             onClick={() => setChartType('line')}
-            className={`p-2 rounded-lg transition-all ${chartType === 'line' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`p-2.5 rounded-lg transition-all ${chartType === 'line' ? 'bg-white shadow-premium text-primary' : 'text-slate-400 hover:text-slate-600'}`}
             title="Çizgi Grafik"
           >
-            <LineChartIcon size={18} />
+            <LineChartIcon size={20} />
           </button>
         </div>
       </div>

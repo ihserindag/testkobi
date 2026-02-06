@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/axios';
+import { useNavigate } from 'react-router-dom';
 import {
   FileText,
   Plus,
@@ -14,11 +15,13 @@ import {
 import useAuthStore from '../store/useAuthStore';
 import { toast } from 'sonner';
 import PageHeader from '../components/PageHeader';
+import { Skeleton } from '../components/ui/skeleton';
 
 const Proposals = () => {
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const isAdmin = user?.role === 'admin' || user?.role === 'staff';
 
@@ -28,11 +31,15 @@ const Proposals = () => {
     content: ''
   });
   const [customers, setCustomers] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
 
-  const fetchProposals = async () => {
+  const fetchProposals = async (page = 1) => {
     try {
-      const res = await api.get('/api/proposals');
-      setProposals(res.data.data || res.data);
+      setLoading(true);
+      const res = await api.get(`/api/proposals?page=${page}&limit=12`);
+      const { proposals: data, pagination: pag } = res.data.data || res.data;
+      setProposals(data);
+      setPagination(pag);
       setLoading(false);
     } catch {
       toast.error('Teklifler yüklenemedi');
@@ -42,7 +49,7 @@ const Proposals = () => {
 
   const fetchCustomers = async () => {
     try {
-      const res = await api.get('/api/customers');
+      const res = await api.get('/api/customers?all=true');
       setCustomers(res.data.data?.customers || res.data.customers || res.data);
     } catch (error) {
       console.error(error);
@@ -50,8 +57,7 @@ const Proposals = () => {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchProposals();
+    fetchProposals(1);
     if (isAdmin) {
       fetchCustomers();
     }
@@ -107,37 +113,38 @@ const Proposals = () => {
     <div className="space-y-6">
       <PageHeader
         title="Teklif Yönetimi"
-        subtitle="DNA: Teklif onaylanırsa otomatik PASİF proje oluşturulur."
         actions={
           isAdmin && (
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all font-medium"
+              className="premium-button-primary shadow-primary/20"
             >
               <Plus size={20} />
-              Yeni Teklif Taslağı
+              YENİ TEKLİF TASLAĞI
             </button>
           )
         }
       />
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-200 border-t-blue-600"></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-64 rounded-[2rem]" />
+          ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           {proposals.map((proposal) => (
             <div
               key={proposal.id}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all group"
+              className="premium-card p-8 group relative"
             >
-              <div className="flex justify-between items-start mb-4">
-                <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
+              <div className="flex justify-between items-start mb-6">
+                <div className="p-4 bg-primary/5 rounded-radius-component border border-primary/10 text-primary transition-all duration-300 group-hover:scale-110">
                   <FileText size={24} />
                 </div>
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusStyle(proposal.status)}`}
+                  className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusStyle(proposal.status)} shadow-sm`}
                 >
                   {proposal.status === 'DRAFT'
                     ? 'TASLAK'
@@ -149,51 +156,59 @@ const Proposals = () => {
                 </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                  <h3 className="text-xl font-display font-black text-slate-800 flex items-center gap-2 tracking-tighter">
                     Teklif #{proposal.id}{' '}
-                    <span className="text-xs text-slate-400">v{proposal.vNo}</span>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest bg-slate-50 px-2 py-0.5 rounded ml-1">v{proposal.vNo}</span>
                   </h3>
-                  <p className="text-sm text-slate-500 font-medium flex items-center gap-1">
-                    <Building2 size={14} /> {proposal.customer?.companyName}
-                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Building2 size={14} className="text-slate-300" />
+                    <p className="text-slate-500 text-xs font-bold uppercase tracking-wider truncate">
+                      {proposal.customer?.companyName}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                  <div className="flex items-center gap-2 text-slate-600">
-                    <DollarSign size={16} />
-                    <span className="font-bold">{proposal.amount?.toLocaleString()} ₺</span>
+                <div className="flex items-center justify-between p-4 bg-slate-50 rounded-radius-component border border-slate-100">
+                  <div className="flex items-center gap-2.5 text-slate-800">
+                    <div className="p-1.5 bg-white rounded shadow-sm">
+                      <DollarSign size={16} className="text-emerald-500" />
+                    </div>
+                    <span className="text-lg font-black tracking-tighter">{proposal.amount?.toLocaleString()} ₺</span>
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-black uppercase tracking-widest">
                     <Clock size={12} />
                     {new Date(proposal.createdAt).toLocaleDateString('tr-TR')}
                   </div>
                 </div>
 
                 {proposal.status === 'DRAFT' && !isAdmin && (
-                  <div className="grid grid-cols-2 gap-3 pt-2">
+                  <div className="grid grid-cols-2 gap-4 pt-2">
                     <button
                       onClick={() => handleApprove(proposal.id)}
-                      className="flex items-center justify-center gap-2 py-2 bg-emerald-600 text-white rounded-lg font-bold text-sm hover:bg-emerald-700 transition-all"
+                      className="premium-button-primary bg-emerald-600 hover:bg-emerald-700 py-3 text-xs shadow-emerald-500/10"
                     >
-                      <FileCheck size={18} /> Onayla
+                      <FileCheck size={18} /> ONAYLA
                     </button>
                     <button
                       onClick={() => handleReject(proposal.id)}
-                      className="flex items-center justify-center gap-2 py-2 bg-slate-200 text-slate-700 rounded-lg font-bold text-sm hover:bg-slate-300 transition-all"
+                      className="premium-button-secondary py-3 text-xs border-slate-200"
                     >
-                      <FileX size={18} /> Reddet
+                      <FileX size={18} /> REDDET
                     </button>
                   </div>
                 )}
 
                 {proposal.project && (
-                  <div className="pt-4 border-t border-slate-50 flex items-center justify-between text-xs font-medium text-slate-500">
-                    <span>Oluşturulan Proje:</span>
-                    <span className="text-blue-600 font-bold flex items-center gap-1">
-                      {proposal.project.name} <ArrowRight size={12} />
-                    </span>
+                  <div className="pt-6 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Oluşturulan Proje:</span>
+                    <button
+                      onClick={() => navigate(`/projects/${proposal.project.id}`)}
+                      className="text-primary font-black text-xs flex items-center gap-1.5 hover:gap-2 transition-all p-1"
+                    >
+                      {proposal.project.name} <ArrowRight size={14} />
+                    </button>
                   </div>
                 )}
               </div>
@@ -211,6 +226,29 @@ const Proposals = () => {
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Pagination UI */}
+      {!loading && pagination.totalPages > 1 && (
+        <div className="flex justify-center items-center gap-4 pt-8">
+          <button
+            disabled={pagination.page === 1}
+            onClick={() => fetchProposals(pagination.page - 1)}
+            className="px-4 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-600 disabled:opacity-50 hover:bg-slate-50 transition-all"
+          >
+            Geri
+          </button>
+          <span className="text-sm font-black text-slate-400 uppercase tracking-widest">
+            Sayfa {pagination.page} / {pagination.totalPages}
+          </span>
+          <button
+            disabled={pagination.page === pagination.totalPages}
+            onClick={() => fetchProposals(pagination.page + 1)}
+            className="px-4 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-600 disabled:opacity-50 hover:bg-slate-50 transition-all"
+          >
+            İleri
+          </button>
         </div>
       )}
 

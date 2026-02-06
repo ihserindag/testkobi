@@ -13,11 +13,11 @@ import { AlertCircle, ChevronUp, ChevronDown, CheckCircle2 } from 'lucide-react'
 const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
   if (loading) {
     return (
-      <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center h-20 mb-4 animate-pulse">
-        <div className="flex items-center gap-3">
-          <div className="w-5 h-5 border-2 border-slate-100 border-t-indigo-600 rounded-full animate-spin"></div>
-          <span className="text-xs font-medium text-slate-600 uppercase tracking-widest">
-            Risk Analizi...
+      <div className="premium-card p-6 flex items-center justify-center h-24 mb-4 animate-pulse">
+        <div className="flex items-center gap-4">
+          <div className="w-5 h-5 border-2 border-slate-200 border-t-primary rounded-full animate-spin"></div>
+          <span className="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
+            RİSK ANALİZİ YÜRÜTÜLÜYOR...
           </span>
         </div>
       </div>
@@ -29,37 +29,32 @@ const RiskReportWidget = ({ report, loading, isExpanded, onToggleExpand }) => {
   const isHighRisk = report.risk_score > 60;
 
   return (
-    <div className={`bg-white rounded-2xl p-4 shadow-sm border border-slate-100 ${isExpanded ? 'mb-6' : 'mb-4'} overflow-hidden transition-all duration-500 hover:shadow-md`}>
+    <div className={`premium-card p-6 ${isExpanded ? 'mb-8' : 'mb-6'} overflow-hidden group`}>
       <div
-        className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 cursor-pointer group"
+        className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 cursor-pointer"
         onClick={onToggleExpand}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <div
-            className={`p-2.5 rounded-xl border relative transition-colors ${isHighRisk ? 'bg-red-50 border-red-100' : 'bg-indigo-50 border-indigo-100'}`}
+            className={`p-3 rounded-radius-component border transition-all duration-300 group-hover:scale-110 ${isHighRisk ? 'bg-red-50 border-red-100' : 'bg-primary/5 border-primary/10'}`}
           >
             <AlertCircle
-              className={`${isHighRisk ? 'text-red-500' : 'text-indigo-600'} h-5 w-5 group-hover:scale-110 transition-transform`}
+              className={`${isHighRisk ? 'text-red-500' : 'text-primary'} h-6 w-6`}
             />
-            {isHighRisk && (
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full flex items-center justify-center border-2 border-white animate-bounce">
-                <span className="text-[10px] text-white font-bold">!</span>
-              </div>
-            )}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-slate-800 font-bold text-lg tracking-tight">
+            <div className="flex items-center gap-3">
+              <h3 className="text-slate-800 font-display font-black text-xl tracking-tighter">
                 Haftalık Risk Raporu
               </h3>
               <span
-                className={`px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${isHighRisk ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'}`}
+                className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isHighRisk ? 'bg-red-500 text-white shadow-lg shadow-red-500/20' : 'bg-slate-100 text-slate-500'}`}
               >
-                Skor: {report.risk_score}/100
+                SKOR: {report.risk_score}
               </span>
             </div>
-            <p className="text-slate-600 text-xs font-medium mt-0.5 tracking-tight">
-              Operasyonel ve finansal tehlike analizi
+            <p className="text-slate-500 text-xs font-black uppercase tracking-[0.1em] mt-1">
+              OPERASYONEL VE FİNANSAL TEHLİKE ANALİZİ
             </p>
           </div>
         </div>

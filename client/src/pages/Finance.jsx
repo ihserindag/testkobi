@@ -17,6 +17,7 @@ import {
 import useAuthStore from '../store/useAuthStore';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
+import { Skeleton } from '../components/ui/skeleton';
 
 const Finance = () => {
   const { user } = useAuthStore();
@@ -169,7 +170,21 @@ const Finance = () => {
     );
   };
 
-  if (loading) return <div className="p-6">Yükleniyor...</div>;
+  if (loading) {
+    return (
+      <div className="p-8">
+        <Skeleton className="h-12 w-[300px] mb-8" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-40 rounded-3xl" />
+          ))}
+        </div>
+        <div className="premium-card p-1">
+          <Skeleton className="h-[400px] w-full" />
+        </div>
+      </div>
+    );
+  }
 
   // Filter projects based on selected customer
   const filteredProjects = formData.customerId
@@ -180,130 +195,154 @@ const Finance = () => {
     <div>
       <PageHeader
         title="Finans"
-        description="Gelir, gider ve fatura takibi"
-        icon={FileText}
         actions={
           user?.role !== 'CUSTOMER' && (
             <button
               onClick={() => setShowModal(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+              className="premium-button-primary shadow-primary/20"
             >
-              <Plus size={18} />
-              Yeni Fatura
+              <Plus size={20} />
+              YENİ FATURA
             </button>
           )
         }
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
-          <p className="text-slate-500 text-sm font-medium">Toplam Gelir</p>
-          <div className="flex items-end justify-between mt-2">
-            <h3 className="text-2xl font-bold text-slate-900">
-              {formatCurrency(stats.totalRevenue || 0)}
-            </h3>
-            <span className="text-blue-600 text-sm font-medium bg-blue-50 px-2 py-1 rounded">
-              Tahsil Edilen
-            </span>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+        <div className="premium-card p-8 group">
+          <div className="p-3.5 mb-4 rounded-radius-component bg-emerald-50 text-emerald-500 w-fit transition-all duration-300 group-hover:scale-110">
+            <TrendingUp size={24} />
           </div>
+          <span className="text-3xl font-display font-black text-slate-800 tracking-tighter block">
+            {formatCurrency(stats.totalRevenue || 0)}
+          </span>
+          <span className="text-[11px] text-slate-400 font-black uppercase tracking-[0.2em] mt-3 block group-hover:text-emerald-500 transition-colors">
+            TOPLAM GELİR (TAHSİL EDİLEN)
+          </span>
         </div>
-        <div className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
-          <p className="text-slate-500 text-sm font-medium">Bekleyen Tahsilat</p>
-          <div className="flex items-end justify-between mt-2">
-            <h3 className="text-2xl font-bold text-slate-900">
-              {formatCurrency(stats.pendingCollection || 0)}
-            </h3>
-            <span className="text-amber-600 text-sm font-medium bg-amber-50 px-2 py-1 rounded">
-              {stats.pendingCount || 0} Adet
-            </span>
+
+        <div className="premium-card p-8 group">
+          <div className="p-3.5 mb-4 rounded-radius-component bg-amber-50 text-amber-500 w-fit transition-all duration-300 group-hover:scale-110">
+            <Clock size={24} />
           </div>
+          <span className="text-3xl font-display font-black text-slate-800 tracking-tighter block">
+            {formatCurrency(stats.pendingCollection || 0)}
+          </span>
+          <span className="text-[11px] text-slate-400 font-black uppercase tracking-[0.2em] mt-3 block group-hover:text-amber-500 transition-colors">
+            BEKLEYEN TAHSİLAT ({stats.pendingCount || 0} ADET)
+          </span>
         </div>
 
         {user?.role === 'customer' ? (
-          <div className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
-            <p className="text-slate-500 text-sm font-medium">Sağlanan Hibe/Teşvik</p>
-            <div className="flex items-end justify-between mt-2">
-              <h3 className="text-2xl font-bold text-slate-900">
-                {formatCurrency(stats.totalBenefits || 0)}
-              </h3>
-              <span className="text-green-600 text-sm font-medium bg-green-50 px-2 py-1 rounded">
-                Toplam
-              </span>
+          <div className="premium-card p-8 group">
+            <div className="p-3.5 mb-4 rounded-radius-component bg-green-50 text-green-500 w-fit transition-all duration-300 group-hover:scale-110">
+              <Gift size={24} />
             </div>
+            <span className="text-3xl font-display font-black text-slate-800 tracking-tighter block">
+              {formatCurrency(stats.totalBenefits || 0)}
+            </span>
+            <span className="text-[11px] text-slate-400 font-black uppercase tracking-[0.2em] mt-3 block group-hover:text-green-500 transition-colors">
+              SAĞLANAN HİBE/TEŞVİK
+            </span>
           </div>
         ) : (
-          <div className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500">
-            <p className="text-slate-500 text-sm font-medium">Bu Ay Hedef</p>
-            <div className="flex items-end justify-between mt-2">
-              <h3 className="text-2xl font-bold text-slate-900">₺1,000,000</h3>
-              <span className="text-purple-600 text-sm font-medium bg-purple-50 px-2 py-1 rounded">
-                %45
+          <div className="premium-card p-8 group">
+            <div className="p-3.5 mb-4 rounded-radius-component bg-indigo-50 text-indigo-500 w-fit transition-all duration-300 group-hover:scale-110">
+              <Target size={24} />
+            </div>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-3xl font-display font-black text-slate-800 tracking-tighter">
+                {formatCurrency(stats.monthlyTarget || 1000000)}
+              </span>
+              <span className="text-xs font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+                %{Math.round(stats.monthlyTargetProgress || 45)}
               </span>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-1.5 mt-3">
-              <div className="bg-purple-500 h-1.5 rounded-full" style={{ width: '45%' }}></div>
+            <div className="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
+              <div
+                className="bg-indigo-500 h-1.5 rounded-full transition-all duration-1000"
+                style={{ width: `${Math.round(stats.monthlyTargetProgress || 45)}%` }}
+              ></div>
             </div>
+            <span className="text-[11px] text-slate-400 font-black uppercase tracking-[0.2em] group-hover:text-indigo-500 transition-colors">
+              BU AY HEDEF ANALİZİ
+            </span>
           </div>
         )}
       </div>
 
       {/* Invoices Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
-          <h3 className="font-semibold text-slate-800 flex items-center gap-2">
-            <FileText size={18} className="text-slate-400" />
-            Fatura Listesi
-          </h3>
+      <div className="premium-card overflow-hidden">
+        <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+          <div>
+            <h3 className="font-display font-black text-slate-800 flex items-center gap-2.5 text-xl tracking-tighter">
+              <div className="p-2 bg-white rounded-lg shadow-sm">
+                <FileText size={20} className="text-primary" />
+              </div>
+              Fatura Listesi
+            </h3>
+            <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-1">
+              GÜNCEL FİNANSAL KAYITLAR VE TAHSİLAT DURUMU
+            </p>
+          </div>
         </div>
-        <table className="w-full text-left text-sm text-slate-600">
-          <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
-            <tr>
-              <th className="px-6 py-4">Fatura No</th>
-              <th className="px-6 py-4">Müşteri / Proje</th>
-              <th className="px-6 py-4">Tutar</th>
-              <th className="px-6 py-4">Vade Tarihi</th>
-              <th className="px-6 py-4">Taksit</th>
-              <th className="px-6 py-4">Durum</th>
-              <th className="px-6 py-4">İşlem</th>
+        <table className="w-full text-left">
+          <thead>
+            <tr className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+              <th className="px-8 py-5">FATURA NO</th>
+              <th className="px-8 py-5">MÜŞTERİ / PROJE</th>
+              <th className="px-8 py-5">TUTAR</th>
+              <th className="px-8 py-5">VADE TARİHİ</th>
+              <th className="px-8 py-5">TAKSİT</th>
+              <th className="px-8 py-5">DURUM</th>
+              <th className="px-8 py-5 text-right">İŞLEMLER</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-50">
             {invoices.map((inv) => (
-              <tr key={inv.id} className="hover:bg-slate-50/50 transition-colors">
-                <td className="px-6 py-4 font-medium text-slate-900">
+              <tr key={inv.id} className="hover:bg-slate-50/30 transition-colors group">
+                <td className="px-8 py-6 font-mono font-bold text-slate-400 text-xs">
                   INV-{inv.id.toString().padStart(3, '0')}
                 </td>
-                <td className="px-6 py-4">
-                  <div className="font-medium text-slate-800">{inv.customer.companyName}</div>
-                  {inv.project && <div className="text-xs text-slate-400">{inv.project.name}</div>}
+                <td className="px-8 py-6">
+                  <div className="font-bold text-slate-800 text-sm group-hover:text-primary transition-colors">{inv.customer.companyName}</div>
+                  {inv.project && (
+                    <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">{inv.project.name}</div>
+                  )}
                 </td>
-                <td className="px-6 py-4 font-medium">{formatCurrency(inv.amount)}</td>
-                <td className="px-6 py-4 text-slate-400">{formatDate(inv.dueDate)}</td>
-                <td className="px-6 py-4 text-slate-400">
-                  {inv.installmentNo} / {inv.totalInstallments}
+                <td className="px-8 py-6 font-display font-black text-slate-800 text-base tracking-tight">
+                  {formatCurrency(inv.amount)}
                 </td>
-                <td className="px-6 py-4">{getStatusBadge(inv)}</td>
-                {user?.role !== 'CUSTOMER' && (
-                  <td className="px-6 py-4 flex items-center gap-3">
-                    <button
-                      onClick={() => handleToggleStatus(inv)}
-                      className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors ${
-                        inv.isPaid
-                          ? 'bg-white border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-200'
-                          : 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100'
-                      }`}
-                    >
-                      {inv.isPaid ? 'İptal Et' : 'Ödendi Yap'}
-                    </button>
-                    <button
-                      onClick={() => handleDeleteInvoice(inv.id)}
-                      className="text-red-400 hover:text-red-600"
-                    >
-                      Sil
-                    </button>
-                  </td>
-                )}
+                <td className="px-8 py-6 text-slate-500 text-xs font-bold">{formatDate(inv.dueDate)}</td>
+                <td className="px-8 py-6">
+                  <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-1 rounded">
+                    {inv.installmentNo} / {inv.totalInstallments}
+                  </span>
+                </td>
+                <td className="px-8 py-6">{getStatusBadge(inv)}</td>
+                <td className="px-8 py-6">
+                  {user?.role !== 'CUSTOMER' && (
+                    <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                      <button
+                        onClick={() => handleToggleStatus(inv)}
+                        className={`text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg border transition-all ${inv.isPaid
+                          ? 'bg-white border-slate-200 text-slate-400 hover:text-amber-600 hover:border-amber-200'
+                          : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100'
+                          }`}
+                      >
+                        {inv.isPaid ? 'İPTAL ET' : 'ÖDENDİ YAP'}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteInvoice(inv.id)}
+                        className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Sil"
+                      >
+                        <XCircle size={18} />
+                      </button>
+                    </div>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

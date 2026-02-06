@@ -109,6 +109,7 @@ model Proposal {
   updatedAt  DateTime @updatedAt
   project    Project?
   customer   Customer @relation(fields: [customerId], references: [id])
+  @@index([customerId])
 }
 
 model Task {
@@ -122,6 +123,8 @@ model Task {
   comments    Comment[]
   assignee    User?     @relation(fields: [assigneeId], references: [id])
   project     Project   @relation(fields: [projectId], references: [id])
+  @@index([projectId])
+  @@index([assigneeId])
 }
 
 model ProjectStep {
@@ -134,6 +137,7 @@ model ProjectStep {
   order       Int       @default(0)
   projectId   Int
   project     Project   @relation(fields: [projectId], references: [id])
+  @@index([projectId])
 }
 
 model ProjectDocument {
@@ -144,6 +148,7 @@ model ProjectDocument {
   createdAt DateTime @default(now())
   projectId Int
   project   Project  @relation(fields: [projectId], references: [id])
+  @@index([projectId])
 }
 
 model TimelineItem {
@@ -154,6 +159,7 @@ model TimelineItem {
   type        String
   projectId   Int
   project     Project  @relation(fields: [projectId], references: [id])
+  @@index([projectId])
 }
 
 model User {
@@ -195,6 +201,8 @@ model Invoice {
 
   @@index([dueDate])
   @@index([status])
+  @@index([customerId])
+  @@index([projectId])
 }
 
 model Payment {
@@ -220,6 +228,9 @@ model Comment {
   task      Task?    @relation(fields: [taskId], references: [id])
   project   Project? @relation(fields: [projectId], references: [id])
   user      User     @relation(fields: [userId], references: [id])
+  @@index([projectId])
+  @@index([taskId])
+  @@index([userId])
 }
 
 model ActivityLog {
@@ -232,6 +243,8 @@ model ActivityLog {
   projectId Int?
   project   Project? @relation(fields: [projectId], references: [id])
   user      User     @relation(fields: [userId], references: [id])
+  @@index([projectId])
+  @@index([userId])
 }
 
 model Notification {
@@ -273,6 +286,9 @@ model Contract {
   customer   Customer           @relation(fields: [customerId], references: [id])
   documents  ContractDocument[]
   invoices   Invoice[]
+  @@index([customerId])
+  @@index([projectId])
+  @@index([templateId])
 }
 
 model ContractDocument {

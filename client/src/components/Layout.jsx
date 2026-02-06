@@ -25,7 +25,7 @@ const Layout = ({ children }) => {
   }, []);
 
   return (
-    <div className="flex bg-slate-50 min-h-screen font-sans">
+    <div className="flex bg-surface min-h-screen font-sans selection:bg-primary/10">
       <Sidebar
         isCollapsed={isCollapsed}
         setIsCollapsed={setIsCollapsed}
@@ -35,7 +35,7 @@ const Layout = ({ children }) => {
 
       <main className="flex-1 overflow-x-hidden flex flex-col min-w-0">
         {/* Header Bar */}
-        <header className="bg-white border-b border-slate-200 h-16 px-4 md:px-8 flex items-center justify-between sticky top-0 z-30">
+        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200/60 h-16 px-4 md:px-8 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsOpen(true)}
@@ -56,7 +56,7 @@ const Layout = ({ children }) => {
 
         {/* Content Area */}
         <div className="flex-1 p-4 md:p-8">
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <div className="mx-auto max-w-7xl animate-in fade-in slide-in-from-bottom-2 duration-500">{children}</div>
         </div>
       </main>
     </div>
