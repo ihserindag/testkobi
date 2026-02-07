@@ -69,10 +69,10 @@ app.use(
             directives: {
                 defaultSrc: ["'self'"],
                 scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-                styleSrc: ["'self'", "'unsafe-inline'"],
+                styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
                 imgSrc: ["'self'", "data:", "blob:", "https:"],
                 connectSrc: ["'self'", "https://api.openai.com", "https://api.anthropic.com"], // Allow AI APIs if needed
-                fontSrc: ["'self'", "https:", "data:"],
+                fontSrc: ["'self'", "https://fonts.gstatic.com", "data:", "https:"],
                 objectSrc: ["'none'"],
                 mediaSrc: ["'self'", "data:", "blob:"],
                 frameSrc: ["'self'"],
