@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import useAuthStore from '../store/useAuthStore';
-import { User, Lock, Bell, Moon, Save, FileText } from 'lucide-react';
+import api from '../api/axios';
+import { User, Lock, Bell, Moon, Save, FileText, Upload } from 'lucide-react';
 import ContractTemplateManager from '../components/ContractTemplateManager';
 import UserManagement from '../components/UserManagement';
 import { toast } from 'react-hot-toast';
@@ -13,14 +14,47 @@ const Settings = () => {
   const [name, setName] = useState(user?.name || '');
   const [selectedAvatar, setSelectedAvatar] = useState(user?.avatar || '');
 
-  const avatars = [
+  const presets = [
     'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
     'https://api.dicebear.com/7.x/avataaars/svg?seed=Aria',
     'https://api.dicebear.com/7.x/avataaars/svg?seed=Jack',
-    'https://api.dicebear.com/7.x/avataaars/svg?seed=Luna',
-    'https://api.dicebear.com/7.x/avataaars/svg?seed=Oliver',
-    'https://api.dicebear.com/7.x/avataaars/svg?seed=Zoe'
+    'https://api.dicebear.com/7.x/bottts/svg?seed=Robo1',
+    'https://api.dicebear.com/7.x/bottts/svg?seed=Robo2',
+    'https://api.dicebear.com/7.x/big-smile/svg?seed=Smile1',
+    'https://api.dicebear.com/7.x/big-smile/svg?seed=Smile2',
+    'https://api.dicebear.com/7.x/miniavs/svg?seed=Mini1',
+    'https://api.dicebear.com/7.x/miniavs/svg?seed=Mini2'
   ];
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Dosya boyutu 5MB'dan küçük olmalıdır");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    setLoading(true);
+    try {
+      const { data } = await api.post('/api/users/upload-avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      if (data.success) {
+        setSelectedAvatar(data.data.avatar);
+        useAuthStore.getState().user.avatar = data.data.avatar; // Sync store immediately
+        localStorage.setItem('user', JSON.stringify(useAuthStore.getState().user));
+        toast.success('Fotoğraf başarıyla yüklendi');
+      }
+    } catch (e) {
+      toast.error('Fotoğraf yüklenirken bir hata oluştu');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSave = async () => {
     setLoading(true);
@@ -104,8 +138,8 @@ const Settings = () => {
 
                     <div className="space-y-4">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">BİR AVATAR SEÇİN</label>
-                      <div className="flex flex-wrap gap-4">
-                        {avatars.map((url, index) => (
+                      <div className="flex flex-wrap gap-4 items-center">
+                        {presets.map((url, index) => (
                           <button
                             key={index}
                             onClick={() => setSelectedAvatar(url)}
@@ -120,6 +154,21 @@ const Settings = () => {
                         >
                           İSİM
                         </button>
+
+                        <div className="h-10 w-[1px] bg-slate-100 mx-2" />
+
+                        <label className="cursor-pointer group">
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept="image/*"
+                            onChange={handleFileUpload}
+                          />
+                          <div className="w-14 h-14 rounded-xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-[8px] font-black text-slate-400 transition-all group-hover:border-primary group-hover:text-primary group-hover:bg-primary/5">
+                            <Upload size={16} className="mb-1" />
+                            YÜKLE
+                          </div>
+                        </label>
                       </div>
                     </div>
                   </div>

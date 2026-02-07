@@ -1,4 +1,6 @@
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
 const prisma = require('../lib/prisma');
 const { success, error: errorResponse } = require('../utils/response');
 
@@ -176,5 +178,46 @@ exports.updateProfile = async (req, res) => {
     } catch (error) {
         console.error('Update Profile Error:', error);
         res.status(500).json({ error: 'Profil güncellenirken bir hata oluştu' });
+    }
+};
+
+exports.uploadAvatar = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'Dosya yüklenemedi' });
+        }
+
+        const userId = req.user.id;
+        const avatarUrl = `/uploads/${req.file.filename}`;
+
+        // Get old avatar to delete if it was a local file
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { avatar: true }
+        });
+
+        if (user?.avatar && user.avatar.startsWith('/uploads/')) {
+            const oldPath = path.join(__dirname, '..', user.avatar);
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
+
+        const updatedUser = await prisma.user.update({
+            where: { id: userId },
+            data: { avatar: avatarUrl },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                avatar: true
+            }
+        });
+
+        res.json(success(updatedUser, 'Avatar başarıyla yüklendi'));
+    } catch (error) {
+        console.error('Upload Avatar Error:', error);
+        res.status(500).json({ error: 'Avatar yüklenirken bir hata oluştu' });
     }
 };
