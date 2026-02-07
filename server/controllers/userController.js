@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const prisma = require('../lib/prisma');
 const { success, error: errorResponse } = require('../utils/response');
 
-exports.getUsers = async (req, res) => {
+exports.getUsers = async (req, res, next) => {
     try {
         // Prevent customers from listing users
         if (req.user.role === 'customer') {
@@ -30,7 +30,7 @@ exports.getUsers = async (req, res) => {
     }
 };
 
-exports.createUser = async (req, res) => {
+exports.createUser = async (req, res, next) => {
     try {
         if (req.user.role !== 'admin') {
             return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
@@ -75,14 +75,14 @@ exports.createUser = async (req, res) => {
     }
 };
 
-exports.updateUser = async (req, res) => {
+exports.updateUser = async (req, res, next) => {
     try {
         if (req.user.role !== 'admin') {
             return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
         }
 
         const { id } = req.params;
-        const { name, email, password, role, customerId } = req.body;
+        const { name, email, password, role, customerId, avatar } = req.body;
         const userId = parseInt(id);
 
         // Check if user exists
@@ -124,7 +124,7 @@ exports.updateUser = async (req, res) => {
     }
 };
 
-exports.deleteUser = async (req, res) => {
+exports.deleteUser = async (req, res, next) => {
     try {
         if (req.user.role !== 'admin') {
             return res.status(403).json({ error: 'Bu işlem için yetkiniz yok' });
