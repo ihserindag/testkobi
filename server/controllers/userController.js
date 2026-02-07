@@ -153,7 +153,7 @@ exports.updateProfile = async (req, res) => {
         const { name, avatar, password } = req.body;
 
         const data = {};
-        if (name) data.name = name;
+        if (name !== undefined) data.name = name;
         if (avatar !== undefined) data.avatar = avatar;
         if (password) {
             data.password = await bcrypt.hash(password, 10);
