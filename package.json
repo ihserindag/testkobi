@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "Kobi CRM V6 Full Stack Application",
   "scripts": {
-    "start": "cd server && npm start",
+    "start": "node server/index.js",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "cd server && npm run dev",
     "client": "cd client && npm run dev",
-    "build": "npm install --prefix client && npm run build --prefix client && npm install --prefix server && cd server && npx prisma generate",
+    "build": "npm install --prefix client && npm run build --prefix client && npm install --prefix server && npx --prefix server prisma generate --schema=server/prisma/schema.prisma",
     "deploy": "npm run build && npm start",
     "heroku-postbuild": "npm run build"
   },

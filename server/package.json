@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "DATABASE_URL=\"file:./test.db\" npx prisma db push && DATABASE_URL=\"file:./test.db\" jest --runInBand",
-    "prestart": "npx prisma db push --accept-data-loss",
+    "prestart": "echo 'Skipping prisma db push in production - using Turso'",
     "start": "node index.js",
     "dev": "nodemon index.js",
     "db:seed": "node prisma/seed.js",
